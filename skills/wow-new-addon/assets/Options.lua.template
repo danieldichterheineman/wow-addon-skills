@@ -30,12 +30,36 @@ ns.OnLoad(function(db)
         Settings.VarType.Boolean, L["Enabled"], ns.defaults.enabled)
     Settings.CreateCheckbox(category, enabledSetting, L["Turns the addon on or off."])
 
-    -- Exempel på skjutreglage. Kräver nyckeln scale i ns.defaults.
-    -- local scaleSetting = Settings.RegisterAddOnSetting(
-    --     category, addonName .. "_Scale", "scale", db,
-    --     Settings.VarType.Number, L["Scale"], ns.defaults.scale)
-    -- Settings.CreateSlider(category, scaleSetting,
-    --     Settings.CreateSliderOptions(0.5, 2, 0.1), L["Size of the window."])
+    -- VALFRITT: inställningar för fönstret i Window.lua. Ändringarna syns direkt, utan
+    -- /reload. Blocket gör inget om addonet saknar fönster.
+    if db.window then
+        local function applyWindow()
+            if ns.ApplyWindowSettings then
+                ns.ApplyWindowSettings()
+            end
+        end
+
+        local shownSetting = Settings.RegisterAddOnSetting(
+            category, addonName .. "_WindowShown", "shown", db.window,
+            Settings.VarType.Boolean, L["Show window"], ns.defaults.window.shown)
+        shownSetting:SetValueChangedCallback(applyWindow)
+        Settings.CreateCheckbox(category, shownSetting, L["Shows or hides the window."])
+
+        local lockedSetting = Settings.RegisterAddOnSetting(
+            category, addonName .. "_WindowLocked", "locked", db.window,
+            Settings.VarType.Boolean, L["Lock window"], ns.defaults.window.locked)
+        Settings.CreateCheckbox(category, lockedSetting, L["Prevents the window from being moved."])
+
+        local scaleSetting = Settings.RegisterAddOnSetting(
+            category, addonName .. "_WindowScale", "scale", db.window,
+            Settings.VarType.Number, L["Window size"], ns.defaults.window.scale)
+        scaleSetting:SetValueChangedCallback(applyWindow)
+        local scaleOptions = Settings.CreateSliderOptions(0.5, 2, 0.05)
+        scaleOptions:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, function(value)
+            return ("%d%%"):format(math.floor(value * 100 + 0.5))
+        end)
+        Settings.CreateSlider(category, scaleSetting, scaleOptions, L["Makes the window smaller or larger."])
+    end
 
     -- Exempel på rullista. Kräver nyckeln size i ns.defaults.
     -- local function getSizeOptions()

@@ -14,7 +14,7 @@ Gäller allt arbete med World of Warcraft-addons i det här projektet.
 - Addonmappen och `.toc`-filen ska ha samma namn (`MyAddon/MyAddon.toc`, eller klientvarianter som `MyAddon_Mainline.toc`).
 
 ## Struktur
-- Inga nya globala variabler utom SavedVariables, `SLASH_*`, poster i `SlashCmdList`, `BINDING_*` och funktioner som TOC-filen pekar på (t.ex. `## AddonCompartmentFunc`). Allt annat ligger i addonets namnrymd: `local addonName, ns = ...`.
+- Inga nya globala variabler utom SavedVariables, `SLASH_*`, poster i `SlashCmdList`, `BINDING_*`, funktioner som TOC-filen pekar på (t.ex. `## AddonCompartmentFunc`) och namngivna ramar som börjar med addonets namn (t.ex. `MyAddonWindow`). Allt annat ligger i addonets namnrymd: `local addonName, ns = ...`.
 - Skriv aldrig över Blizzards funktioner. Använd `hooksecurefunc` för att reagera på dem.
 - SavedVariables finns först när `ADDON_LOADED` kommer för det egna addonet. Fyll på standardvärden där, utan att skriva över sparad data.
 - Varje ny fil ska in i `.toc`-filen, i rätt ordning.

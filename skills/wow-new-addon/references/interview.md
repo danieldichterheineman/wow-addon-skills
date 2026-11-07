@@ -46,6 +46,9 @@ Ställ bara de frågor som idén inte redan besvarar.
 - Extra rader i spelets tooltips (rutan som visas när du håller musen över något)
 - Bara meddelanden i chatten
 
+Visar addonet något på skärmen gör du en skiss i designförslaget (`sketches.md`), så att
+användaren ser hur det blir innan något byggs.
+
 **Fråga 2 – Hur vill du styra addonet?** (flera val)
 - En inställningssida i spelets meny, under Esc → Options → AddOns (Rekommenderas)
 - Ett kommando i chatten, t.ex. `/bagcounter`

@@ -11,4 +11,5 @@
 
 Locales.lua
 Core.lua
+Window.lua
 Options.lua

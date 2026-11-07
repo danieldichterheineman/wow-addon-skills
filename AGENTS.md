@@ -46,6 +46,12 @@ Den ingår inte i själva pluginet när det installeras.
   GitHub Actions och BigWigs packager. Användaren skapar själv konton och API-nycklar,
   och Claude frågar före varje uppladdning och push av tagg. Betalfunktioner (Premium,
   early access) används aldrig, eftersom Blizzards policy förbjuder dem.
+- Skisser: `wow-new-addon/references/sketches.md` och `assets/sketch.html.template`
+  (en fristående HTML-sida i WoW-stil, 1366 × 768 enheter som spelets gränssnitt vid
+  skala 1). Skissen sparas i addonets `.design/`, som aldrig följer med i paketet.
+  Testloopen (`references/test-loop.md`): `/reload`, skärmbild, jämförelse med skissen,
+  justering med reglage och `/run`. `Window.lua.template` ger ett flyttbart fönster med
+  sparad position, storlek och låsning på inställningssidan.
 - `wow-maintain` tar hand om befintliga addon: ändringar (kort förslag före kod),
   felrapporter, nya patchar och migrering av sparad data. `Core.lua`-mallen har
   `DATA_VERSION`, `migrations` och `migrate()` från början, och ändringar samlas under
@@ -71,6 +77,8 @@ Den ingår inte i själva pluginet när det installeras.
   Utvecklarinstruktioner ligger här, och `.claude/CLAUDE.md` importerar den här filen.
 
 ## Status
+- v0.6.0: skisser före bygget, snabb testloop med skärmbilder, fönstermall med reglage,
+  djup `applyDefaults` för tabeller i tabeller, namngivna ramar tillåtna i reglerna.
 - v0.5.0: ny skill `wow-maintain` (ändringar, felrapporter, patchar, migrering),
   migreringsstöd i `Core.lua`-mallen, `--apis` i `wow-check`, avsnitt om utseende i
   `building-blocks.md`.

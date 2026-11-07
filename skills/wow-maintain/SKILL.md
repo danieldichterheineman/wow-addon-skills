@@ -57,7 +57,8 @@ Filer i den här skillen:
 2. **Klassa** den nya eller ändrade funktionen ✅/⚠️/⛔ som i steg 3 i `wow-new-addon`,
    med skillen `wow-midnight-restrictions` för allt som rör strid, instanser och chatt.
 3. **Ge ett kort förslag** med vardagliga ord: vad spelaren märker, vilka filer som
-   ändras, och om sparad data påverkas. Vänta på ett ja.
+   ändras, och om sparad data påverkas. Ändras utseendet: uppdatera eller gör en skiss
+   enligt `../wow-new-addon/references/sketches.md` och visa den. Vänta på ett ja.
 4. **Sparad data påverkas?** Följ `references/saved-data.md`. En ny inställning med ett
    standardvärde räcker oftast. Ändras eller försvinner något som redan sparas behövs en
    migrering.
@@ -76,7 +77,8 @@ Filer i den här skillen:
 
 ## 5. Testa i spelet
 
-Be användaren göra `/reload` och prova:
+Följ `../wow-new-addon/references/test-loop.md`: be om en skärmbild när utseendet har
+ändrats, och jämför den med skissen. Be användaren göra `/reload` och prova:
 - det som är nytt eller rättat
 - resten av testlistan i `AGENTS.md`, så att inget annat har gått sönder
 - med de sparade inställningarna från förra versionen, om sparad data påverkas (se

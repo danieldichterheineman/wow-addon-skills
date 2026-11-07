@@ -14,7 +14,7 @@
 - ✅ ...
 
 ## Sparad data
-- `{{DB_NAME}}` (per konto): `enabled` och `dataVersion`
+- `{{DB_NAME}}` (per konto): `enabled`, `window` (position, skala, låsning, visas) och `dataVersion`
 - `{{DB_NAME}}Char` (per karaktär): –
 - Version 1: första versionen.
 <!-- En rad per ny version av datan, med vad som ändrades och datum (se wow-maintain). -->
@@ -26,7 +26,9 @@
 - `{{ADDON_NAME}}.toc` – manifest och laddordning
 - `Locales.lua` – all text som visas i spelet
 - `Core.lua` – sparade inställningar, events och slash-kommando
+- `Window.lua` – fönstret, som går att flytta och ändra storlek på
 - `Options.lua` – inställningssidan
+- `.design/sketch.html` – skissen av hur addonet ser ut (följer inte med till spelarna)
 
 ## Testlista
 <!-- Det användaren ska prova i spelet efter varje större ändring. -->
@@ -34,6 +36,8 @@
 2. `/{{SLASH}}` visar hjälpen.
 3. `/{{SLASH}} options` öppnar inställningssidan.
 4. Inställningarna finns kvar efter `/reload`.
+5. Fönstret går att flytta, ändra storlek på (inställningssidan) och stänga, och ligger
+   kvar på samma ställe efter `/reload`. `/{{SLASH}} reset` lägger det i mitten.
 
 ## Arbetssätt
 - Kärnreglerna i pluginet wow-addon-skills gäller.

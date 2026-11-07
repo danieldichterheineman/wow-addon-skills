@@ -14,9 +14,11 @@ En fil per ansvarsområde. Ordningen i TOC-filen är laddordningen.
 ├── <AddonName>.toc   manifest och laddordning
 ├── Locales.lua       all text som visas i spelet (ns.L)
 ├── Core.lua          start, SavedVariables, events, slash-kommando
+├── Window.lua        ett eget fönster (om addonet har ett)
 ├── Options.lua       inställningssidan (om addonet har inställningar)
 ├── <Funktion>.lua    en fil per större funktion, t.ex. Window.lua, Tooltip.lua
 ├── Bindings.xml      tangentbindningar (bara om sådana finns; listas inte i TOC)
+├── .design/         skisser – följer aldrig med till spelarna
 ├── AGENTS.md         projektets minne
 └── CLAUDE.md         pekar på AGENTS.md
 ```
@@ -28,7 +30,7 @@ skapar `ns.RegisterEvent`, som funktionsfilerna använder för sina egna events.
 
 | Användaren vill | Byggsten | API:er att verifiera |
 |---|---|---|
-| Ett eget fönster som går att flytta | En ram med bakgrund, dra-och-släpp och sparad position | `CreateFrame` med mallen `BackdropTemplate`, `Frame:SetMovable`, `Frame:RegisterForDrag`, `Frame:StartMoving`, `Frame:StopMovingOrSizing`, `Frame:SetClampedToScreen`, `Region:GetPoint` |
+| Ett eget fönster som går att flytta | `Window.lua.template`: mallen `BasicFrameTemplateWithInset` (titelrad och stängknapp), dra-och-släpp, sparad position, och storlek och låsning på inställningssidan | `CreateFrame`, `Frame:SetMovable`, `Frame:RegisterForDrag`, `Frame:StartMoving`, `Frame:StopMovingOrSizing`, `Frame:SetClampedToScreen`, `Frame:SetScale`, `Region:GetPoint` |
 | Text eller ikon som alltid syns | En liten ram med en FontString eller Texture | `Frame:CreateFontString`, `Frame:CreateTexture`, `FontString:SetText` |
 | Extra rader i tooltips | Efterbehandling av spelets tooltip | `TooltipDataProcessor.AddTooltipPostCall`, `Enum.TooltipDataType`, `GameTooltip:AddLine`, `GameTooltip_AddMoneyLine` för pengar |
 | Meddelanden i chatten | `ns.Print` från `Core.lua` | `print` – bara i användarens eget chattfönster, aldrig i allmänna kanaler |

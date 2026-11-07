@@ -23,6 +23,8 @@ Filer i den här skillen:
 |---|---|
 | `references/interview.md` | Steg 2 – exakt vilka frågor du ställer och hur |
 | `references/building-blocks.md` | Steg 3 och 5 – vilka byggstenar en funktion kräver |
+| `references/sketches.md` | Steg 4 – skiss av hur addonet ser ut, innan något byggs |
+| `references/test-loop.md` | Steg 7 – snabb testning i spelet med skärmbilder och reglage |
 | `references/blizzard-policy.md` | Steg 3 – Blizzards regler för alla addons |
 | `assets/*.template` | Steg 5 – mallarna för filerna |
 
@@ -72,6 +74,10 @@ funktionen ⚠️.
 
 ## 4. Visa ett designförslag och få det godkänt
 
+Visar addonet något på skärmen – ett fönster, text, en ikon, rader i tooltips eller i
+chatten – gör först en skiss enligt `references/sketches.md` och visa den tillsammans
+med förslaget.
+
 Skriv förslaget med vardagliga ord, inte kod:
 
 ```
@@ -90,6 +96,8 @@ Så använder du det
 Sparas mellan inloggningar: <vad, per konto eller per karaktär>
 Spelversion: <retail, Interface NNNNNN – och var numret kom ifrån>
 Språk i spelet: <...>
+
+Utseende: <se skissen – mått och placering>
 
 Filer som skapas
 - <lista, med en rad om vad varje fil gör>
@@ -115,7 +123,9 @@ filer innan förslaget är godkänt.
 | `Addon.toc.template` | `<AddonName>.toc` | alltid |
 | `Core.lua.template` | `Core.lua` | alltid |
 | `Locales.lua.template` | `Locales.lua` | alltid (all text går via `ns.L`) |
+| `Window.lua.template` | `Window.lua` | addonet har ett eget fönster |
 | `Options.lua.template` | `Options.lua` | addonet har inställningar |
+| `sketch.html.template` | `.design/sketch.html` | addonet visar något på skärmen (skapas redan i steg 4) |
 | `AGENTS.md.template` | `AGENTS.md` | alltid |
 | `CLAUDE.md.template` | `CLAUDE.md` | alltid |
 
@@ -145,6 +155,7 @@ använder, så att inget halvfärdigt blir kvar:
 | Per-karaktärsdata | `## SavedVariablesPerCharacter` och det VALFRIA blocket i `Core.lua` |
 | Inställningssida | `Options.lua`, raden i TOC och hjälpraden för `options` i `Core.lua` |
 | Addonfacket | `## AddonCompartmentFunc` och den VALFRIA funktionen sist i `Core.lua` |
+| Eget fönster | `Window.lua` och raden i TOC, `window` i `ns.defaults` (fönsterblocket i `Options.lua` gör då inget, men kan tas bort) |
 | Slash-kommando | Avsnittet Slash-kommando i `Core.lua` (behåll ett om inget annat sätt att styra finns) |
 
 Byt `## IconTexture` mot en ikon som passar addonet. Ikonfilerna ligger under
@@ -169,11 +180,12 @@ Avsluta med en kort, pedagogisk genomgång:
    - Spelet finns på en annan dator: skapa en zip av addonmappen (utan `AGENTS.md` och
      `CLAUDE.md`) och förklara att den packas upp i `_retail_/Interface/AddOns/`.
    - Mappen i `AddOns` måste heta exakt `<AddonName>`.
-3. **Testa**, steg för steg för användaren:
+3. **Testa** enligt `references/test-loop.md`:
    - Starta spelet och kontrollera i addonlistan (knappen AddOns på karaktärsskärmen)
      att addonet syns och är aktiverat.
    - Slå på felmeddelanden: `/console scriptErrors 1`.
    - Prova varje funktion i testlistan i `AGENTS.md`, med `/reload` efter varje ändring.
+   - Be om en skärmbild och jämför den med skissen. Justera tills användaren är nöjd.
    - För ⚠️-funktioner: prova också i strid (t.ex. mot en träningsdocka) och be
      användaren berätta exakt vad som händer.
 4. **Be om återkoppling** och vänta på svar innan du drar slutsatser.

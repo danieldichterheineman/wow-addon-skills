@@ -1,0 +1,92 @@
+-- {{ADDON_NAME}} – Window.lua
+-- Ett fönster som spelaren kan flytta med musen. Position, storlek (skala), låsning och
+-- om fönstret visas sparas i ns.db.window. Inställningssidan ändrar dem direkt, utan
+-- /reload. Måtten här ska stämma med skissen i .design/sketch.html.
+
+local addonName, ns = ...
+local L = ns.L
+
+local window
+
+-- Lägger fönstret där det sparades och sätter storlek och synlighet.
+local function applySettings()
+    local saved = ns.db.window
+    window:ClearAllPoints()
+    window:SetPoint(saved.point, UIParent, saved.relativePoint, saved.x, saved.y)
+    window:SetScale(saved.scale)
+    window:SetShown(saved.shown)
+end
+
+-- Skapar fönstret och dess innehåll. Körs en gång, när inställningarna är inlästa.
+local function createWindow()
+    -- Namnet gör fönstret lätt att hitta med /fstack och att prova ändringar på med /run.
+    -- Namnet blir globalt, därför börjar det med addonets namn.
+    window = CreateFrame("Frame", "{{ADDON_NAME}}Window", UIParent, "BasicFrameTemplateWithInset")
+    window:SetSize(260, 140)
+    window:SetClampedToScreen(true) -- kan inte dras utanför skärmen
+    window.TitleText:SetText("{{TITLE}}")
+
+    -- Flytta med vänster musknapp, om fönstret inte är låst.
+    window:SetMovable(true)
+    window:EnableMouse(true)
+    window:RegisterForDrag("LeftButton")
+    window:SetScript("OnDragStart", function(self)
+        if not ns.db.window.locked then
+            self:StartMoving()
+        end
+    end)
+    window:SetScript("OnDragStop", function(self)
+        self:StopMovingOrSizing()
+        self:SetUserPlaced(false) -- addonet sparar positionen själv
+        local point, _, relativePoint, x, y = self:GetPoint()
+        local saved = ns.db.window
+        saved.point, saved.relativePoint, saved.x, saved.y = point, relativePoint, x, y
+    end)
+
+    -- Stängknappen i hörnet döljer fönstret. Kom ihåg det till nästa inloggning.
+    window.CloseButton:HookScript("OnClick", function()
+        ns.db.window.shown = false
+    end)
+
+    -- Innehållet. Byt mot det addonet ska visa.
+    local label = window:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    label:SetPoint("TOPLEFT", 16, -38)
+    label:SetText(L["Example"])
+
+    local value = window:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
+    value:SetPoint("TOPRIGHT", -16, -36)
+    value:SetText("0")
+    ns.windowValue = value -- andra filer kan uppdatera siffran med ns.windowValue:SetText()
+
+    applySettings()
+end
+
+-- Visar eller döljer fönstret. Används av slash-kommandot och addonfacket.
+function ns.ToggleWindow()
+    if not window then
+        return
+    end
+    ns.db.window.shown = not window:IsShown()
+    window:SetShown(ns.db.window.shown)
+end
+
+-- Lägger tillbaka fönstret mitt på skärmen i normal storlek.
+function ns.ResetWindow()
+    if not window then
+        return
+    end
+    local saved, defaults = ns.db.window, ns.defaults.window
+    saved.point, saved.relativePoint = defaults.point, defaults.relativePoint
+    saved.x, saved.y, saved.scale = defaults.x, defaults.y, defaults.scale
+    saved.shown = true
+    applySettings()
+end
+
+-- Används av inställningssidan när en inställning för fönstret ändras.
+function ns.ApplyWindowSettings()
+    if window then
+        applySettings()
+    end
+end
+
+ns.OnLoad(createWindow)

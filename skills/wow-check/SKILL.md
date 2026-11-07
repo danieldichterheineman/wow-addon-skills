@@ -64,7 +64,8 @@ Gå igenom varje punkt mot koden. Skriv kort vad du kontrollerade.
 
 **Struktur**
 - [ ] Inga globala variabler utom SavedVariables, `SLASH_*`, `SlashCmdList`,
-      `BINDING_*` och funktioner som TOC-filen pekar på.
+      `BINDING_*`, funktioner som TOC-filen pekar på och namngivna ramar som börjar
+      med addonets namn.
 - [ ] Blizzards funktioner skrivs aldrig över. `hooksecurefunc` används för att reagera
       på dem.
 - [ ] SavedVariables används först efter `ADDON_LOADED` för det egna addonet, och nya

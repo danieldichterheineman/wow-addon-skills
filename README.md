@@ -14,11 +14,14 @@ platser jag har i väskorna"*. Skillen `wow-new-addon` tar över:
    har ett rekommenderat svar.
 2. **Kontroll** – varje funktion klassas som ✅ fungerar, ⚠️ fungerar med begränsningar
    eller ⛔ går inte, mot Blizzards addonpolicy och Midnight-restriktionerna.
-3. **Designförslag** – du godkänner innan någon fil skapas.
+3. **Designförslag** – med en skiss av hur addonet ser ut i spelet, om det visar något
+   på skärmen. Du godkänner innan någon fil skapas.
 4. **Bygge** – från mallar med inställningssida, översättningsstöd och slash-kommando.
    Varje API verifieras mot aktuell dokumentation.
 5. **Granskning** – skillen `wow-check` kör ett granskningsskript och en checklista.
-6. **Test** – agenten länkar in addonet i spelet och går igenom en testlista med dig.
+6. **Test** – agenten länkar in addonet i spelet och går igenom en testlista med dig. Du
+   gör `/reload` och skickar en skärmbild, och agenten jämför med skissen och justerar.
+   Fönster går att flytta och ändra storlek på direkt i spelet.
 7. **Publicering** (när du vill) – skillen `wow-release` förbereder licens, ändringslogg,
    beskrivning och zip-fil, går igenom CurseForge steg för steg och kan sätta upp
    automatisk publicering med GitHub Actions.
@@ -26,7 +29,7 @@ platser jag har i väskorna"*. Skillen `wow-new-addon` tar över:
    nya patchar och sparad data som byter form, utan att spelarnas inställningar går
    förlorade.
 
-## Innehåll (v0.5.0)
+## Innehåll (v0.6.0)
 
 | Del | Sökväg | Vad den gör |
 |---|---|---|

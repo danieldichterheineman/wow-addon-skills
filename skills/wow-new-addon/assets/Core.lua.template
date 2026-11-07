@@ -10,6 +10,16 @@ local L = ns.L
 -- Standardvärden för sparade inställningar. Lägg till nya nycklar här.
 ns.defaults = {
     enabled = true,
+    -- VALFRITT: fönstret i Window.lua. Ta bort om addonet inte har något fönster.
+    window = {
+        shown = true,
+        locked = false,
+        point = "CENTER",
+        relativePoint = "CENTER",
+        x = 0,
+        y = 0,
+        scale = 1,
+    },
 }
 
 -- Skriver ett meddelande i användarens eget chattfönster, med addonets namn först.
@@ -18,9 +28,17 @@ function ns.Print(message)
 end
 
 -- Fyller i nycklar som saknas, utan att skriva över det användaren redan sparat.
+-- Tabeller i tabeller (som window) fylls i på samma sätt.
 local function applyDefaults(database, source)
     for key, value in pairs(source) do
-        if database[key] == nil then
+        if type(value) == "table" then
+            if database[key] == nil then
+                database[key] = {}
+            end
+            if type(database[key]) == "table" then
+                applyDefaults(database[key], value)
+            end
+        elseif database[key] == nil then
             database[key] = value
         end
     end
@@ -119,10 +137,18 @@ SlashCmdList["{{SLASH_KEY}}"] = function(message)
         ns.Print(L["Commands:"])
         print("  /{{SLASH}} options – " .. L["open the settings"])
         print("  /{{SLASH}} toggle – " .. L["turn the addon on or off"])
+        if ns.ToggleWindow then
+            print("  /{{SLASH}} window – " .. L["show or hide the window"])
+            print("  /{{SLASH}} reset – " .. L["move the window back to the middle"])
+        end
     elseif command == "options" or command == "config" then
         if ns.OpenSettings then
             ns.OpenSettings()
         end
+    elseif command == "window" and ns.ToggleWindow then
+        ns.ToggleWindow()
+    elseif command == "reset" and ns.ResetWindow then
+        ns.ResetWindow()
     elseif command == "toggle" then
         ns.db.enabled = not ns.db.enabled
         ns.Print(ns.db.enabled and L["Enabled."] or L["Disabled."])
@@ -137,9 +163,12 @@ end
 
 -- Körs när användaren klickar på addonets rad i addonfacket. Funktionen måste vara
 -- global, eftersom spelet hittar den via raden ## AddonCompartmentFunc i TOC-filen.
--- Ta bort funktionen och TOC-raden om addonet inte ska synas där.
+-- Vänsterklick visar eller döljer fönstret (om det finns), högerklick öppnar
+-- inställningarna. Ta bort funktionen och TOC-raden om addonet inte ska synas där.
 function {{ADDON_NAME}}_OnAddonCompartmentClick(_, mouseButton)
-    if ns.OpenSettings then
+    if mouseButton ~= "RightButton" and ns.ToggleWindow then
+        ns.ToggleWindow()
+    elseif ns.OpenSettings then
         ns.OpenSettings()
     end
 end
