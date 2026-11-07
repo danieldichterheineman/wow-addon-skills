@@ -28,39 +28,57 @@ Den ingår inte i själva pluginet när det installeras.
   - Håll reglerna korta (ungefär en sida). Detaljer hör hemma i skills.
 - Skills: kort SKILL.md, fördjupning i `references/`, mallar i `assets/`.
   Beskrivningar skrivs så att de hellre aktiveras för ofta än för sällan.
-- Kodstil i mallar: engelska identifierare, svenska kommentarer, Lua 5.1.
+- Kodstil i mallar: engelska identifierare, svenska kommentarer, Lua 5.1. Text i spelet
+  går via `ns.L` (engelska som standard – WoW finns inte på svenska).
+- `wow-new-addon` arbetar i ordningen: läs reglerna → intervju (högst tre rundor, alltid
+  ett rekommenderat svar) → klassa funktioner ✅/⚠️/⛔ → godkänt designförslag → bygge
+  → `wow-check` → överlämning och test. Skillen läser `rules/wow-core.md` själv, eftersom
+  hooken bara laddar reglerna när projektet redan har en `.toc`-fil.
+- `wow-check` har ett granskningsskript i Node utan beroenden
+  (`skills/wow-check/scripts/check-addon.mjs`). Det är en tumregel, inte en Lua-parser.
+- Fakta om API:er och TOC-formatet verifieras mot Blizzards källkod (GitHub-repot
+  `Gethe/wow-ui-source`, gren `live`) och warcraft.wiki.gg, och skrivs med den version
+  de gäller för.
 - Licens: MIT. Repot är privat tills pluginet är provat; sedan publikt.
 
 ## Arbetssätt
 - Höj `version` i båda `plugin.json` vid varje ändring och håll dem lika.
 - Validera före varje push:
   - `claude plugin validate --strict .`
-  - `agy plugin validate --strict .` (om Antigravity CLI finns)
+  - `agy plugin validate .antigravity-plugin` (om Antigravity CLI finns)
+  - Om mallarna eller skriptet ändrats: bygg ett testaddon från mallarna och kör
+    `node skills/wow-check/scripts/check-addon.mjs <testaddon>` – det ska ge 0 fel och 0 varningar.
 - Lägg aldrig en `CLAUDE.md` i repots rot – Claude Codes validator varnar för det.
   Utvecklarinstruktioner ligger här, och `.claude/CLAUDE.md` importerar den här filen.
 
 ## Status
+- v0.2.0: `wow-new-addon` omskriven (intervju, kontroll, designförslag, nya mallar med
+  inställningssida, översättning och addonfacket), nya skills `wow-midnight-restrictions`
+  och `wow-check`, uppdaterade regler och TOC-referens. Fakta gäller 12.1.5.
 - v0.1.1: kärnregler + `wow-addon-anatomy`, `wow-api-lookup`, `wow-new-addon`.
   Validerat med `claude plugin validate --strict` (bara varning om saknad ikon).
 - Pushat till `danieldichterheineman/wow-addon-skills` (privat, gren `main`).
   Beskrivningen och README:s installationsrader är rättade.
-- Provinstallerat från GitHub med `claude plugin` i terminalen: alla tre skills fanns med
-  och hooken skickade reglerna bara när projektet hade en `.toc`-fil. Den installationen
-  är borttagen igen. Lägg till marknadsplatsen i Claude-appen (Inställningar → Plugin →
-  Lägg till) i stället. En CLI-installation syns inte där och krockar med namnet.
+- Installerat via Claude-appen (Inställningar → Plugin → Lägg till), scope user.
+  Hooken skickar reglerna bara när projektet har en `.toc`-fil. Lägg inte till
+  marknadsplatsen med `claude plugin` i terminalen samtidigt – namnen krockar.
 
 ## Verktygsnoteringar
 - `claude` i Homebrew (`/opt/homebrew/bin/claude`) är för gammal för `plugin validate`.
   Använd en nyare Claude Code-CLI.
 - `agy plugin validate` har ingen `--strict`-flagga och letar efter `plugin.json` i den
   mapp man anger. `agy plugin validate .antigravity-plugin` godkänner manifestet men
-  hittar inte `skills/` (de ligger i roten). Kontrollera att skills laddas vid installation.
+  hittar inte `skills/` (de ligger i roten). Kontrollera att skills laddas vid installation,
+  och att Antigravity inte försöker tolka `hooks/hooks.json` (Claude Codes format).
+- Den här datorn har ingen `luac`, så granskningsskriptet kan inte kontrollera
+  Lua-syntax här. Mallarna är granskade för hand.
 
 ## Nästa steg
-1. Prova pluginet i en riktig session i ett addonprojekt (med `.toc`-fil): kolla att
-   reglerna dyker upp och att skills aktiveras.
+1. Prova `wow-new-addon` på riktigt i en ny session i en tom mapp: "Skapa ett addon som
+   ...". Kontrollera intervjun, designförslaget och att addonet fungerar i spelet.
+   Mallarna (särskilt `Options.lua`) är inte provade i spelet än.
 2. Installera i Antigravity: `agy plugin install https://github.com/danieldichterheineman/wow-addon-skills`
    och kontrollera att skills och regeln syns.
 3. Lägg till en kvadratisk ikon (512–2048 px PNG) i `.claude-plugin/icon.png`.
-4. Nästa skills att skriva: `wow-midnight-restrictions`, `wow-ui-frames`, sedan
-   resten av listan i README.
+4. Nästa skills att skriva: `wow-ui-frames`, `wow-debug`, sedan resten av listan i
+   README.

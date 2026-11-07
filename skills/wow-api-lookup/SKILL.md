@@ -33,8 +33,14 @@ syns först i spelet. Verifiera därför mot källor, i den här ordningen.
 2. **Context7**: `/alejandrotrevi/warcraft-wiki-md` för koncept och exempel,
    `/gethe/wow-ui-source` för Blizzards källkod. Wikin kan sakna de senaste
    Midnight-ändringarna.
-3. **Webben**: warcraft.wiki.gg. Sidorna `Patch_<version>/API_changes` sammanfattar vad
-   som ändrats i varje patch, inklusive Blizzards egna anteckningar till addonutvecklare.
+3. **Webben**:
+   - warcraft.wiki.gg. Sidorna `Patch_<version>/API_changes` sammanfattar vad som
+     ändrats i varje patch, inklusive Blizzards egna anteckningar till addonutvecklare.
+   - Blizzards genererade dokumentation som råfiler på GitHub, när wow-MCP:n saknas:
+     `https://raw.githubusercontent.com/Gethe/wow-ui-source/live/Interface/AddOns/Blizzard_APIDocumentationGenerated/<Namnrymd>Documentation.lua`
+     (t.ex. `ChatInfoDocumentation.lua` för `C_ChatInfo`). Grenen `live` följer retail,
+     och commit-meddelandena visar versionen, t.ex. `12.1.5 (70783)`. Samma repo har
+     Blizzards egen UI-kod, t.ex. `Blizzard_Settings_Shared/Blizzard_Settings.lua`.
 4. **I spelet** (be användaren): `/api` för Blizzards inbyggda dokumentation,
    `/dump <uttryck>` för att se vad ett anrop returnerar och `/etrace` för att se events
    och deras argument medan de inträffar.

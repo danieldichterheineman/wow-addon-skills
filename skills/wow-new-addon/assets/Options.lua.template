@@ -1,0 +1,56 @@
+-- {{ADDON_NAME}} – Options.lua
+-- Inställningssidan i spelets meny: Esc → Options → AddOns → {{TITLE}}.
+-- Varje inställning kopplas direkt till en nyckel i de sparade inställningarna (ns.db).
+
+local addonName, ns = ...
+local L = ns.L
+
+local category
+
+-- Öppnar inställningssidan. Används av slash-kommandot och addonfacket.
+function ns.OpenSettings()
+    if InCombatLockdown() then
+        ns.Print(L["The settings can't be opened in combat."])
+        return
+    end
+    if category then
+        Settings.OpenToCategory(category:GetID())
+    end
+end
+
+-- Sidan byggs först när de sparade inställningarna är inlästa, eftersom varje
+-- inställning behöver tabellen den sparas i.
+ns.OnLoad(function(db)
+    category = Settings.RegisterVerticalLayoutCategory("{{TITLE}}")
+
+    -- Kryssruta. Argumenten är: sida, ett unikt id, nyckeln i db, tabellen,
+    -- typen, texten och standardvärdet.
+    local enabledSetting = Settings.RegisterAddOnSetting(
+        category, addonName .. "_Enabled", "enabled", db,
+        Settings.VarType.Boolean, L["Enabled"], ns.defaults.enabled)
+    Settings.CreateCheckbox(category, enabledSetting, L["Turns the addon on or off."])
+
+    -- Exempel på skjutreglage. Kräver nyckeln scale i ns.defaults.
+    -- local scaleSetting = Settings.RegisterAddOnSetting(
+    --     category, addonName .. "_Scale", "scale", db,
+    --     Settings.VarType.Number, L["Scale"], ns.defaults.scale)
+    -- Settings.CreateSlider(category, scaleSetting,
+    --     Settings.CreateSliderOptions(0.5, 2, 0.1), L["Size of the window."])
+
+    -- Exempel på rullista. Kräver nyckeln size i ns.defaults.
+    -- local function getSizeOptions()
+    --     local container = Settings.CreateControlTextContainer()
+    --     container:Add("small", L["Small"])
+    --     container:Add("large", L["Large"])
+    --     return container:GetData()
+    -- end
+    -- local sizeSetting = Settings.RegisterAddOnSetting(
+    --     category, addonName .. "_Size", "size", db,
+    --     Settings.VarType.String, L["Size"], ns.defaults.size)
+    -- Settings.CreateDropdown(category, sizeSetting, getSizeOptions, L["Choose a size."])
+
+    -- Reagera direkt när en inställning ändras, t.ex. för att uppdatera ett fönster:
+    -- enabledSetting:SetValueChangedCallback(function(setting, value) ... end)
+
+    Settings.RegisterAddOnCategory(category)
+end)

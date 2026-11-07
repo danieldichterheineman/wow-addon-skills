@@ -4,14 +4,32 @@ Ett kunskapspaket för att bygga World of Warcraft-addons med AI-agenter i **Cla
 och **Google Antigravity**. Pluginet innehåller regler och skills – inga verktyg. Det
 beskriver *hur* man bygger addons.
 
-## Innehåll (v0.1.0)
+## Så använder du det
+
+Säg till agenten vad du vill ha, t.ex. *"Skapa ett addon som visar hur många lediga
+platser jag har i väskorna"*. Skillen `wow-new-addon` tar över:
+
+1. **Intervju** – högst tre korta rundor frågor om vad addonet ska göra, hur det ska
+   synas och styras, vad det ska komma ihåg, namn, språk och spelversion. Varje fråga
+   har ett rekommenderat svar.
+2. **Kontroll** – varje funktion klassas som ✅ fungerar, ⚠️ fungerar med begränsningar
+   eller ⛔ går inte, mot Blizzards addonpolicy och Midnight-restriktionerna.
+3. **Designförslag** – du godkänner innan någon fil skapas.
+4. **Bygge** – från mallar med inställningssida, översättningsstöd och slash-kommando.
+   Varje API verifieras mot aktuell dokumentation.
+5. **Granskning** – skillen `wow-check` kör ett granskningsskript och en checklista.
+6. **Test** – agenten länkar in addonet i spelet och går igenom en testlista med dig.
+
+## Innehåll (v0.2.0)
 
 | Del | Sökväg | Vad den gör |
 |---|---|---|
 | Kärnregler | `rules/wow-core.md` | Gäller alltid i addonprojekt |
+| Skill | `skills/wow-new-addon/` | Intervju, kontroll, designförslag och bygge av ett nytt addon |
+| Skill | `skills/wow-check/` | Granskningsskript och checklista före överlämning eller publicering |
+| Skill | `skills/wow-midnight-restrictions/` | Vad addons får göra i strid, i instanser och med chatt |
 | Skill | `skills/wow-addon-anatomy/` | Hur ett addon är uppbyggt och laddas |
 | Skill | `skills/wow-api-lookup/` | Hur API:er verifieras innan de används |
-| Skill | `skills/wow-new-addon/` | Skapar ett nytt addon från mallar |
 
 ## Så levereras reglerna
 
@@ -60,21 +78,22 @@ agy plugin install https://github.com/danieldichterheineman/wow-addon-skills
 ```bash
 claude plugin validate .                 # Claude Code
 claude --plugin-dir .                    # testa utan att installera
-agy plugin validate --strict .           # Antigravity
+agy plugin validate .antigravity-plugin  # Antigravity
 ```
 
 ## Rekommenderade verktyg (installeras separat)
 
 - **Hated WoW MCP**: exakt API-index, events och lint
 - **Context7**: dokumentation
+- **Node.js**: krävs för regel-hooken i Claude Code och för granskningsskriptet i `wow-check`
 
 Skillen `wow-api-lookup` använder dem när de finns och faller annars tillbaka på webben.
 
 ## Planerade skills
 
 `wow-ui-frames`, `wow-saved-variables`, `wow-combat-and-taint`,
-`wow-midnight-restrictions`, `wow-comms-and-locale`, `wow-performance`, `wow-check`,
-`wow-debug`, `wow-patch-update`, `wow-release`
+`wow-comms-and-locale`, `wow-performance`, `wow-debug`, `wow-patch-update`,
+`wow-release`
 
 ## Licens
 

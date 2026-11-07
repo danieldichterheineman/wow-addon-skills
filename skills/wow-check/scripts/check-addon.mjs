@@ -1,0 +1,476 @@
+#!/usr/bin/env node
+// Granskar ett World of Warcraft-addon: TOC-filen, filerna den listar, Lua 5.1-syntax
+// som WoW inte klarar, troliga oavsiktliga globala variabler, borttagna API:er och
+// sådant som Midnight spärrar. Skriptet är en hjälp, inte facit: det hittar vanliga
+// misstag, men det kör inte koden och ersätter inte ett test i spelet.
+//
+// Användning: node check-addon.mjs <addonmapp>
+// Slutkod 0 = inga fel, 1 = fel hittades, 2 = mappen gick inte att läsa.
+
+import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
+import { join, basename, dirname, relative, resolve, sep } from "node:path";
+import { spawnSync } from "node:child_process";
+
+const TOC_SUFFIXES = [
+  "Mainline", "Classic", "Standard", "Forever", "Camelot", "Mists", "Cata", "Wrath",
+  "TBC", "Vanilla", "Plunderstorm", "WoWLabs", "WoWHack",
+];
+const CLASSIC_SUFFIXES = ["Classic", "Mists", "Cata", "Wrath", "TBC", "Vanilla"];
+const CATEGORIES = [
+  "Action Bars", "Auctions", "Buffs & Debuffs", "Chat", "Collections", "Combat",
+  "Data Broker", "Development Tools", "Dungeons & Raids", "Equipment",
+  "Expansion Features", "Housing", "Inventory", "Libraries", "Loot", "Map", "Media",
+  "Minigames", "Other", "Pet Battles", "Professions", "PvP", "Quests", "Roleplay",
+  "UI Overhaul", "Unit Frames", "User Interface",
+];
+const TOC_VARIABLES = /\[(Family|Game|TextLocale|RegionalTextLocale)\]/i;
+// Globala funktioner som finns i Classic men är borttagna i retail sedan 11.0.2.
+const REMOVED_IN_RETAIL = {
+  GetAddOnMetadata: "C_AddOns.GetAddOnMetadata",
+  GetSpellInfo: "C_Spell.GetSpellInfo (returnerar en tabell)",
+  UnitAura: "C_UnitAuras.GetAuraDataByIndex",
+  InterfaceOptions_AddCategory: "Settings.RegisterAddOnCategory (Settings-API:t)",
+  InterfaceOptionsFrame_OpenToCategory: "Settings.OpenToCategory(category:GetID())",
+};
+const SKIPPED_FOLDERS = new Set([".git", ".github", ".release", "node_modules"]);
+
+const findings = [];
+function report(level, file, line, message) {
+  findings.push({ level, file, line, message });
+}
+
+// ---------------------------------------------------------------------------
+// Hjälpfunktioner
+// ---------------------------------------------------------------------------
+
+function listFiles(folder) {
+  const result = [];
+  for (const entry of readdirSync(folder, { withFileTypes: true })) {
+    if (SKIPPED_FOLDERS.has(entry.name)) continue;
+    const full = join(folder, entry.name);
+    if (entry.isDirectory()) result.push(...listFiles(full));
+    else result.push(full);
+  }
+  return result;
+}
+
+// Jämför sökvägar utan hänsyn till skiftläge och snedstreck, som spelet gör i Windows.
+function normalizePath(path) {
+  return path.replace(/\\/g, "/").replace(/^\.\//, "").toLowerCase();
+}
+
+// Byter ut kommentarer (och strängarnas innehåll, om keepStrings är falskt) mot
+// blanksteg, men behåller radbrytningar så att radnumren stämmer. Då kan resten av
+// granskningen titta på ren kod.
+function stripLua(source, keepStrings = false) {
+  let out = "";
+  let i = 0;
+  const blank = (text) => text.replace(/[^\n]/g, " ");
+  while (i < source.length) {
+    const rest = source.slice(i);
+    const longOpen = rest.match(/^\[(=*)\[/);
+    if (rest.startsWith("--")) {
+      const longComment = rest.slice(2).match(/^\[(=*)\[/);
+      if (longComment) {
+        const close = "]" + longComment[1] + "]";
+        const end = source.indexOf(close, i + 2 + longComment[0].length);
+        const stop = end === -1 ? source.length : end + close.length;
+        out += blank(source.slice(i, stop));
+        i = stop;
+      } else {
+        const end = source.indexOf("\n", i);
+        const stop = end === -1 ? source.length : end;
+        out += blank(source.slice(i, stop));
+        i = stop;
+      }
+    } else if (longOpen) {
+      const close = "]" + longOpen[1] + "]";
+      const end = source.indexOf(close, i + longOpen[0].length);
+      const stop = end === -1 ? source.length : end + close.length;
+      out += keepStrings ? source.slice(i, stop) : '""' + blank(source.slice(i + 2, stop));
+      i = stop;
+    } else if (rest[0] === '"' || rest[0] === "'") {
+      const quote = rest[0];
+      let j = i + 1;
+      while (j < source.length && source[j] !== quote && source[j] !== "\n") {
+        j += source[j] === "\\" ? 2 : 1;
+      }
+      const stop = Math.min(j + 1, source.length);
+      out += keepStrings ? source.slice(i, stop) : quote + blank(source.slice(i + 1, stop - 1)) + quote;
+      i = stop;
+    } else {
+      out += source[i];
+      i += 1;
+    }
+  }
+  return out;
+}
+
+function lineOf(text, index) {
+  return text.slice(0, index).split("\n").length;
+}
+
+// ---------------------------------------------------------------------------
+// TOC-filer
+// ---------------------------------------------------------------------------
+
+function parseToc(path) {
+  const raw = readFileSync(path);
+  const result = {
+    path,
+    directives: {},
+    files: [],
+    hasBom: raw[0] === 0xef && raw[1] === 0xbb && raw[2] === 0xbf,
+  };
+  const lines = raw.toString("utf8").replace(/^﻿/, "").split(/\r?\n/);
+  let firstContentLine = null;
+  lines.forEach((text, index) => {
+    const lineNumber = index + 1;
+    if (text.length > 1024) {
+      report("warning", path, lineNumber, "Raden är längre än 1024 tecken – resten ignoreras av spelet.");
+    }
+    const trimmed = text.trim();
+    if (trimmed === "") return;
+    if (firstContentLine === null) firstContentLine = { text: trimmed, lineNumber };
+    if (text.startsWith("##")) {
+      const match = text.match(/^##\s*([^:]+?)\s*:\s*(.*)$/);
+      if (!match) {
+        report("warning", path, lineNumber, "Raden börjar med ## men saknar kolon – den läses inte som direktiv.");
+        return;
+      }
+      const key = match[1].replace(/\s*\[[^\]]*\]\s*$/, "");
+      const value = match[2].replace(/(\s*\[[^\]]*\])+\s*$/, "").trim();
+      (result.directives[key] ||= []).push({ value, lineNumber });
+    } else if (text.startsWith("#")) {
+      // kommentar
+    } else {
+      const file = trimmed.replace(/(\s*\[[^\]]*\s[^\]]*\])+\s*$/, "").trim();
+      result.files.push({ file, lineNumber });
+    }
+  });
+  if (firstContentLine && firstContentLine.text.startsWith("#") && !firstContentLine.text.startsWith("##")) {
+    report("warning", path, firstContentLine.lineNumber,
+      "Första raden är en kommentar. I 12.0.7 fick det spelet att hoppa över alla direktiv – börja med ## Interface:.");
+  }
+  if (result.hasBom) {
+    report("info", path, 1, "Filen börjar med en BOM. Spara helst som UTF-8 utan BOM.");
+  }
+  return result;
+}
+
+function directive(toc, key) {
+  const entries = toc.directives[key];
+  return entries ? entries[entries.length - 1] : undefined;
+}
+
+function listDirective(toc, key) {
+  return (toc.directives[key] || []).flatMap((entry) =>
+    entry.value.split(",").map((name) => name.trim()).filter(Boolean));
+}
+
+function checkToc(toc, addonFolder, addonName, existing) {
+  const path = toc.path;
+  const interfaceEntry = directive(toc, "Interface");
+  let isRetail = false;
+  if (!interfaceEntry) {
+    report("error", path, 1, "## Interface: saknas – spelet vet inte vilken version addonet är byggt för.");
+  } else {
+    const values = interfaceEntry.value.split(",").map((value) => value.trim());
+    for (const value of values) {
+      if (!/^\d{5,6}$/.test(value)) {
+        report("error", path, interfaceEntry.lineNumber, `Interface-värdet "${value}" är inte ett tal som 120105.`);
+      } else if (Number(value) >= 110000) {
+        isRetail = true;
+      }
+    }
+  }
+  const suffix = basename(path, ".toc").slice(addonName.length + 1);
+  const isClassicToc = CLASSIC_SUFFIXES.some((name) => name.toLowerCase() === suffix.toLowerCase());
+  const hasValidInterface = interfaceEntry &&
+    interfaceEntry.value.split(",").some((value) => /^\d{5,6}$/.test(value.trim()));
+  if (isClassicToc) {
+    isRetail = false;
+  } else if (!hasValidInterface) {
+    isRetail = true; // okänd version: granska som retail, det vanligaste
+  }
+
+  if (!directive(toc, "Title")) report("error", path, 1, "## Title: saknas – addonet får inget namn i addonlistan.");
+  if (!directive(toc, "Notes")) report("warning", path, 1, "## Notes: saknas – ingen beskrivning i addonlistan.");
+  if (!directive(toc, "Version")) report("warning", path, 1, "## Version: saknas.");
+  if (!directive(toc, "Author")) report("info", path, 1, "## Author: saknas.");
+
+  const category = directive(toc, "Category");
+  if (!category) {
+    report("info", path, 1, "## Category: saknas – addonet hamnar utan kategori i addonlistan.");
+  } else if (!CATEGORIES.includes(category.value)) {
+    report("warning", path, category.lineNumber,
+      `Kategorin "${category.value}" finns inte bland de rekommenderade (se sidan Addon Categories på warcraft.wiki.gg).`);
+  }
+
+  if (toc.files.length === 0) report("error", path, 1, "TOC-filen listar inga filer – addonet gör ingenting.");
+  for (const { file, lineNumber } of toc.files) {
+    if (TOC_VARIABLES.test(file)) {
+      report("info", path, lineNumber, `"${file}" innehåller en variabel – kontrollera själv att filerna finns.`);
+      continue;
+    }
+    if (!/\.(lua|xml)$/i.test(file)) {
+      report("warning", path, lineNumber, `"${file}" är varken .lua eller .xml – bara sådana filer ska listas.`);
+    }
+    const match = existing.get(normalizePath(file));
+    if (!match) {
+      report("error", path, lineNumber, `Filen "${file}" finns inte i addonmappen.`);
+    } else if (match.relative !== file.replace(/\\/g, "/")) {
+      report("warning", path, lineNumber,
+        `"${file}" skrivs "${match.relative}" på disken. Använd exakt samma stavning.`);
+    }
+  }
+
+  return { isRetail };
+}
+
+// Filer som en XML-fil laddar via <Script file="..."/> och <Include file="..."/>.
+function xmlIncludes(xmlPath, addonFolder) {
+  const included = [];
+  let text;
+  try {
+    text = readFileSync(xmlPath, "utf8");
+  } catch {
+    return included;
+  }
+  const pattern = /<(?:Script|Include)\b[^>]*\bfile\s*=\s*"([^"]+)"/gi;
+  for (const match of text.matchAll(pattern)) {
+    const full = join(dirname(xmlPath), match[1].replace(/\\/g, "/"));
+    included.push(normalizePath(relative(addonFolder, full).split(sep).join("/")));
+  }
+  return included;
+}
+
+// ---------------------------------------------------------------------------
+// Lua-filer
+// ---------------------------------------------------------------------------
+
+function checkLua(path, context) {
+  const source = readFileSync(path, "utf8");
+  const code = stripLua(source);
+  const codeWithStrings = stripLua(source, true);
+
+  const syntax = [
+    [/\bgoto\b/g, "goto finns inte i Lua 5.1."],
+    [/::[A-Za-z_]\w*::/g, "Etiketter (::namn::) finns inte i Lua 5.1."],
+    [/\/\//g, "Heltalsdivision (//) finns inte i Lua 5.1 – använd math.floor(a / b)."],
+    [/<<|>>/g, "Bitskift finns inte i Lua 5.1 – använd bit.lshift/bit.rshift."],
+    [/&/g, "& finns inte i Lua 5.1 – använd bit.band."],
+    [/\|/g, "| finns inte i Lua 5.1 – använd bit.bor (i strängar är | en färgkod och okej)."],
+    [/~(?!=)/g, "~ finns inte i Lua 5.1 – använd bit.bxor eller bit.bnot."],
+  ];
+  for (const [pattern, message] of syntax) {
+    for (const match of code.matchAll(pattern)) {
+      report("error", path, lineOf(code, match.index), message);
+    }
+  }
+  for (const match of code.matchAll(/\btable\.unpack\b/g)) {
+    report("warning", path, lineOf(code, match.index), "Använd unpack i stället för table.unpack (Lua 5.1).");
+  }
+
+  if (context.isRetail) {
+    for (const match of codeWithStrings.matchAll(/RegisterEvent\s*\(\s*["']COMBAT_LOG_EVENT(_UNFILTERED)?["']/g)) {
+      report("error", path, lineOf(codeWithStrings, match.index),
+        "Stridsloggen är spärrad sedan Midnight – att registrera eventet ger ett fel.");
+    }
+    for (const [name, replacement] of Object.entries(REMOVED_IN_RETAIL)) {
+      const pattern = new RegExp(`(^|[^.:\\w])${name}\\s*\\(`, "g");
+      for (const match of code.matchAll(pattern)) {
+        report("error", path, lineOf(code, match.index + match[1].length),
+          `${name} är borttagen i retail – använd ${replacement}.`);
+      }
+    }
+  }
+
+  for (const match of code.matchAll(/\bSendChatMessage\s*\(/g)) {
+    report("info", path, lineOf(code, match.index),
+      "SendChatMessage skickar text till andra spelare. Se till att det aldrig sker automatiskt eller ofta.");
+  }
+  for (const match of codeWithStrings.matchAll(/["']OnUpdate["']/g)) {
+    report("info", path, lineOf(codeWithStrings, match.index),
+      "OnUpdate körs varje bildruta. Begränsa hur ofta koden gör något, eller använd C_Timer.");
+  }
+
+  checkGlobals(path, code, context);
+  return code;
+}
+
+// Letar efter tilldelningar till namn som aldrig deklareras lokalt i filen. Det är en
+// tumregel, inte en fullständig analys: den ser bara tilldelningar först på en rad.
+function checkGlobals(path, code, context) {
+  const declared = new Set(["_G", "self"]);
+  const addNames = (list) => list.split(",").map((name) => name.trim())
+    .filter((name) => /^[A-Za-z_]\w*$/.test(name)).forEach((name) => declared.add(name));
+
+  for (const match of code.matchAll(/\blocal\s+function\s+([A-Za-z_]\w*)/g)) declared.add(match[1]);
+  for (const match of code.matchAll(/\blocal\s+(?!function\b)([A-Za-z_][\w\s,]*?)(?=\s*(?:=|;|\n|$))/g)) addNames(match[1]);
+  for (const match of code.matchAll(/\bfunction\b[^(\n]*\(([^)]*)\)/g)) addNames(match[1].replace("...", ""));
+  for (const match of code.matchAll(/\bfor\s+([A-Za-z_][\w\s,]*?)\s+in\b/g)) addNames(match[1]);
+  for (const match of code.matchAll(/\bfor\s+([A-Za-z_]\w*)\s*=/g)) declared.add(match[1]);
+
+  const isAllowed = (name) =>
+    declared.has(name) ||
+    context.allowedGlobals.has(name) ||
+    /^SLASH_[A-Z0-9_]+\d+$/.test(name) ||
+    /^BINDING_(HEADER|NAME|CATEGORY)_\w+$/.test(name);
+
+  // Rader inuti en tabell ({ namn = värde }) är fält, inte variabler, och hoppas över.
+  let braceDepth = 0;
+  const lines = code.split("\n");
+  lines.forEach((text, index) => {
+    const depthAtStart = braceDepth;
+    braceDepth += (text.match(/\{/g) || []).length - (text.match(/\}/g) || []).length;
+    if (depthAtStart > 0) return;
+    const assignment = text.match(/^\s*([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*)\s*=(?!=)/);
+    if (assignment && !/^\s*(local|return|if|elseif|while|until|and|or|not)\b/.test(text)) {
+      for (const name of assignment[1].split(",").map((part) => part.trim())) {
+        if (!isAllowed(name)) {
+          report("warning", path, index + 1,
+            `"${name}" blir troligen en global variabel. Lägg till local, eller lägg den i ns.`);
+        }
+      }
+    }
+    const globalFunction = text.match(/^\s*function\s+([A-Za-z_]\w*)\s*\(/);
+    if (globalFunction && !isAllowed(globalFunction[1])) {
+      report("warning", path, index + 1,
+        `Funktionen "${globalFunction[1]}" blir global. Skriv local function, eller lägg den i ns.`);
+    }
+  });
+}
+
+// Syntaxkontroll med luac 5.1, om den finns på datorn.
+function findLuac() {
+  for (const command of ["luac5.1", "luac"]) {
+    const result = spawnSync(command, ["-v"], { encoding: "utf8" });
+    if (result.status === 0 && /5\.1/.test(result.stdout + result.stderr)) return command;
+  }
+  return null;
+}
+
+// ---------------------------------------------------------------------------
+// Huvudprogram
+// ---------------------------------------------------------------------------
+
+const target = process.argv[2];
+if (!target) {
+  console.error("Användning: node check-addon.mjs <addonmapp>");
+  process.exit(2);
+}
+const addonFolder = resolve(target);
+if (!existsSync(addonFolder) || !statSync(addonFolder).isDirectory()) {
+  console.error(`Hittar ingen mapp: ${addonFolder}`);
+  process.exit(2);
+}
+const addonName = basename(addonFolder);
+const allFiles = listFiles(addonFolder);
+const existing = new Map(allFiles.map((full) => {
+  const rel = relative(addonFolder, full).split(sep).join("/");
+  return [normalizePath(rel), { full, relative: rel }];
+}));
+
+// TOC-filerna
+const tocPaths = allFiles.filter((full) => dirname(full) === addonFolder && full.toLowerCase().endsWith(".toc"));
+const validTocs = [];
+for (const tocPath of tocPaths) {
+  const name = basename(tocPath, ".toc");
+  const valid = name === addonName ||
+    TOC_SUFFIXES.some((suffix) => name === `${addonName}_${suffix}`);
+  if (valid) validTocs.push(tocPath);
+  else report("warning", tocPath, 1,
+    `TOC-filen heter inte "${addonName}.toc" eller "${addonName}_<Spelversion>.toc" – spelet läser den inte. Mappen och TOC-filen måste ha samma namn.`);
+}
+if (validTocs.length === 0) {
+  report("error", addonFolder, 0, `Ingen TOC-fil med namnet "${addonName}.toc" – spelet hittar inte addonet.`);
+}
+
+const tocs = validTocs.map(parseToc);
+const context = { isRetail: false, allowedGlobals: new Set() };
+const listed = new Set();
+for (const toc of tocs) {
+  const { isRetail } = checkToc(toc, addonFolder, addonName, existing);
+  context.isRetail ||= isRetail;
+  for (const key of ["SavedVariables", "SavedVariablesPerCharacter"]) {
+    listDirective(toc, key).forEach((name) => context.allowedGlobals.add(name));
+  }
+  for (const key of ["AddonCompartmentFunc", "AddonCompartmentFuncOnEnter", "AddonCompartmentFuncOnLeave"]) {
+    listDirective(toc, key).forEach((name) => context.allowedGlobals.add(name));
+  }
+  for (const { file } of toc.files) {
+    const normalized = normalizePath(file);
+    listed.add(normalized);
+    const match = existing.get(normalized);
+    if (match && /\.xml$/i.test(file)) xmlIncludes(match.full, addonFolder).forEach((name) => listed.add(name));
+  }
+}
+
+// Lua-filerna
+const luaFiles = allFiles.filter((full) => full.toLowerCase().endsWith(".lua"));
+let allCode = "";
+for (const luaFile of luaFiles) allCode += "\n" + checkLua(luaFile, context);
+
+// Filer som finns men inte laddas
+for (const [normalized, { full, relative: rel }] of existing) {
+  if (!/\.(lua|xml)$/i.test(rel)) continue;
+  if (normalized === "bindings.xml") continue; // laddas automatiskt
+  if (!listed.has(normalized)) {
+    report("warning", full, 0, `"${rel}" står inte i TOC-filen (eller i en XML-fil som TOC-filen laddar) – den laddas aldrig.`);
+  }
+}
+
+// SavedVariables och addonfacket
+for (const toc of tocs) {
+  for (const key of ["SavedVariables", "SavedVariablesPerCharacter"]) {
+    for (const name of listDirective(toc, key)) {
+      if (!new RegExp(`\\b${name}\\b`).test(allCode)) {
+        report("warning", toc.path, toc.directives[key][0].lineNumber,
+          `${key} "${name}" används inte i någon Lua-fil.`);
+      }
+    }
+  }
+  for (const key of ["AddonCompartmentFunc", "AddonCompartmentFuncOnEnter", "AddonCompartmentFuncOnLeave"]) {
+    for (const name of listDirective(toc, key)) {
+      const defined = new RegExp(`(^|\\n)\\s*function\\s+${name}\\s*\\(|(^|\\n)\\s*${name}\\s*=\\s*function`).test(allCode);
+      if (!defined) {
+        report("error", toc.path, toc.directives[key][0].lineNumber,
+          `${key} pekar på "${name}", men ingen global funktion med det namnet finns.`);
+      }
+    }
+  }
+}
+
+// Mallplatshållare som blivit kvar
+for (const full of allFiles) {
+  if (!/\.(lua|xml|toc|md)$/i.test(full)) continue;
+  readFileSync(full, "utf8").split("\n").forEach((text, index) => {
+    if (/\{\{[A-Z_]+\}\}/.test(text)) report("error", full, index + 1, "En mallplatshållare ({{...}}) är kvar.");
+  });
+}
+
+// Syntax med luac
+const luac = findLuac();
+if (luac) {
+  for (const luaFile of luaFiles) {
+    const result = spawnSync(luac, ["-p", luaFile], { encoding: "utf8" });
+    if (result.status !== 0) report("error", luaFile, 0, `Syntaxfel: ${(result.stderr || "").trim()}`);
+  }
+} else {
+  report("info", addonFolder, 0,
+    "luac 5.1 finns inte på datorn, så Lua-syntaxen är inte kontrollerad. Fel syns i spelet med /console scriptErrors 1.");
+}
+
+// Utskrift
+const symbols = { error: "✖ FEL", warning: "⚠ VARNING", info: "ℹ TIPS" };
+const order = { error: 0, warning: 1, info: 2 };
+findings.sort((a, b) => order[a.level] - order[b.level] || a.file.localeCompare(b.file) || a.line - b.line);
+console.log(`Granskar ${addonName} (${context.isRetail ? "retail" : "Classic eller okänd version"})\n`);
+for (const { level, file, line, message } of findings) {
+  const where = relative(addonFolder, file) || addonName;
+  console.log(`${symbols[level]}  ${where}${line ? `:${line}` : ""}  ${message}`);
+}
+const count = (level) => findings.filter((finding) => finding.level === level).length;
+console.log(`\nKlart: ${count("error")} fel, ${count("warning")} varningar, ${count("info")} tips.`);
+process.exit(count("error") > 0 ? 1 : 0);

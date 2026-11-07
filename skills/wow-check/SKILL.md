@@ -1,0 +1,83 @@
+---
+name: wow-check
+description: >-
+  Granskar ett World of Warcraft-addon innan det lämnas över, testas eller publiceras:
+  kör ett granskningsskript (TOC-filen, filer som saknas eller inte laddas, Lua 5.1,
+  oavsiktliga globala variabler, borttagna API:er, spärrad stridslogg, kvarlämnade
+  mallplatshållare) och går sedan igenom en checklista för Blizzards regler, strid och
+  Midnight, prestanda och tydlighet. Använd den här skillen efter varje större ändring
+  i ett addon, när ett nytt addon är klart, innan något publiceras, och när användaren
+  ber om en granskning, kontroll eller "kolla att allt stämmer".
+---
+
+# Granska ett addon
+
+Granskningen har två delar. Skriptet hittar mekaniska fel. Checklistan täcker det som
+kräver omdöme. Gör båda.
+
+## 1. Kör skriptet
+
+```bash
+node "<den här skillens mapp>/scripts/check-addon.mjs" "<addonmapp>"
+```
+
+`<addonmapp>` är mappen som innehåller `.toc`-filen. Skriptet kräver Node.js och skriver
+ut fel (✖), varningar (⚠) och tips (ℹ). Slutkoden är 1 om det finns fel.
+
+- **Fel** ska rättas innan addonet lämnas över.
+- **Varningar** ska rättas, eller förklaras i `AGENTS.md` om de är avsiktliga.
+- **Tips** är saker att tänka på.
+
+Skriptet är en tumregel, inte facit. Det kör inte koden, och kontrollen av globala
+variabler ser bara tilldelningar som står först på en rad. Finns `luac` 5.1 på datorn
+kontrollerar skriptet också Lua-syntaxen. Annars syns syntaxfel först i spelet.
+
+Kör skriptet igen efter rättningarna, tills det inte hittar några fel.
+
+## 2. Gå igenom checklistan
+
+Gå igenom varje punkt mot koden. Skriv kort vad du kontrollerade.
+
+**API:er**
+- [ ] Varje API, event och widgetmetod är verifierad med `wow-api-lookup` för målklienten.
+- [ ] Inga funktioner används som du bara "minns".
+
+**Strid och Midnight** (skillen `wow-midnight-restrictions`)
+- [ ] Inga säkra ramar visas, döljs, flyttas eller ändras medan `InCombatLockdown()` är sant.
+- [ ] Värden som kan vara secret räknas, jämförs eller testas aldrig – de visas bara.
+- [ ] Ingen funktion bygger på stridsloggen.
+- [ ] Addonmeddelanden och chatt fungerar även när chattlåsningen är aktiv, eller väntar
+      tills den är över.
+- [ ] Varje begränsning (⚠) står i `AGENTS.md` och har en kommentar i koden.
+
+**Struktur**
+- [ ] Inga globala variabler utom SavedVariables, `SLASH_*`, `SlashCmdList`,
+      `BINDING_*` och funktioner som TOC-filen pekar på.
+- [ ] Blizzards funktioner skrivs aldrig över. `hooksecurefunc` används för att reagera
+      på dem.
+- [ ] SavedVariables används först efter `ADDON_LOADED` för det egna addonet, och nya
+      standardvärden skriver inte över sparad data.
+- [ ] All text som visas i spelet går via `ns.L`.
+
+**Blizzards policy** (`wow-new-addon/references/publishing.md`)
+- [ ] Ingen betalfunktion, reklam eller donationsförfrågan i spelet.
+- [ ] Koden är läsbar – inget dolt, packat eller obfuskerat.
+- [ ] Inga automatiska meddelanden till andra spelare, och inget som belastar servrarna.
+- [ ] Inget automatiserar spelandet åt spelaren.
+
+**Prestanda**
+- [ ] Addonet reagerar på events i stället för att fråga spelet hela tiden.
+- [ ] `OnUpdate` och timers gör bara något när det behövs.
+- [ ] Events som inte längre behövs avregistreras.
+
+**Tydlighet**
+- [ ] Varje fil har en kort kommentar högst upp om vad den gör.
+- [ ] Kommentarerna är på svenska och identifierarna på engelska.
+- [ ] `AGENTS.md` beskriver funktionerna, besluten och testlistan som de ser ut nu.
+
+## 3. Rapportera
+
+Berätta för användaren med vardagliga ord:
+- vad som var fel och hur du rättade det
+- vad som inte gick att kontrollera härifrån och därför måste testas i spelet
+- vilka punkter i testlistan som användaren ska prova

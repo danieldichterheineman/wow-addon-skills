@@ -1,76 +1,179 @@
 ---
 name: wow-new-addon
 description: >-
-  Skapar ett nytt World of Warcraft-addon från grunden: mapp, TOC-fil, Core.lua med
-  event-hantering, SavedVariables och slash-kommando, plus projektfilerna AGENTS.md och
-  CLAUDE.md. Använd den här skillen när användaren vill starta ett nytt WoW-addon,
-  "skapa ett addon", "göra ett tillägg till WoW" eller sätta upp ett addonprojekt –
-  även om användaren bara beskriver vad addonet ska göra.
+  Skapar ett nytt World of Warcraft-addon från idé till färdigt, testbart addon: en fast
+  intervju med användaren, kontroll mot Blizzards regler och Midnight-restriktionerna,
+  ett designförslag att godkänna, och sedan mapp, TOC-fil, Core.lua, inställningssida,
+  översättningar och projektfilerna AGENTS.md och CLAUDE.md. Använd den här skillen så
+  fort användaren vill skapa, göra, bygga eller starta ett WoW-addon eller ett tillägg
+  till World of Warcraft, sätta upp ett addonprojekt, eller bara beskriver något som
+  de vill ha i spelet ("jag vill ha något som visar ...") – även om ordet addon inte
+  används.
 ---
 
 # Skapa ett nytt WoW-addon
 
-Mallarna ligger i `assets/` i den här skillens mapp. Använd skillen `wow-addon-anatomy`
-om du behöver repetera hur ett addon laddas.
+Användaren programmerar inte. Ditt jobb är att leda dem från idé till ett addon som
+fungerar i spelet och följer Blizzards regler – med så få och så enkla frågor som
+möjligt. Följ stegen i ordning och hoppa inte över godkännandet i steg 4.
 
-## 1. Samla in uppgifter
+Filer i den här skillen:
 
-Fråga bara efter det som saknas, och föreslå rimliga värden så att användaren kan svara
-"ja".
+| Fil | När du läser den |
+|---|---|
+| `references/interview.md` | Steg 2 – exakt vilka frågor du ställer och hur |
+| `references/building-blocks.md` | Steg 3 och 5 – vilka byggstenar en funktion kräver |
+| `references/publishing.md` | Om användaren vill publicera addonet |
+| `assets/*.template` | Steg 5 – mallarna för filerna |
 
-- **Addonnamn** i PascalCase utan mellanslag, t.ex. `BagCounter`. Namnet blir mappnamn,
-  TOC-namn och prefix för globala namn.
-- **Titel** som visas i spelet, och en **kort beskrivning**.
-- **Slash-kommando** med gemener, t.ex. `bagcounter` för `/bagcounter`. Undvik
-  kommandon som spelet eller vanliga addons redan använder.
-- **Målklient**: retail om inget annat sägs.
-- **Interface-nummer**: be användaren köra `/dump select(4, GetBuildInfo())` i spelet.
-  Går det inte just nu: använd ett tydligt platshållarvärde, skriv det i AGENTS.md och
-  påminn användaren.
+## 1. Läs in reglerna
 
-## 2. Skapa filerna
+Kärnreglerna laddas automatiskt först när projektet har en `.toc`-fil, så i ett nytt
+projekt har du dem inte än. Läs `../../rules/wow-core.md` (relativt den här skillens
+mapp) innan du gör något annat, och följ dem genom hela arbetet.
 
-Ersätt platshållarna i mallarna:
+Läs också skillen `wow-addon-anatomy` om du behöver repetera hur ett addon laddas.
+
+## 2. Intervjua användaren
+
+Följ `references/interview.md`. Kortfattat:
+
+- **Runda 1 – idén**, med egna ord. Hoppa över den om användaren redan har beskrivit
+  idén.
+- **Kontroll** – stäm av varje önskad funktion mot steg 3 innan du frågar vidare.
+- **Runda 2 – hur addonet ska synas, styras och vad det ska komma ihåg.**
+- **Runda 3 – namn, språk, spelversion och var spelet finns.**
+
+Fråga bara efter det som saknas. Ge alltid ett rekommenderat svar, så att användaren
+kan svara "ja". Finns ett verktyg för flervalsfrågor (i Claude Code `AskUserQuestion`),
+använd det. Annars ställer du frågorna som en numrerad lista.
+
+## 3. Kontrollera att idén är tillåten och möjlig
+
+Gå igenom varje funktion som användaren vill ha och klassa den:
+
+- ✅ **Fungerar** – inget hindrar den.
+- ⚠️ **Fungerar med begränsningar** – t.ex. bara utanför strid, eller i strid bara som
+  visning, utan att addonet kan räkna eller fatta beslut. Säg exakt vad som begränsas.
+- ⛔ **Går inte** – bryter mot Blizzards regler eller blockeras av spelet. Föreslå ett
+  tillåtet alternativ.
+
+Underlag:
+- Skillen `wow-midnight-restrictions` för vad addons får göra i strid, i instanser och
+  med chatt.
+- Blizzards addonpolicy i `references/publishing.md`: gratis, läsbar kod, ingen reklam,
+  inga donationsförfrågningar i spelet, ingen belastning på servrarna eller andra
+  spelare.
+- Skillen `wow-api-lookup` för att se om de API:er som behövs finns och vad de
+  returnerar.
+
+Lova aldrig något som du inte har verifierat. Är du osäker: säg det och markera
+funktionen ⚠️.
+
+## 4. Visa ett designförslag och få det godkänt
+
+Skriv förslaget med vardagliga ord, inte kod:
+
+```
+Addon: <Titel> (<AddonName>)
+Vad det gör: <en eller två meningar>
+
+Funktioner
+✅ ...
+⚠️ ... (begränsning: ...)
+⛔ ... → i stället: ...
+
+Så använder du det
+- <fönster / text på skärmen / chatt / tooltip>
+- <inställningssida, /kommando, knapp i addonfacket, tangent>
+
+Sparas mellan inloggningar: <vad, per konto eller per karaktär>
+Spelversion: <retail, Interface NNNNNN – och var numret kom ifrån>
+Språk i spelet: <...>
+
+Filer som skapas
+- <lista, med en rad om vad varje fil gör>
+```
+
+Vänta på ett tydligt ja. Ändra och visa igen om användaren vill något annat. Skapa inga
+filer innan förslaget är godkänt.
+
+## 5. Bygg addonet
+
+1. **Var**: skapa mappen `<AddonName>/` där användaren valde i intervjun. Är den
+   aktuella mappen tom eller redan heter `<AddonName>`, använd den direkt.
+2. **Mallar**: utgå från `assets/` och ta bara med det designen behöver (se tabellen
+   nedan). Ersätt alla platshållare. Lämna inga `{{...}}` kvar.
+3. **Funktionerna**: bygg dem enligt `references/building-blocks.md`, en fil per
+   ansvarsområde. Verifiera varje API, event och widgetmetod med `wow-api-lookup` innan
+   du använder det.
+4. **AGENTS.md**: fyll i syfte, funktioner (med ✅/⚠️), beslut från intervjun, var
+   Interface-numret kom ifrån och testlistan. Filen är projektets minne.
+
+| Mall | Blir | Tas med när |
+|---|---|---|
+| `Addon.toc.template` | `<AddonName>.toc` | alltid |
+| `Core.lua.template` | `Core.lua` | alltid |
+| `Locales.lua.template` | `Locales.lua` | alltid (all text går via `ns.L`) |
+| `Options.lua.template` | `Options.lua` | addonet har inställningar |
+| `AGENTS.md.template` | `AGENTS.md` | alltid |
+| `CLAUDE.md.template` | `CLAUDE.md` | alltid |
+
+Platshållare:
 
 | Platshållare | Exempel |
 |---|---|
-| `{{ADDON_NAME}}` | `BagCounter` |
+| `{{ADDON_NAME}}` | `BagCounter` – PascalCase, bara A–Z, a–z och 0–9 |
 | `{{TITLE}}` | `Bag Counter` |
-| `{{NOTES}}` | `Räknar lediga platser i väskorna` |
+| `{{NOTES}}` | `Shows free bag slots.` (på addonets språk i spelet) |
+| `{{NOTES_SV}}` | `Visar lediga platser i väskorna.` (för AGENTS.md) |
 | `{{AUTHOR}}` | användarens namn |
-| `{{INTERFACE}}` | värdet från `GetBuildInfo()` |
-| `{{SLASH}}` | `bagcounter` |
-| `{{SLASH_KEY}}` | `BAGCOUNTER` (bara versaler A–Z och `_`) |
+| `{{INTERFACE}}` | t.ex. `120105` – se intervjun, runda 3 |
+| `{{INTERFACE_SOURCE}}` | var numret kom ifrån, t.ex. `/dump i spelet 2026-11-07` |
+| `{{CATEGORY}}` | ett namn från listan i `building-blocks.md`, t.ex. `Inventory` |
+| `{{SLASH}}` | `bagcounter` (gemener, utan `/`) |
+| `{{SLASH_KEY}}` | `BAGCOUNTER` (bara versaler A–Z, 0–9 och `_`) |
 | `{{DB_NAME}}` | `BagCounterDB` |
+| `{{CLIENT}}` | `retail` |
 
-Resultat:
+Mallarna innehåller allt som ett vanligt addon behöver. Ta bort det som designen inte
+använder, så att inget halvfärdigt blir kvar:
 
-```
-<AddonName>/
-├── <AddonName>.toc   ← assets/Addon.toc.template
-├── Core.lua          ← assets/Core.lua.template
-├── AGENTS.md         ← assets/AGENTS.md.template
-└── CLAUDE.md         ← assets/CLAUDE.md.template
-```
+| Designen saknar | Ta bort |
+|---|---|
+| Sparad data | `## SavedVariables`-raderna i TOC, raderna om `{{DB_NAME}}` i `Core.lua` (behåll `ns.db = ns.defaults` om koden läser inställningar) |
+| Per-karaktärsdata | `## SavedVariablesPerCharacter` och det VALFRIA blocket i `Core.lua` |
+| Inställningssida | `Options.lua`, raden i TOC och hjälpraden för `options` i `Core.lua` |
+| Addonfacket | `## AddonCompartmentFunc` och den VALFRIA funktionen sist i `Core.lua` |
+| Slash-kommando | Avsnittet Slash-kommando i `Core.lua` (behåll ett om inget annat sätt att styra finns) |
 
-`AGENTS.md` är projektets minne för båda verktygen: Antigravity läser den direkt och
-Claude Code via raden `@AGENTS.md` i `CLAUDE.md`. Skriv in addonets syfte där och
-uppdatera filen när viktiga beslut tas.
+Byt `## IconTexture` mot en ikon som passar addonet. Ikonfilerna ligger under
+`Interface\Icons\`. Behåll frågetecknet om du inte kan verifiera att ikonen finns.
 
-Bygg sedan det användaren beskrev att addonet ska göra. Verifiera varje API med skillen
-`wow-api-lookup` innan du använder det.
+## 6. Granska innan du lämnar över
 
-## 3. Förklara och testa
+Kör skillen `wow-check` på den nya mappen. Rätta allt den hittar och kör den igen tills
+den är ren. Kontrollera sedan själv att varje ✅-funktion faktiskt är byggd och att
+varje ⚠️ är förklarad i koden med en kommentar.
+
+## 7. Lämna över och testa tillsammans
 
 Avsluta med en kort, pedagogisk genomgång:
 
-1. Vad varje fil gör, och varför ordningen i TOC-filen spelar roll.
-2. Hur addonet kommer in i spelet: länka projektmappen till `Interface/AddOns/`, så syns
-   ändringar direkt utan kopiering.
-   - Windows (kommandotolken):
-     `mklink /J "<WoW>\_retail_\Interface\AddOns\<AddonName>" "<projektmapp>"`
-   - macOS:
-     `ln -s "<projektmapp>" "/Applications/World of Warcraft/_retail_/Interface/AddOns/<AddonName>"`
-3. Starta spelet, kontrollera att addonet är aktiverat i addonlistan och skriv
-   `/<slash-kommando>`.
-4. Efter varje ändring: `/reload` i spelet.
+1. **Vad varje fil gör**, och varför ordningen i TOC-filen spelar roll.
+2. **Få in addonet i spelet**:
+   - Spelet finns på den här datorn: erbjud dig att länka projektmappen till
+     `Interface/AddOns/` (så slår ändringar igenom utan kopiering) och gör det på ett ja.
+     - macOS: `ln -s "<projektmapp>" "/Applications/World of Warcraft/_retail_/Interface/AddOns/<AddonName>"`
+     - Windows (kommandotolken): `mklink /J "<WoW>\_retail_\Interface\AddOns\<AddonName>" "<projektmapp>"`
+   - Spelet finns på en annan dator: skapa en zip av addonmappen (utan `AGENTS.md` och
+     `CLAUDE.md`) och förklara att den packas upp i `_retail_/Interface/AddOns/`.
+   - Mappen i `AddOns` måste heta exakt `<AddonName>`.
+3. **Testa**, steg för steg för användaren:
+   - Starta spelet och kontrollera i addonlistan (knappen AddOns på karaktärsskärmen)
+     att addonet syns och är aktiverat.
+   - Slå på felmeddelanden: `/console scriptErrors 1`.
+   - Prova varje funktion i testlistan i `AGENTS.md`, med `/reload` efter varje ändring.
+   - För ⚠️-funktioner: prova också i strid (t.ex. mot en träningsdocka) och be
+     användaren berätta exakt vad som händer.
+4. **Be om återkoppling** och vänta på svar innan du drar slutsatser.

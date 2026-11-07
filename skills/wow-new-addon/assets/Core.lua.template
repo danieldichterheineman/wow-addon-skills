@@ -1,14 +1,21 @@
 -- {{ADDON_NAME}} – Core.lua
--- Startpunkt för addonet. Spelet kör filen när den står i tur i TOC-filen.
+-- Addonets kärna: sparade inställningar, events och slash-kommandot.
+-- Spelet kör filen när den står i tur i TOC-filen.
 
 -- Spelet ger varje fil två värden: addonets namn och en privat tabell (ns)
 -- som alla addonets filer delar.
 local addonName, ns = ...
+local L = ns.L
 
 -- Standardvärden för sparade inställningar. Lägg till nya nycklar här.
-local defaults = {
+ns.defaults = {
     enabled = true,
 }
+
+-- Skriver ett meddelande i användarens eget chattfönster, med addonets namn först.
+function ns.Print(message)
+    print(("|cff33ff99%s|r: %s"):format("{{TITLE}}", message))
+end
 
 -- Fyller i nycklar som saknas, utan att skriva över det användaren redan sparat.
 local function applyDefaults(database, source)
@@ -19,40 +26,90 @@ local function applyDefaults(database, source)
     end
 end
 
--- En osynlig ram som bara finns för att ta emot events.
-local eventFrame = CreateFrame("Frame")
+---------------------------------------------------------------------------
+-- Events
+---------------------------------------------------------------------------
 
-eventFrame:SetScript("OnEvent", function(self, event, ...)
-    if event == "ADDON_LOADED" then
-        local loadedName = ...
-        if loadedName ~= addonName then
-            return -- ett annat addon laddades, inte vårt
-        end
-        -- Först nu är SavedVariables inlästa från disk.
-        {{DB_NAME}} = {{DB_NAME}} or {}
-        applyDefaults({{DB_NAME}}, defaults)
-        ns.db = {{DB_NAME}}
-        self:UnregisterEvent("ADDON_LOADED")
-    elseif event == "PLAYER_LOGIN" then
-        -- Alla addons är laddade och spelaren är inloggad.
-        local version = C_AddOns.GetAddOnMetadata(addonName, "Version") or "?"
-        print(("|cff33ff99%s|r %s laddat. Skriv /{{SLASH}} för hjälp."):format(addonName, version))
+-- En osynlig ram som tar emot events åt hela addonet.
+local eventFrame = CreateFrame("Frame")
+local eventHandlers = {}
+
+-- Låter addonets alla filer lyssna på events, t.ex.
+-- ns.RegisterEvent("PLAYER_REGEN_ENABLED", function() ... end)
+function ns.RegisterEvent(event, handler)
+    if not eventHandlers[event] then
+        eventHandlers[event] = {}
+        eventFrame:RegisterEvent(event)
+    end
+    table.insert(eventHandlers[event], handler)
+end
+
+eventFrame:SetScript("OnEvent", function(_, event, ...)
+    for _, handler in ipairs(eventHandlers[event]) do
+        handler(...)
     end
 end)
 
-eventFrame:RegisterEvent("ADDON_LOADED")
-eventFrame:RegisterEvent("PLAYER_LOGIN")
+-- Funktioner som ska köras när de sparade inställningarna är inlästa.
+local loadCallbacks = {}
 
--- Slash-kommandot /{{SLASH}}. SLASH_-variabeln och SlashCmdList måste vara globala.
+-- Andra filer (t.ex. Options.lua) registrerar sin uppstart här.
+function ns.OnLoad(callback)
+    table.insert(loadCallbacks, callback)
+end
+
+ns.RegisterEvent("ADDON_LOADED", function(loadedName)
+    if loadedName ~= addonName then
+        return -- ett annat addon laddades, inte vårt
+    end
+    -- Först nu är SavedVariables inlästa från disk.
+    {{DB_NAME}} = {{DB_NAME}} or {}
+    applyDefaults({{DB_NAME}}, ns.defaults)
+    ns.db = {{DB_NAME}}
+
+    -- VALFRITT: per-karaktärsdata. Ta bort raderna om TOC-filen saknar
+    -- ## SavedVariablesPerCharacter.
+    {{DB_NAME}}Char = {{DB_NAME}}Char or {}
+    ns.charDb = {{DB_NAME}}Char
+
+    for _, callback in ipairs(loadCallbacks) do
+        callback(ns.db)
+    end
+end)
+
+---------------------------------------------------------------------------
+-- Slash-kommando
+---------------------------------------------------------------------------
+
+-- /{{SLASH}}. SLASH_-variabeln och posten i SlashCmdList måste vara globala.
 SLASH_{{SLASH_KEY}}1 = "/{{SLASH}}"
 SlashCmdList["{{SLASH_KEY}}"] = function(message)
     local command = strtrim(message or ""):lower()
     if command == "" or command == "help" then
-        print("/{{SLASH}} toggle – slå på eller av " .. addonName)
+        ns.Print(L["Commands:"])
+        print("  /{{SLASH}} options – " .. L["open the settings"])
+        print("  /{{SLASH}} toggle – " .. L["turn the addon on or off"])
+    elseif command == "options" or command == "config" then
+        if ns.OpenSettings then
+            ns.OpenSettings()
+        end
     elseif command == "toggle" then
         ns.db.enabled = not ns.db.enabled
-        print(addonName .. ": " .. (ns.db.enabled and "på" or "av"))
+        ns.Print(ns.db.enabled and L["Enabled."] or L["Disabled."])
     else
-        print(addonName .. ": okänt kommando. Skriv /{{SLASH}} help")
+        ns.Print(L["Unknown command. Type /{{SLASH}} help"])
+    end
+end
+
+---------------------------------------------------------------------------
+-- VALFRITT: addonfacket vid minikartan
+---------------------------------------------------------------------------
+
+-- Körs när användaren klickar på addonets rad i addonfacket. Funktionen måste vara
+-- global, eftersom spelet hittar den via raden ## AddonCompartmentFunc i TOC-filen.
+-- Ta bort funktionen och TOC-raden om addonet inte ska synas där.
+function {{ADDON_NAME}}_OnAddonCompartmentClick(_, mouseButton)
+    if ns.OpenSettings then
+        ns.OpenSettings()
     end
 end

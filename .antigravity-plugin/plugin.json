@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "wow-addon-skills",
   "displayName": "WoW Addon Skills",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Regler och skills för att bygga World of Warcraft-addons med AI-agenter.",
   "author": {
     "name": "Daniel Dichter Heineman"
@@ -15,8 +15,8 @@
     "lua"
   ],
   "suggestedPrompts": [
-    "Skapa ett nytt WoW-addon med ett slash-kommando",
-    "Förklara steg för steg hur ett WoW-addon laddas",
-    "Verifiera att API:erna i Core.lua finns i aktuell klient"
+    "Skapa ett nytt WoW-addon åt mig",
+    "Granska mitt addon innan jag testar det",
+    "Går det här att göra i Midnight?"
   ]
 }

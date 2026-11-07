@@ -1,20 +1,36 @@
 # {{TITLE}}
 
-{{NOTES}}
+{{NOTES_SV}}
 
 ## Fakta
 - Addonnamn och mapp: `{{ADDON_NAME}}` (måste matcha `{{ADDON_NAME}}.toc`)
-- Målklient: retail, Interface {{INTERFACE}}
-- SavedVariables: `{{DB_NAME}}` (per konto)
+- Målklient: {{CLIENT}}, Interface {{INTERFACE}} (källa: {{INTERFACE_SOURCE}})
+- SavedVariables: `{{DB_NAME}}` (per konto), `{{DB_NAME}}Char` (per karaktär)
 - Slash-kommando: `/{{SLASH}}`
+- Inställningar: Esc → Options → AddOns → {{TITLE}}
+
+## Funktioner
+<!-- En rad per funktion: ✅ fungerar, ⚠️ fungerar med begränsningar (skriv vilka). -->
+- ✅ ...
 
 ## Filer
 - `{{ADDON_NAME}}.toc` – manifest och laddordning
-- `Core.lua` – events, SavedVariables och slash-kommando
+- `Locales.lua` – all text som visas i spelet
+- `Core.lua` – sparade inställningar, events och slash-kommando
+- `Options.lua` – inställningssidan
+
+## Testlista
+<!-- Det användaren ska prova i spelet efter varje större ändring. -->
+1. Addonet syns och är aktiverat i addonlistan.
+2. `/{{SLASH}}` visar hjälpen.
+3. `/{{SLASH}} options` öppnar inställningssidan.
+4. Inställningarna finns kvar efter `/reload`.
 
 ## Arbetssätt
 - Kärnreglerna i pluginet wow-addon-skills gäller.
-- Testa genom att länka mappen till `Interface/AddOns/` och köra `/reload` i spelet.
+- Kör skillen `wow-check` efter varje större ändring.
+- Testa i spelet med `/reload` efter varje ändring och `/console scriptErrors 1` påslaget.
 
 ## Beslut
-- (Skriv in viktiga beslut här allteftersom de tas.)
+<!-- Svaren från intervjun och viktiga beslut, med datum. -->
+- ...

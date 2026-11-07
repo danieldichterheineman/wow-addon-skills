@@ -86,10 +86,14 @@ och spelet visar ett fel om att ett addon försökte göra något otillåtet.
 
 Sedan Midnight (12.0) begränsar Blizzard medvetet vad addons kan göra i strid. Vissa
 API:er returnerar "secret values": värden som kan visas med vissa widgetmetoder men inte
-räknas på, jämföras eller användas för beslut. Restriktionerna ändras i varje patch, så
-kontrollera dem per API med `wow-api-lookup` och läs aktuella patchanteckningar.
-Gränssnitt, väskor, samlingar och bekvämlighet utanför strid fungerar fortfarande bra.
-Det som automatiserar beslut i strid stoppas avsiktligt.
+räknas på, jämföras eller användas för beslut. Stridsloggen är spärrad, och chatt och
+addonmeddelanden begränsas i instanser. Gränssnitt, väskor, samlingar och bekvämlighet
+utanför strid fungerar fortfarande bra. Det som automatiserar beslut i strid stoppas
+avsiktligt.
+
+Läs skillen `wow-midnight-restrictions` så fort en funktion rör strid, instanser, chatt
+eller kommunikation mellan spelare. Restriktionerna ändras i varje patch, så kontrollera
+dem också per API med `wow-api-lookup`.
 
 ## Vanliga fallgropar
 

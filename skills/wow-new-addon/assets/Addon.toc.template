@@ -1,8 +1,14 @@
 ## Interface: {{INTERFACE}}
 ## Title: {{TITLE}}
 ## Notes: {{NOTES}}
+## Category: {{CATEGORY}}
 ## Author: {{AUTHOR}}
 ## Version: 0.1.0
+## IconTexture: Interface\Icons\INV_Misc_QuestionMark
 ## SavedVariables: {{DB_NAME}}
+## SavedVariablesPerCharacter: {{DB_NAME}}Char
+## AddonCompartmentFunc: {{ADDON_NAME}}_OnAddonCompartmentClick
 
+Locales.lua
 Core.lua
+Options.lua
