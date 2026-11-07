@@ -1,0 +1,58 @@
+-- {{ADDON_NAME}} – Core.lua
+-- Startpunkt för addonet. Spelet kör filen när den står i tur i TOC-filen.
+
+-- Spelet ger varje fil två värden: addonets namn och en privat tabell (ns)
+-- som alla addonets filer delar.
+local addonName, ns = ...
+
+-- Standardvärden för sparade inställningar. Lägg till nya nycklar här.
+local defaults = {
+    enabled = true,
+}
+
+-- Fyller i nycklar som saknas, utan att skriva över det användaren redan sparat.
+local function applyDefaults(database, source)
+    for key, value in pairs(source) do
+        if database[key] == nil then
+            database[key] = value
+        end
+    end
+end
+
+-- En osynlig ram som bara finns för att ta emot events.
+local eventFrame = CreateFrame("Frame")
+
+eventFrame:SetScript("OnEvent", function(self, event, ...)
+    if event == "ADDON_LOADED" then
+        local loadedName = ...
+        if loadedName ~= addonName then
+            return -- ett annat addon laddades, inte vårt
+        end
+        -- Först nu är SavedVariables inlästa från disk.
+        {{DB_NAME}} = {{DB_NAME}} or {}
+        applyDefaults({{DB_NAME}}, defaults)
+        ns.db = {{DB_NAME}}
+        self:UnregisterEvent("ADDON_LOADED")
+    elseif event == "PLAYER_LOGIN" then
+        -- Alla addons är laddade och spelaren är inloggad.
+        local version = C_AddOns.GetAddOnMetadata(addonName, "Version") or "?"
+        print(("|cff33ff99%s|r %s laddat. Skriv /{{SLASH}} för hjälp."):format(addonName, version))
+    end
+end)
+
+eventFrame:RegisterEvent("ADDON_LOADED")
+eventFrame:RegisterEvent("PLAYER_LOGIN")
+
+-- Slash-kommandot /{{SLASH}}. SLASH_-variabeln och SlashCmdList måste vara globala.
+SLASH_{{SLASH_KEY}}1 = "/{{SLASH}}"
+SlashCmdList["{{SLASH_KEY}}"] = function(message)
+    local command = strtrim(message or ""):lower()
+    if command == "" or command == "help" then
+        print("/{{SLASH}} toggle – slå på eller av " .. addonName)
+    elseif command == "toggle" then
+        ns.db.enabled = not ns.db.enabled
+        print(addonName .. ": " .. (ns.db.enabled and "på" or "av"))
+    else
+        print(addonName .. ": okänt kommando. Skriv /{{SLASH}} help")
+    end
+end

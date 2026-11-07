@@ -1,0 +1,20 @@
+# {{TITLE}}
+
+{{NOTES}}
+
+## Fakta
+- Addonnamn och mapp: `{{ADDON_NAME}}` (måste matcha `{{ADDON_NAME}}.toc`)
+- Målklient: retail, Interface {{INTERFACE}}
+- SavedVariables: `{{DB_NAME}}` (per konto)
+- Slash-kommando: `/{{SLASH}}`
+
+## Filer
+- `{{ADDON_NAME}}.toc` – manifest och laddordning
+- `Core.lua` – events, SavedVariables och slash-kommando
+
+## Arbetssätt
+- Kärnreglerna i pluginet wow-addon-skills gäller.
+- Testa genom att länka mappen till `Interface/AddOns/` och köra `/reload` i spelet.
+
+## Beslut
+- (Skriv in viktiga beslut här allteftersom de tas.)

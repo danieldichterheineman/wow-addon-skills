@@ -1,0 +1,64 @@
+---
+name: wow-api-lookup
+description: >-
+  Verifierar World of Warcraft-API:er innan de används: funktioner (C_*-namnrymder och
+  globala), events och deras argument, widgetmetoder, Enum och Constants samt
+  Midnight-restriktioner som secret values. Använd ALLTID den här skillen när du
+  skriver, granskar eller felsöker Lua-kod för ett WoW-addon och behöver ett API som
+  du inte redan verifierat i den här sessionen – även om du tror att du kan det, för
+  WoW:s API ändras varje patch. Använd den också för frågor som "finns funktionen X",
+  "vilka argument har eventet Y", "fungerar det här i Classic" eller "är det här
+  tillåtet i Midnight".
+---
+
+# Slå upp WoW-API:er
+
+WoW:s API ändras i nästan varje patch, och Midnight (12.x) har infört restriktioner som
+din träningsdata ofta saknar. En påhittad funktion eller fel argumentordning ger fel som
+syns först i spelet. Verifiera därför mot källor, i den här ordningen.
+
+## Källor, i prioritetsordning
+
+1. **wow-MCP:n (Hated WoW MCP)**, om den är installerad. Den bygger på Blizzards egen
+   genererade API-dokumentation.
+   - `wow_api_search`: funktioner och widgetmetoder
+   - `wow_api_event_search`: events och argumentens ordning
+   - `wow_api_type_search`: `Enum.*`, `Constants.*` och strukturer
+   - `wow_api_diff`: skillnader mellan retail och Classic
+   - `wow_ui_grep` och `wow_ui_read_file`: Blizzards egen UI-kod, för att se hur
+     Blizzard själva använder ett API
+   - `wow_api_stats`: kontrollera att datan är färsk innan du litar på den
+
+   Verktygsnamnen kan ha ett prefix beroende på verktyg, t.ex. `mcp__wow__wow_api_search`.
+2. **Context7**: `/alejandrotrevi/warcraft-wiki-md` för koncept och exempel,
+   `/gethe/wow-ui-source` för Blizzards källkod. Wikin kan sakna de senaste
+   Midnight-ändringarna.
+3. **Webben**: warcraft.wiki.gg. Sidorna `Patch_<version>/API_changes` sammanfattar vad
+   som ändrats i varje patch, inklusive Blizzards egna anteckningar till addonutvecklare.
+4. **I spelet** (be användaren): `/api` för Blizzards inbyggda dokumentation,
+   `/dump <uttryck>` för att se vad ett anrop returnerar och `/etrace` för att se events
+   och deras argument medan de inträffar.
+
+Finns ingen källa: säg det, föreslå att användaren installerar wow-MCP:n eller Context7,
+och markera osäkra anrop i koden med en kommentar. Gissa inte.
+
+## Kontrollera för varje API
+
+- Finns det i målklienten (retail eller Classic, enligt projektets AGENTS.md)?
+- Exakt signatur: argument, returvärden och deras ordning.
+- Är det skyddat, eller begränsat i strid?
+- Midnight: returnerar det secret values, eller har det andra restriktioner? Blizzards
+  genererade dokumentation beskriver restriktionerna per API och markerar hemliga
+  argument och värden – läs dem när källan visar dem.
+- Är det föråldrat? Vad ersätter det? Föredra `C_*`-namnrymderna framför gamla
+  globala funktioner.
+
+## När källorna säger olika
+
+Blizzards genererade dokumentation (via wow-MCP:n eller `/api`) går före Blizzards
+UI-källkod, som går före wikin, som går före ditt minne.
+
+## Berätta vad du verifierade
+
+Säg kort vilka API:er du kontrollerade och var, t.ex. "`UnitHealth` – verifierad i
+wow-MCP:n för retail". Då lär sig användaren också var sanningen finns.
