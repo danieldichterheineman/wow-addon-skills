@@ -40,17 +40,23 @@ Den ingår inte i själva pluginet när det installeras.
   Utvecklarinstruktioner ligger här, och `.claude/CLAUDE.md` importerar den här filen.
 
 ## Status
-- v0.1.0: kärnregler + `wow-addon-anatomy`, `wow-api-lookup`, `wow-new-addon`.
-  Validerat med `claude plugin validate --strict` och provinstallerat via marketplacen.
-- GitHub-repot `danieldichterheineman/wow-addon-skills` är skapat (privat) men tomt.
+- v0.1.1: kärnregler + `wow-addon-anatomy`, `wow-api-lookup`, `wow-new-addon`.
+  Validerat med `claude plugin validate --strict` (bara varning om saknad ikon).
+- Pushat till `danieldichterheineman/wow-addon-skills` (privat, gren `main`).
+  Beskrivningen och README:s installationsrader är rättade.
+
+## Verktygsnoteringar
+- `claude` i Homebrew (`/opt/homebrew/bin/claude`) är för gammal för `plugin validate`.
+  Använd en nyare Claude Code-CLI.
+- `agy plugin validate` har ingen `--strict`-flagga och letar efter `plugin.json` i den
+  mapp man anger. `agy plugin validate .antigravity-plugin` godkänner manifestet men
+  hittar inte `skills/` (de ligger i roten). Kontrollera att skills laddas vid installation.
 
 ## Nästa steg
-1. Pusha innehållet till `danieldichterheineman/wow-addon-skills` (gren `main`).
-2. Rätta repots beskrivning – den saknar ett mellanslag ("World ofWarcraft"):
-   `gh repo edit danieldichterheineman/wow-addon-skills --description "Regler och skills för AI-agenter som bygger World of Warcraft-addons (Claude Code och Antigravity)."`
-3. Byt `<användare>` i README mot `danieldichterheineman`.
-4. Installera från GitHub och prova:
+1. Installera från GitHub och prova:
    `/plugin install wow-addon-skills --marketplace danieldichterheineman/wow-addon-skills`
-5. Kör `agy plugin validate --strict .` och installera i Antigravity.
-6. Nästa skills att skriva: `wow-midnight-restrictions`, `wow-ui-frames`, sedan
+2. Installera i Antigravity: `agy plugin install https://github.com/danieldichterheineman/wow-addon-skills`
+   och kontrollera att skills och regeln syns.
+3. Lägg till en kvadratisk ikon (512–2048 px PNG) i `.claude-plugin/icon.png`.
+4. Nästa skills att skriva: `wow-midnight-restrictions`, `wow-ui-frames`, sedan
    resten av listan i README.
