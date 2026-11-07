@@ -44,9 +44,10 @@ Den ingår inte i själva pluginet när det installeras.
   Validerat med `claude plugin validate --strict` (bara varning om saknad ikon).
 - Pushat till `danieldichterheineman/wow-addon-skills` (privat, gren `main`).
   Beskrivningen och README:s installationsrader är rättade.
-- Installerat från GitHub i Claude Code (`claude plugin marketplace add` + `install`,
-  scope user). Alla tre skills finns med, och hooken skickar reglerna bara när
-  projektet har en `.toc`-fil.
+- Provinstallerat från GitHub med `claude plugin` i terminalen: alla tre skills fanns med
+  och hooken skickade reglerna bara när projektet hade en `.toc`-fil. Den installationen
+  är borttagen igen. Lägg till marknadsplatsen i Claude-appen (Inställningar → Plugin →
+  Lägg till) i stället. En CLI-installation syns inte där och krockar med namnet.
 
 ## Verktygsnoteringar
 - `claude` i Homebrew (`/opt/homebrew/bin/claude`) är för gammal för `plugin validate`.
