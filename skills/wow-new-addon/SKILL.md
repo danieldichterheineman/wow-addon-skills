@@ -23,7 +23,7 @@ Filer i den här skillen:
 |---|---|
 | `references/interview.md` | Steg 2 – exakt vilka frågor du ställer och hur |
 | `references/building-blocks.md` | Steg 3 och 5 – vilka byggstenar en funktion kräver |
-| `references/publishing.md` | Om användaren vill publicera addonet |
+| `references/blizzard-policy.md` | Steg 3 – Blizzards regler för alla addons |
 | `assets/*.template` | Steg 5 – mallarna för filerna |
 
 ## 1. Läs in reglerna
@@ -61,7 +61,7 @@ Gå igenom varje funktion som användaren vill ha och klassa den:
 Underlag:
 - Skillen `wow-midnight-restrictions` för vad addons får göra i strid, i instanser och
   med chatt.
-- Blizzards addonpolicy i `references/publishing.md`: gratis, läsbar kod, ingen reklam,
+- Blizzards addonpolicy i `references/blizzard-policy.md`: gratis, läsbar kod, ingen reklam,
   inga donationsförfrågningar i spelet, ingen belastning på servrarna eller andra
   spelare.
 - Skillen `wow-api-lookup` för att se om de API:er som behövs finns och vad de
@@ -177,3 +177,5 @@ Avsluta med en kort, pedagogisk genomgång:
    - För ⚠️-funktioner: prova också i strid (t.ex. mot en träningsdocka) och be
      användaren berätta exakt vad som händer.
 4. **Be om återkoppling** och vänta på svar innan du drar slutsatser.
+5. **Publicering**: nämn att addonet kan delas med andra via CurseForge när det fungerar,
+   och att skillen `wow-release` leder genom det.

@@ -36,6 +36,14 @@ Den ingår inte i själva pluginet när det installeras.
   hooken bara laddar reglerna när projektet redan har en `.toc`-fil.
 - `wow-check` har ett granskningsskript i Node utan beroenden
   (`skills/wow-check/scripts/check-addon.mjs`). Det är en tumregel, inte en Lua-parser.
+- `wow-release` publicerar på CurseForge: första versionen laddas upp för hand av
+  användaren (Claude förbereder allt och bygger zip-filen med
+  `skills/wow-release/scripts/package-addon.mjs`), senare versioner för hand eller med
+  GitHub Actions och BigWigs packager. Användaren skapar själv konton och API-nycklar,
+  och Claude frågar före varje uppladdning och push av tagg. Betalfunktioner (Premium,
+  early access) används aldrig, eftersom Blizzards policy förbjuder dem.
+- Blizzards policy ligger i `skills/wow-new-addon/references/blizzard-policy.md`;
+  CurseForges regler i `skills/wow-release/references/curseforge.md`.
 - Fakta om API:er och TOC-formatet verifieras mot Blizzards källkod (GitHub-repot
   `Gethe/wow-ui-source`, gren `live`) och warcraft.wiki.gg, och skrivs med den version
   de gäller för.
@@ -46,12 +54,17 @@ Den ingår inte i själva pluginet när det installeras.
 - Validera före varje push:
   - `claude plugin validate --strict .`
   - `agy plugin validate .antigravity-plugin` (om Antigravity CLI finns)
-  - Om mallarna eller skriptet ändrats: bygg ett testaddon från mallarna och kör
+  - Om mallarna eller skripten ändrats: bygg ett testaddon från mallarna och kör
     `node skills/wow-check/scripts/check-addon.mjs <testaddon>` – det ska ge 0 fel och 0 varningar.
+    Lägg sedan till filerna från `wow-release` och kör med `--release` och
+    `node skills/wow-release/scripts/package-addon.mjs <testaddon>`.
 - Lägg aldrig en `CLAUDE.md` i repots rot – Claude Codes validator varnar för det.
   Utvecklarinstruktioner ligger här, och `.claude/CLAUDE.md` importerar den här filen.
 
 ## Status
+- v0.3.0: ny skill `wow-release` (CurseForge-regler, projektsida, zip-skript, Upload
+  API:t, GitHub Actions med BigWigs packager), publiceringsläge `--release` i
+  `wow-check`, namnregler i intervjun. Fakta gäller november 2026.
 - v0.2.0: `wow-new-addon` omskriven (intervju, kontroll, designförslag, nya mallar med
   inställningssida, översättning och addonfacket), nya skills `wow-midnight-restrictions`
   och `wow-check`, uppdaterade regler och TOC-referens. Fakta gäller 12.1.5.
@@ -80,5 +93,7 @@ Den ingår inte i själva pluginet när det installeras.
 2. Installera i Antigravity: `agy plugin install https://github.com/danieldichterheineman/wow-addon-skills`
    och kontrollera att skills och regeln syns.
 3. Lägg till en kvadratisk ikon (512–2048 px PNG) i `.claude-plugin/icon.png`.
-4. Nästa skills att skriva: `wow-ui-frames`, `wow-debug`, sedan resten av listan i
+4. Prova `wow-release` på riktigt med ett färdigt addon: projektsida, första
+   uppladdningen, modereringen och sedan en version via GitHub Actions.
+5. Nästa skills att skriva: `wow-ui-frames`, `wow-debug`, sedan resten av listan i
    README.

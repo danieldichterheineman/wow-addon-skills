@@ -1,0 +1,6 @@
+# Byggda zip-filer och hemligheter ska aldrig in i git.
+.release/
+*.zip
+.env
+.DS_Store
+Thumbs.db

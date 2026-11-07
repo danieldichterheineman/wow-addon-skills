@@ -70,6 +70,10 @@ fick ⚠️ på grund av strid. Formulera alternativen efter funktionen, t.ex.:
 - `<Förslag>` (Rekommenderas) – blir mappnamn och filnamn, så inga mellanslag eller å, ä, ö
 - `<Alternativ>`
 
+Föreslå namn som klarar CurseForges regler, ifall addonet publiceras senare: unika, på
+engelska, utan "WoW", "Warcraft", "Addon" eller versionsnummer. `BagCounter` går bra,
+men inte `WoWBagAddon2`.
+
 Titeln i spelet får ha mellanslag (`Bag Counter`). Slash-kommandot blir namnet med gemener
 (`/bagcounter`), om det inte krockar med ett känt kommando. Fråga om kommandot bara om
 användaren valde det i runda 2 och namnet blir långt; föreslå då en förkortning.
@@ -116,8 +120,9 @@ Ta aldrig numret från ditt minne.
 
 ## Publicering
 
-Fråga bara om användaren själv tar upp att dela addonet med andra. Läs då
-`references/publishing.md`. Annars bygger du addonet för användarens eget bruk.
+Fråga bara om användaren själv tar upp att dela addonet med andra. Bygg addonet färdigt
+först, och följ sedan skillen `wow-release`. Annars bygger du addonet för användarens
+eget bruk.
 
 ## Efter intervjun
 

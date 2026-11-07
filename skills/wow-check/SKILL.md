@@ -24,6 +24,10 @@ node "<den här skillens mapp>/scripts/check-addon.mjs" "<addonmapp>"
 `<addonmapp>` är mappen som innehåller `.toc`-filen. Skriptet kräver Node.js och skriver
 ut fel (✖), varningar (⚠) och tips (ℹ). Slutkoden är 1 om det finns fel.
 
+Lägg till `--release` före en publicering. Då kontrolleras också licens, ändringslogg
+för versionen i TOC-filen, titeln mot CurseForges namnregler, projekt-id:t, sparad
+speldata och zip-filer i mappen, och att `.pkgmeta` utesluter utvecklingsfilerna.
+
 - **Fel** ska rättas innan addonet lämnas över.
 - **Varningar** ska rättas, eller förklaras i `AGENTS.md` om de är avsiktliga.
 - **Tips** är saker att tänka på.
@@ -59,7 +63,7 @@ Gå igenom varje punkt mot koden. Skriv kort vad du kontrollerade.
       standardvärden skriver inte över sparad data.
 - [ ] All text som visas i spelet går via `ns.L`.
 
-**Blizzards policy** (`wow-new-addon/references/publishing.md`)
+**Blizzards policy** (`wow-new-addon/references/blizzard-policy.md`)
 - [ ] Ingen betalfunktion, reklam eller donationsförfrågan i spelet.
 - [ ] Koden är läsbar – inget dolt, packat eller obfuskerat.
 - [ ] Inga automatiska meddelanden till andra spelare, och inget som belastar servrarna.
@@ -74,6 +78,11 @@ Gå igenom varje punkt mot koden. Skriv kort vad du kontrollerade.
 - [ ] Varje fil har en kort kommentar högst upp om vad den gör.
 - [ ] Kommentarerna är på svenska och identifierarna på engelska.
 - [ ] `AGENTS.md` beskriver funktionerna, besluten och testlistan som de ser ut nu.
+
+**Inför publicering** (skillen `wow-release`)
+- [ ] Den här versionen är provad i spelet av användaren.
+- [ ] `CHANGELOG.md` beskriver versionen med ord som spelare förstår.
+- [ ] `README.md` beskriver vad addonet gör och nämner alla begränsningar (⚠).
 
 ## 3. Rapportera
 

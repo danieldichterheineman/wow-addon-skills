@@ -27,7 +27,7 @@ Gäller allt arbete med World of Warcraft-addons i det här projektet.
 ## Blizzards policy
 - Addons ska vara gratis och ha läsbar kod: inga betalfunktioner, ingen dold eller obfuskerad kod.
 - Ingen reklam och inga donationsförfrågningar i spelet. Inga automatiska meddelanden till andra spelare och inget som belastar servrarna.
-- Inget som spelar åt spelaren. Detaljer i `wow-new-addon/references/publishing.md`.
+- Inget som spelar åt spelaren. Detaljer i `wow-new-addon/references/blizzard-policy.md`.
 
 ## Klient
 - Målklient är retail om inget annat står i projektets AGENTS.md.
@@ -40,4 +40,5 @@ Gäller allt arbete med World of Warcraft-addons i det här projektet.
 ## Arbetssätt
 - Ett nytt addon: följ skillen `wow-new-addon` – intervju och godkänt designförslag före kod.
 - Efter en större ändring: kör skillen `wow-check`, be sedan användaren köra `/reload` i spelet och vänta på bekräftelse innan du drar slutsatser om resultatet.
+- Publicering: följ skillen `wow-release`. Skapa aldrig konton och hantera aldrig nycklar åt användaren, och fråga alltid innan något laddas upp eller en versionstagg pushas.
 - Förklara varje ändring kort och pedagogiskt: vad du gjorde, varför, och vilket WoW-koncept det bygger på. Användaren programmerar inte själv och vill förstå.

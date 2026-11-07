@@ -31,6 +31,11 @@
 - Kör skillen `wow-check` efter varje större ändring.
 - Testa i spelet med `/reload` efter varje ändring och `/console scriptErrors 1` påslaget.
 
+## Publicering
+- Status: inte publicerat
+<!-- Fylls i av skillen wow-release: CurseForge-adress och projekt-id, datum för första
+     versionen och hur nya versioner släpps (för hand eller med GitHub Actions). -->
+
 ## Beslut
 <!-- Svaren från intervjun och viktiga beslut, med datum. -->
 - ...

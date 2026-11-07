@@ -4,7 +4,8 @@
 // sådant som Midnight spärrar. Skriptet är en hjälp, inte facit: det hittar vanliga
 // misstag, men det kör inte koden och ersätter inte ett test i spelet.
 //
-// Användning: node check-addon.mjs <addonmapp>
+// Användning: node check-addon.mjs <addonmapp> [--release]
+// Med --release kontrolleras också det som behövs för att publicera, t.ex. på CurseForge.
 // Slutkod 0 = inga fel, 1 = fel hittades, 2 = mappen gick inte att läsa.
 
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
@@ -355,9 +356,11 @@ function findLuac() {
 // Huvudprogram
 // ---------------------------------------------------------------------------
 
-const target = process.argv[2];
+const args = process.argv.slice(2);
+const releaseMode = args.includes("--release");
+const target = args.find((arg) => !arg.startsWith("--"));
 if (!target) {
-  console.error("Användning: node check-addon.mjs <addonmapp>");
+  console.error("Användning: node check-addon.mjs <addonmapp> [--release]");
   process.exit(2);
 }
 const addonFolder = resolve(target);
@@ -450,6 +453,72 @@ for (const full of allFiles) {
   });
 }
 
+// Publiceringsläge: det som CurseForge och spelarna behöver
+if (releaseMode) {
+  const rootFiles = new Set(readdirSync(addonFolder));
+  const findRoot = (names) => names.find((name) => rootFiles.has(name));
+  const mainToc = tocs.find((toc) => basename(toc.path) === `${addonName}.toc`) || tocs[0];
+
+  if (!findRoot(["LICENSE", "LICENSE.md", "LICENSE.txt"])) {
+    report("warning", addonFolder, 0,
+      "LICENSE saknas. Välj licens på CurseForge och lägg samma licens i mappen, t.ex. MIT.");
+  }
+
+  const changelogName = findRoot(["CHANGELOG.md", "CHANGELOG.txt", "CHANGELOG"]);
+  const changelog = changelogName ? readFileSync(join(addonFolder, changelogName), "utf8") : null;
+  if (!changelog) {
+    report("error", addonFolder, 0, "CHANGELOG.md saknas. CurseForge kräver en ändringslogg för varje fil.");
+  }
+
+  if (mainToc) {
+    const versionEntry = directive(mainToc, "Version");
+    if (!versionEntry) {
+      report("error", mainToc.path, 1, "## Version: saknas – varje release behöver ett versionsnummer.");
+    } else if (versionEntry.value.includes("@project-version@")) {
+      report("info", mainToc.path, versionEntry.lineNumber,
+        "Versionen sätts av BigWigs packager utifrån taggen. Bygg inte zip-filen för hand.");
+    } else if (changelog && !changelog.includes(versionEntry.value)) {
+      report("error", join(addonFolder, changelogName), 0,
+        `Ändringsloggen nämner inte version ${versionEntry.value} från TOC-filen.`);
+    }
+
+    const title = directive(mainToc, "Title");
+    if (title) {
+      const plain = title.value.replace(/\|c[0-9a-fA-F]{8}|\|r/g, "");
+      if (/\b(wow|warcraft|addons?)\b/i.test(plain) || /\d+\.\d+/.test(plain)) {
+        report("warning", mainToc.path, title.lineNumber,
+          `Titeln "${plain}" innehåller spelets namn, ordet addon eller ett versionsnummer. CurseForge godkänner inte sådana projektnamn.`);
+      }
+    }
+
+    const projectId = directive(mainToc, "X-Curse-Project-ID");
+    if (projectId && !/^\d+$/.test(projectId.value)) {
+      report("error", mainToc.path, projectId.lineNumber,
+        `X-Curse-Project-ID "${projectId.value}" ska vara projektets id från CurseForge – bara siffror.`);
+    }
+  }
+
+  for (const full of allFiles) {
+    const rel = relative(addonFolder, full).split(sep).join("/");
+    if (/^WTF\//i.test(rel) || /(^|\/)SavedVariables\//i.test(rel)) {
+      report("error", full, 0, "Sparad speldata (WTF, SavedVariables) ligger i addonmappen och får inte publiceras.");
+    } else if (/\.zip$/i.test(rel)) {
+      report("warning", full, 0, "En zip-fil ligger i addonmappen. Lägg byggda filer i .release/ i stället.");
+    }
+  }
+
+  if (rootFiles.has(".pkgmeta")) {
+    const pkgmeta = readFileSync(join(addonFolder, ".pkgmeta"), "utf8");
+    for (const name of ["AGENTS.md", "CLAUDE.md"].filter((file) => rootFiles.has(file))) {
+      const escaped = name.replace(".", "\\.");
+      if (!new RegExp(`^\\s*-\\s*["']?${escaped}["']?\\s*$`, "m").test(pkgmeta)) {
+        report("warning", join(addonFolder, ".pkgmeta"), 0,
+          `${name} står inte under ignore: i .pkgmeta och skulle följa med till spelarna.`);
+      }
+    }
+  }
+}
+
 // Syntax med luac
 const luac = findLuac();
 if (luac) {
@@ -466,7 +535,8 @@ if (luac) {
 const symbols = { error: "✖ FEL", warning: "⚠ VARNING", info: "ℹ TIPS" };
 const order = { error: 0, warning: 1, info: 2 };
 findings.sort((a, b) => order[a.level] - order[b.level] || a.file.localeCompare(b.file) || a.line - b.line);
-console.log(`Granskar ${addonName} (${context.isRetail ? "retail" : "Classic eller okänd version"})\n`);
+console.log(`Granskar ${addonName} (${context.isRetail ? "retail" : "Classic eller okänd version"}` +
+  `${releaseMode ? ", publiceringsläge" : ""})\n`);
 for (const { level, file, line, message } of findings) {
   const where = relative(addonFolder, file) || addonName;
   console.log(`${symbols[level]}  ${where}${line ? `:${line}` : ""}  ${message}`);

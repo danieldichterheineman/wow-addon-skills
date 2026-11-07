@@ -19,14 +19,18 @@ platser jag har i väskorna"*. Skillen `wow-new-addon` tar över:
    Varje API verifieras mot aktuell dokumentation.
 5. **Granskning** – skillen `wow-check` kör ett granskningsskript och en checklista.
 6. **Test** – agenten länkar in addonet i spelet och går igenom en testlista med dig.
+7. **Publicering** (när du vill) – skillen `wow-release` förbereder licens, ändringslogg,
+   beskrivning och zip-fil, går igenom CurseForge steg för steg och kan sätta upp
+   automatisk publicering med GitHub Actions.
 
-## Innehåll (v0.2.0)
+## Innehåll (v0.3.0)
 
 | Del | Sökväg | Vad den gör |
 |---|---|---|
 | Kärnregler | `rules/wow-core.md` | Gäller alltid i addonprojekt |
 | Skill | `skills/wow-new-addon/` | Intervju, kontroll, designförslag och bygge av ett nytt addon |
 | Skill | `skills/wow-check/` | Granskningsskript och checklista före överlämning eller publicering |
+| Skill | `skills/wow-release/` | Publicering på CurseForge, för hand eller automatiskt med GitHub Actions |
 | Skill | `skills/wow-midnight-restrictions/` | Vad addons får göra i strid, i instanser och med chatt |
 | Skill | `skills/wow-addon-anatomy/` | Hur ett addon är uppbyggt och laddas |
 | Skill | `skills/wow-api-lookup/` | Hur API:er verifieras innan de används |
@@ -85,15 +89,14 @@ agy plugin validate .antigravity-plugin  # Antigravity
 
 - **Hated WoW MCP**: exakt API-index, events och lint
 - **Context7**: dokumentation
-- **Node.js**: krävs för regel-hooken i Claude Code och för granskningsskriptet i `wow-check`
+- **Node.js**: krävs för regel-hooken i Claude Code och för skripten i `wow-check` och `wow-release`
 
 Skillen `wow-api-lookup` använder dem när de finns och faller annars tillbaka på webben.
 
 ## Planerade skills
 
 `wow-ui-frames`, `wow-saved-variables`, `wow-combat-and-taint`,
-`wow-comms-and-locale`, `wow-performance`, `wow-debug`, `wow-patch-update`,
-`wow-release`
+`wow-comms-and-locale`, `wow-performance`, `wow-debug`, `wow-patch-update`
 
 ## Licens
 
