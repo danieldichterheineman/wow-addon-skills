@@ -27,6 +27,35 @@ local function applyDefaults(database, source)
 end
 
 ---------------------------------------------------------------------------
+-- Sparad data: version och migreringar
+---------------------------------------------------------------------------
+
+-- Versionen av hur de sparade inställningarna är uppbyggda. Höj den och lägg till ett
+-- steg i migrations när en sparad nyckel byter namn, typ eller betydelse, så att
+-- spelarnas gamla inställningar följer med (se skillen wow-maintain).
+local DATA_VERSION = 1
+
+-- migrations[2] uppgraderar sparad data från version 1 till 2, och så vidare.
+local migrations = {
+}
+
+-- Uppgraderar sparad data ett steg i taget till DATA_VERSION.
+local function migrate(database)
+    if next(database) == nil then
+        database.dataVersion = DATA_VERSION -- ny installation: inget att uppgradera
+        return
+    end
+    local version = database.dataVersion or 1
+    for target = version + 1, DATA_VERSION do
+        if migrations[target] then
+            migrations[target](database)
+        end
+        version = target
+    end
+    database.dataVersion = version
+end
+
+---------------------------------------------------------------------------
 -- Events
 ---------------------------------------------------------------------------
 
@@ -64,6 +93,7 @@ ns.RegisterEvent("ADDON_LOADED", function(loadedName)
     end
     -- Först nu är SavedVariables inlästa från disk.
     {{DB_NAME}} = {{DB_NAME}} or {}
+    migrate({{DB_NAME}}) -- före standardvärdena, så att gamla värden följer med
     applyDefaults({{DB_NAME}}, ns.defaults)
     ns.db = {{DB_NAME}}
 

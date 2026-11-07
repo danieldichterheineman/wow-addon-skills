@@ -25,8 +25,14 @@ node "<den här skillens mapp>/scripts/check-addon.mjs" "<addonmapp>"
 ut fel (✖), varningar (⚠) och tips (ℹ). Slutkoden är 1 om det finns fel.
 
 Lägg till `--release` före en publicering. Då kontrolleras också licens, ändringslogg
-för versionen i TOC-filen, titeln mot CurseForges namnregler, projekt-id:t, sparad
-speldata och zip-filer i mappen, och att `.pkgmeta` utesluter utvecklingsfilerna.
+för versionen i TOC-filen (och att rubriken `## Unreleased` är bytt), titeln mot
+CurseForges namnregler, projekt-id:t, sparad speldata och zip-filer i mappen, och att
+`.pkgmeta` utesluter utvecklingsfilerna.
+
+Lägg till `--apis` för att få en lista över varje funktion, namnrymd (t.ex.
+`C_Timer.After`), metod, `Enum`/`Constants` och event som addonet använder, med antal och
+var de först förekommer. Använd listan för att verifiera API:erna och vid uppdatering
+för en ny patch.
 
 - **Fel** ska rättas innan addonet lämnas över.
 - **Varningar** ska rättas, eller förklaras i `AGENTS.md` om de är avsiktliga.

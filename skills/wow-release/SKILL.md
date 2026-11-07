@@ -151,12 +151,13 @@ upp det igen.
 Gör så här för varje ny version, även när det bara gäller en ny patch:
 
 1. **Ändringarna är provade i spelet** och `wow-check --release` ger inga fel.
-2. **Ny patch?** Uppdatera `## Interface:` (se `wow-new-addon/references/interview.md`
-   för hur numret hämtas), prova i spelet och skriv t.ex. "Updated for patch 12.2.0" i
-   ändringsloggen.
-3. **Ny rad i `CHANGELOG.md`** med det nya versionsnumret. CurseForge kräver en
-   ändringslogg för varje fil. Samla små rättningar till en version i stället för att
-   släppa många små – CurseForge tillåter inte uppdateringar som knappt ändrar något.
+2. **Ny patch?** Följ `../wow-maintain/references/patch-update.md`: nytt Interface-nummer,
+   kontroll av ändrade API:er och test i spelet.
+3. **Ändringsloggen**: byt rubriken `## Unreleased` i `CHANGELOG.md` mot versionsnumret
+   och datumet, t.ex. `## 1.1.0 (2026-11-20)`, eller skriv ett nytt avsnitt om det saknas.
+   CurseForge kräver en ändringslogg för varje fil. Samla små rättningar till en version
+   i stället för att släppa många små – CurseForge tillåter inte uppdateringar som
+   knappt ändrar något.
 4. **Släpp versionen**:
    - **För hand**: höj `## Version:` i TOC-filen, bygg zip-filen (steg 5) och låt
      användaren ladda upp den under Files (steg 7).

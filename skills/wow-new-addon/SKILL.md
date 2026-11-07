@@ -141,7 +141,7 @@ använder, så att inget halvfärdigt blir kvar:
 
 | Designen saknar | Ta bort |
 |---|---|
-| Sparad data | `## SavedVariables`-raderna i TOC, raderna om `{{DB_NAME}}` i `Core.lua` (behåll `ns.db = ns.defaults` om koden läser inställningar) |
+| Sparad data | `## SavedVariables`-raderna i TOC, raderna om `{{DB_NAME}}` och avsnittet om migreringar i `Core.lua` (behåll `ns.db = ns.defaults` om koden läser inställningar) |
 | Per-karaktärsdata | `## SavedVariablesPerCharacter` och det VALFRIA blocket i `Core.lua` |
 | Inställningssida | `Options.lua`, raden i TOC och hjälpraden för `options` i `Core.lua` |
 | Addonfacket | `## AddonCompartmentFunc` och den VALFRIA funktionen sist i `Core.lua` |

@@ -39,6 +39,7 @@ Gäller allt arbete med World of Warcraft-addons i det här projektet.
 
 ## Arbetssätt
 - Ett nytt addon: följ skillen `wow-new-addon` – intervju och godkänt designförslag före kod.
+- Ändringar, fel och nya patchar i ett befintligt addon: följ skillen `wow-maintain`. Spelarnas sparade inställningar får aldrig gå förlorade – migrera när sparad data ändrar form.
 - Efter en större ändring: kör skillen `wow-check`, be sedan användaren köra `/reload` i spelet och vänta på bekräftelse innan du drar slutsatser om resultatet.
 - Publicering: följ skillen `wow-release`. Skapa aldrig konton och hantera aldrig nycklar åt användaren, och fråga alltid innan något laddas upp eller en versionstagg pushas.
 - Förklara varje ändring kort och pedagogiskt: vad du gjorde, varför, och vilket WoW-koncept det bygger på. Användaren programmerar inte själv och vill förstå.

@@ -45,6 +45,32 @@ Finns önskemålet inte i tabellen: sök i Blizzards egen UI-kod (`wow_ui_grep` 
 wow-MCP:n, eller GitHub-repot `Gethe/wow-ui-source`) efter hur Blizzard själva gör
 något liknande.
 
+## Utseende
+
+Blizzard kräver inte att addons följer spelets grafiska profil – policyn har inga regler
+om design, och addons som gör om hela gränssnittet är tillåtna. Det som gäller:
+
+- **Innehåll** inom åldersgränsen ESRB "T" (Blizzards policy). CurseForge förbjuder
+  vuxeninnehåll.
+- **Andras bilder, typsnitt och ljud** kräver en licens som tillåter spridning (för
+  typsnitt t.ex. SIL Open Font License) och ska krediteras.
+- **Spelets egna bilder och ikoner**: peka på dem med sökväg eller fil-id, som mallen gör
+  med `## IconTexture`. Kopiera inte in Blizzards bildfiler i addonet, och låt inte
+  addonet se ut att vara officiellt från Blizzard.
+- **Tekniska gränser**: egna ramar formger du fritt. Blizzards egna ramar går oftast att
+  ändra, men säkra ramar är låsta i strid, och sedan Midnight får addons inte ändra vissa
+  delar av vissa objekt alls (t.ex. byta textur) – se `wow-midnight-restrictions`.
+
+Bra att göra, men inget krav:
+
+- Utgå från spelets utseende: Blizzards ramar och typsnitt (t.ex. mallen
+  `BackdropTemplate` och typsnittsobjekt som `GameFontNormal`) gör att addonet känns
+  inbyggt och följer spelets skalning.
+- Låt spelaren flytta, dölja och ändra storleken på det addonet visar, och spara
+  positionen.
+- Läsbar text, och lita inte bara på färger – tänk på färgblinda.
+- Täck inte viktiga delar av standardgränssnittet.
+
 ## Prestanda och hänsyn
 
 Blizzards policy förbjuder addons som försämrar servrarnas prestanda eller stör andra

@@ -1,0 +1,100 @@
+---
+name: wow-maintain
+description: >-
+  Vidareutvecklar och underhåller ett befintligt World of Warcraft-addon: nya funktioner
+  och ändringar, fel och felrapporter från spelare, uppdatering för en ny patch, och
+  sparad data som byter form (migrering) – utan att spelarnas inställningar går
+  förlorade. Använd den här skillen när användaren vill lägga till, ändra eller ta bort
+  något i ett addon som redan finns, när något har slutat fungera, när en spelare har
+  rapporterat ett fel eller önskat något, när en ny patch har kommit, när addonet visas
+  som "out of date", eller när ett addon som inte gjorts med det här pluginet ska tas
+  över – även om användaren bara beskriver vad som ska bli annorlunda.
+---
+
+# Vidareutveckla ett addon
+
+Användaren programmerar inte. Ett addon som andra spelare använder måste fortsätta
+fungera för dem: deras sparade inställningar får aldrig gå förlorade, och varje ny
+version ska vara provad och beskriven i ändringsloggen.
+
+Filer i den här skillen:
+
+| Fil | När du läser den |
+|---|---|
+| `references/saved-data.md` | Så fort en ändring rör det addonet sparar mellan inloggningar |
+| `references/bug-reports.md` | Vid fel, felmeddelanden och felrapporter från spelare |
+| `references/patch-update.md` | När en ny patch har kommit eller är på väg |
+
+## 1. Läs in addonet
+
+1. Läs addonets `AGENTS.md`, `CHANGELOG.md` och TOC-filen (version, Interface och
+   SavedVariables). Kärnreglerna är redan inlästa, eftersom projektet har en `.toc`-fil.
+2. **Saknas `AGENTS.md`** (t.ex. ett addon som gjorts på annat sätt): kartlägg addonet
+   först. Läs varje fil i TOC-ordning och skriv en `AGENTS.md` utifrån mallen i
+   `../wow-new-addon/assets/AGENTS.md.template`: syfte, funktioner, filer, vad som sparas
+   och hur, events, kommandon och en testlista. Visa sammanfattningen för användaren.
+   Är addonet någon annans: kontrollera licensen innan något publiceras (CurseForges
+   regler för forks står i `../wow-release/references/curseforge.md`).
+3. Kör skillen `wow-check` för att se läget innan du ändrar något.
+4. Använder projektet git: kontrollera att inget är oincheckat. Använder det inte git:
+   föreslå `git init` och en första commit, så att varje ändring går att ångra. Fråga
+   först.
+
+## 2. Vad gäller det?
+
+| Användaren vill | Gör så här |
+|---|---|
+| En ny funktion, eller ändra eller ta bort något | Steg 3 |
+| Rätta något som inte fungerar, eller svara på en felrapport | `references/bug-reports.md`, sedan steg 4–6 |
+| Uppdatera för en ny patch | `references/patch-update.md`, sedan steg 5–6 |
+| Publicera en ny version | Steg 6 |
+
+## 3. Ändra eller lägg till en funktion
+
+1. **Förstå önskemålet.** Ställ bara de frågor som behövs, med ett rekommenderat svar,
+   som i `../wow-new-addon/references/interview.md`. Kommer önskemålet från en spelare:
+   användaren bestämmer om det ska göras.
+2. **Klassa** den nya eller ändrade funktionen ✅/⚠️/⛔ som i steg 3 i `wow-new-addon`,
+   med skillen `wow-midnight-restrictions` för allt som rör strid, instanser och chatt.
+3. **Ge ett kort förslag** med vardagliga ord: vad spelaren märker, vilka filer som
+   ändras, och om sparad data påverkas. Vänta på ett ja.
+4. **Sparad data påverkas?** Följ `references/saved-data.md`. En ny inställning med ett
+   standardvärde räcker oftast. Ändras eller försvinner något som redan sparas behövs en
+   migrering.
+5. Gå vidare till steg 4.
+
+## 4. Bygg och granska
+
+1. Gör en sak i taget. Verifiera varje API med skillen `wow-api-lookup`.
+2. Kör `wow-check` och rätta det den hittar. Med `--apis` listar skriptet alla API:er
+   och events som addonet använder – bra för att se att inget overifierat smugit sig in.
+3. Uppdatera `AGENTS.md`: funktionslistan, beslut med datum, avsnittet Sparad data och
+   testlistan (lägg till ett test för varje ny funktion och varje rättat fel).
+4. Skriv ändringen i `CHANGELOG.md` under rubriken `## Unreleased` överst, på engelska och
+   med ord som spelare förstår. Rubriken byts mot versionsnumret när versionen släpps.
+5. Använder projektet git: committa med ett tydligt meddelande. Pusha bara efter ett ja.
+
+## 5. Testa i spelet
+
+Be användaren göra `/reload` och prova:
+- det som är nytt eller rättat
+- resten av testlistan i `AGENTS.md`, så att inget annat har gått sönder
+- med de sparade inställningarna från förra versionen, om sparad data påverkas (se
+  `references/saved-data.md`)
+- i strid, för allt som är ⚠️
+
+Vänta på återkoppling innan du drar slutsatser.
+
+## 6. Släpp en ny version
+
+Om addonet är publicerat, följ steg 9 i skillen `wow-release`. Välj versionsnummer så
+här:
+
+| Ändringen | Exempel |
+|---|---|
+| Bara rättningar | `1.2.0` → `1.2.1` |
+| Nya funktioner, inget försvinner | `1.2.1` → `1.3.0` |
+| Något försvinner eller beter sig helt annorlunda | `1.3.0` → `2.0.0` – förklara tydligt i ändringsloggen |
+
+Samla gärna flera små ändringar i en version. CurseForge tillåter inte uppdateringar
+som knappt ändrar något.

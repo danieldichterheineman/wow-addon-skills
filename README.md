@@ -22,8 +22,11 @@ platser jag har i väskorna"*. Skillen `wow-new-addon` tar över:
 7. **Publicering** (när du vill) – skillen `wow-release` förbereder licens, ändringslogg,
    beskrivning och zip-fil, går igenom CurseForge steg för steg och kan sätta upp
    automatisk publicering med GitHub Actions.
+8. **Vidareutveckling** – skillen `wow-maintain` tar hand om nya funktioner, felrapporter,
+   nya patchar och sparad data som byter form, utan att spelarnas inställningar går
+   förlorade.
 
-## Innehåll (v0.4.0)
+## Innehåll (v0.5.0)
 
 | Del | Sökväg | Vad den gör |
 |---|---|---|
@@ -31,6 +34,7 @@ platser jag har i väskorna"*. Skillen `wow-new-addon` tar över:
 | Skill | `skills/wow-new-addon/` | Intervju, kontroll, designförslag och bygge av ett nytt addon |
 | Skill | `skills/wow-check/` | Granskningsskript och checklista före överlämning eller publicering |
 | Skill | `skills/wow-release/` | Publicering på CurseForge, för hand eller automatiskt med GitHub Actions |
+| Skill | `skills/wow-maintain/` | Ändringar, felrapporter, nya patchar och migrering av sparad data |
 | Skill | `skills/wow-midnight-restrictions/` | Vad addons får göra i strid, i instanser och med chatt |
 | Skill | `skills/wow-addon-anatomy/` | Hur ett addon är uppbyggt och laddas |
 | Skill | `skills/wow-api-lookup/` | Hur API:er verifieras innan de används |
@@ -95,8 +99,7 @@ Skillen `wow-api-lookup` använder dem när de finns och faller annars tillbaka 
 
 ## Planerade skills
 
-`wow-ui-frames`, `wow-saved-variables`, `wow-combat-and-taint`,
-`wow-comms-and-locale`, `wow-performance`, `wow-debug`, `wow-patch-update`
+`wow-ui-frames`, `wow-combat-and-taint`, `wow-comms-and-locale`, `wow-performance`
 
 ## Licens
 

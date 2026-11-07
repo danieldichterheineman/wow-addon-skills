@@ -13,6 +13,15 @@
 <!-- En rad per funktion: ✅ fungerar, ⚠️ fungerar med begränsningar (skriv vilka). -->
 - ✅ ...
 
+## Sparad data
+- `{{DB_NAME}}` (per konto): `enabled` och `dataVersion`
+- `{{DB_NAME}}Char` (per karaktär): –
+- Version 1: första versionen.
+<!-- En rad per ny version av datan, med vad som ändrades och datum (se wow-maintain). -->
+
+## Idéer och önskemål
+<!-- Önskemål från användaren och spelare som inte är gjorda än. -->
+
 ## Filer
 - `{{ADDON_NAME}}.toc` – manifest och laddordning
 - `Locales.lua` – all text som visas i spelet

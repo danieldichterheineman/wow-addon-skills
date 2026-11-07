@@ -46,6 +46,11 @@ Den ingår inte i själva pluginet när det installeras.
   GitHub Actions och BigWigs packager. Användaren skapar själv konton och API-nycklar,
   och Claude frågar före varje uppladdning och push av tagg. Betalfunktioner (Premium,
   early access) används aldrig, eftersom Blizzards policy förbjuder dem.
+- `wow-maintain` tar hand om befintliga addon: ändringar (kort förslag före kod),
+  felrapporter, nya patchar och migrering av sparad data. `Core.lua`-mallen har
+  `DATA_VERSION`, `migrations` och `migrate()` från början, och ändringar samlas under
+  `## Unreleased` i `CHANGELOG.md` tills en version släpps. `check-addon.mjs --apis` listar
+  alla API:er och events ett addon använder.
 - Blizzards policy ligger i `skills/wow-new-addon/references/blizzard-policy.md`;
   CurseForges regler i `skills/wow-release/references/curseforge.md`.
 - Fakta om API:er och TOC-formatet verifieras mot Blizzards källkod (GitHub-repot
@@ -66,6 +71,9 @@ Den ingår inte i själva pluginet när det installeras.
   Utvecklarinstruktioner ligger här, och `.claude/CLAUDE.md` importerar den här filen.
 
 ## Status
+- v0.5.0: ny skill `wow-maintain` (ändringar, felrapporter, patchar, migrering),
+  migreringsstöd i `Core.lua`-mallen, `--apis` i `wow-check`, avsnitt om utseende i
+  `building-blocks.md`.
 - v0.4.0: syntaxkontroll och exakt kontroll av globala variabler i `wow-check` med den
   inbäddade tolkaren luaparse.
 - v0.3.0: ny skill `wow-release` (CurseForge-regler, projektsida, zip-skript, Upload
@@ -101,5 +109,6 @@ Den ingår inte i själva pluginet när det installeras.
 3. Lägg till en kvadratisk ikon (512–2048 px PNG) i `.claude-plugin/icon.png`.
 4. Prova `wow-release` på riktigt med ett färdigt addon: projektsida, första
    uppladdningen, modereringen och sedan en version via GitHub Actions.
-5. Nästa skills att skriva: `wow-ui-frames`, `wow-debug`, sedan resten av listan i
-   README.
+5. Prova `wow-maintain` på riktigt: en ny funktion, en migrering med gamla sparade data
+   och en patchuppdatering.
+6. Nästa skills att skriva: `wow-ui-frames`, sedan resten av listan i README.

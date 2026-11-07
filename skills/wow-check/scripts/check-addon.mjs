@@ -5,8 +5,9 @@
 // Skriptet hittar vanliga misstag men ersätter inte ett test i spelet: logiska fel och
 // fel användning av API:er syns först där.
 //
-// Användning: node check-addon.mjs <addonmapp> [--release]
+// Användning: node check-addon.mjs <addonmapp> [--release] [--apis]
 // Med --release kontrolleras också det som behövs för att publicera, t.ex. på CurseForge.
+// Med --apis listas alla API:er, Blizzard-tabeller, metoder och events som addonet använder.
 // Slutkod 0 = inga fel, 1 = fel hittades, 2 = mappen gick inte att läsa.
 
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
@@ -317,6 +318,76 @@ function checkGlobalsFromTree(path, tree, context) {
   visit(tree.body);
 }
 
+// Standardbiblioteken i Lua 5.1. De är inte WoW-API:er och listas inte av --apis.
+const LUA_BUILTINS = new Set([
+  "assert", "collectgarbage", "error", "getfenv", "getmetatable", "ipairs", "load", "loadstring",
+  "next", "pairs", "pcall", "rawequal", "rawget", "rawset", "select", "setfenv", "setmetatable",
+  "tonumber", "tostring", "type", "unpack", "xpcall", "_G",
+  "string", "table", "math", "coroutine", "bit", "os", "debug",
+]);
+const EVENT_FUNCTIONS = new Set(["RegisterEvent", "RegisterUnitEvent", "UnregisterEvent"]);
+// Strängmetoder som ("text"):format() – Lua, inte WoW.
+const STRING_METHODS = new Set([
+  "byte", "char", "find", "format", "gmatch", "gsub", "len", "lower", "match", "rep", "reverse",
+  "sub", "upper",
+]);
+
+// Namnet på en kedja som C_Timer.After, om den börjar med en global variabel.
+function globalChain(node) {
+  if (node.type === "Identifier") return node.isLocal ? null : node.name;
+  if (node.type === "MemberExpression" && node.indexer === ".") {
+    const base = globalChain(node.base);
+    return base ? `${base}.${node.identifier.name}` : null;
+  }
+  return null;
+}
+
+function remember(map, name, path, line) {
+  const entry = map.get(name);
+  if (entry) entry.count += 1;
+  else map.set(name, { count: 1, path, line });
+}
+
+// Samlar anrop, metoder, Blizzard-tabeller och events för --apis.
+function collectApis(path, tree, apis) {
+  const visit = (node) => {
+    if (Array.isArray(node)) {
+      node.forEach(visit);
+      return;
+    }
+    if (!node || typeof node !== "object") return;
+    const line = node.loc ? node.loc.start.line : 0;
+    if (["CallExpression", "StringCallExpression", "TableCallExpression"].includes(node.type)) {
+      const callee = node.base;
+      const args = node.arguments || (node.argument ? [node.argument] : []);
+      if (callee.type === "MemberExpression" && callee.indexer === ":") {
+        const owner = globalChain(callee.base);
+        const method = callee.identifier.name;
+        if (owner || !STRING_METHODS.has(method)) {
+          remember(apis.methods, owner ? `${owner}:${method}` : `:${method}`, path, line);
+        }
+      } else {
+        const name = globalChain(callee);
+        if (name && !LUA_BUILTINS.has(name.split(".")[0])) remember(apis.calls, name, path, line);
+      }
+      const functionName = callee.type === "MemberExpression" ? callee.identifier.name
+        : callee.type === "Identifier" ? callee.name : null;
+      const first = Array.isArray(args) ? args[0] : args;
+      if (EVENT_FUNCTIONS.has(functionName) && first && first.type === "StringLiteral") {
+        remember(apis.events, first.raw.replace(/^["']|["']$/g, ""), path, line);
+      }
+    } else if (node.type === "MemberExpression" && node.indexer === "." &&
+        node.base.type === "Identifier" && !node.base.isLocal &&
+        ["Enum", "Constants"].includes(node.base.name)) {
+      remember(apis.tables, `${node.base.name}.${node.identifier.name}`, path, line);
+    }
+    for (const [key, value] of Object.entries(node)) {
+      if (key !== "loc" && key !== "range" && value && typeof value === "object") visit(value);
+    }
+  };
+  visit(tree.body);
+}
+
 function checkLua(path, context) {
   const source = readFileSync(path, "utf8");
   const code = stripLua(source);
@@ -374,7 +445,10 @@ function checkLua(path, context) {
       "OnUpdate körs varje bildruta. Begränsa hur ofta koden gör något, eller använd C_Timer.");
   }
 
-  if (tree) checkGlobalsFromTree(path, tree, context);
+  if (tree) {
+    checkGlobalsFromTree(path, tree, context);
+    if (context.apis) collectApis(path, tree, context.apis);
+  }
   else if (!luaparse) checkGlobalsByRule(path, code, context);
   // Vid syntaxfel hoppas kontrollen av globaler över – rätta syntaxen först.
   return code;
@@ -425,6 +499,7 @@ function checkGlobalsByRule(path, code, context) {
 
 const args = process.argv.slice(2);
 const releaseMode = args.includes("--release");
+const apisMode = args.includes("--apis");
 const target = args.find((arg) => !arg.startsWith("--"));
 if (!target) {
   console.error("Användning: node check-addon.mjs <addonmapp> [--release]");
@@ -458,7 +533,11 @@ if (validTocs.length === 0) {
 }
 
 const tocs = validTocs.map(parseToc);
-const context = { isRetail: false, allowedGlobals: new Set() };
+const context = {
+  isRetail: false,
+  allowedGlobals: new Set(),
+  apis: apisMode ? { calls: new Map(), methods: new Map(), tables: new Map(), events: new Map() } : null,
+};
 const listed = new Set();
 for (const toc of tocs) {
   const { isRetail } = checkToc(toc, addonFolder, addonName, existing);
@@ -535,6 +614,9 @@ if (releaseMode) {
   const changelog = changelogName ? readFileSync(join(addonFolder, changelogName), "utf8") : null;
   if (!changelog) {
     report("error", addonFolder, 0, "CHANGELOG.md saknas. CurseForge kräver en ändringslogg för varje fil.");
+  } else if (/^#+\s*Unreleased\b/im.test(changelog)) {
+    report("warning", join(addonFolder, changelogName), 0,
+      "Ändringsloggen har kvar rubriken Unreleased. Byt den mot versionsnumret innan versionen släpps.");
   }
 
   if (mainToc) {
@@ -602,5 +684,24 @@ for (const { level, file, line, message } of findings) {
   console.log(`${symbols[level]}  ${where}${line ? `:${line}` : ""}  ${message}`);
 }
 const count = (level) => findings.filter((finding) => finding.level === level).length;
+if (context.apis) {
+  // Addonets egna globala funktioner (t.ex. för addonfacket) är inga Blizzard-API:er.
+  for (const name of context.allowedGlobals) context.apis.calls.delete(name);
+  const sections = [
+    ["Funktioner och namnrymder", context.apis.calls],
+    ["Metoder (på ramar och andra objekt)", context.apis.methods],
+    ["Enum och Constants", context.apis.tables],
+    ["Events", context.apis.events],
+  ];
+  console.log("\nAPI:er och events som addonet använder – verifiera dem med wow-api-lookup:");
+  if (!luaparse) console.log("  (kräver Lua-tolkaren i vendor/luaparse.cjs)");
+  for (const [title, map] of sections) {
+    if (map.size === 0) continue;
+    console.log(`\n  ${title} (${map.size}):`);
+    for (const [name, { count: uses, path, line }] of [...map].sort(([a], [b]) => a.localeCompare(b))) {
+      console.log(`    ${name}  ×${uses}  (först i ${relative(addonFolder, path)}:${line})`);
+    }
+  }
+}
 console.log(`\nKlart: ${count("error")} fel, ${count("warning")} varningar, ${count("info")} tips.`);
 process.exit(count("error") > 0 ? 1 : 0);
