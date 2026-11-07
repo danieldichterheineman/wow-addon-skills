@@ -23,7 +23,7 @@ platser jag har i väskorna"*. Skillen `wow-new-addon` tar över:
    beskrivning och zip-fil, går igenom CurseForge steg för steg och kan sätta upp
    automatisk publicering med GitHub Actions.
 
-## Innehåll (v0.3.0)
+## Innehåll (v0.4.0)
 
 | Del | Sökväg | Vad den gör |
 |---|---|---|
@@ -101,3 +101,7 @@ Skillen `wow-api-lookup` använder dem när de finns och faller annars tillbaka 
 ## Licens
 
 MIT – se `LICENSE`.
+
+Tredjepartskod: `skills/wow-check/scripts/vendor/luaparse.cjs` är Lua-tolkaren
+[luaparse](https://github.com/fstirlitz/luaparse) 0.3.1 av Oskar Schöldström, MIT-licens
+(se `luaparse-LICENSE.txt` i samma mapp).

@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-// Granskar ett World of Warcraft-addon: TOC-filen, filerna den listar, Lua 5.1-syntax
-// som WoW inte klarar, troliga oavsiktliga globala variabler, borttagna API:er och
-// sådant som Midnight spärrar. Skriptet är en hjälp, inte facit: det hittar vanliga
-// misstag, men det kör inte koden och ersätter inte ett test i spelet.
+// Granskar ett World of Warcraft-addon: TOC-filen, filerna den listar, syntaxfel i Lua 5.1,
+// oavsiktliga globala variabler, borttagna API:er och sådant som Midnight spärrar.
+// Lua-koden läses med tolkaren luaparse (vendor/luaparse.cjs, MIT) utan att köras.
+// Skriptet hittar vanliga misstag men ersätter inte ett test i spelet: logiska fel och
+// fel användning av API:er syns först där.
 //
 // Användning: node check-addon.mjs <addonmapp> [--release]
 // Med --release kontrolleras också det som behövs för att publicera, t.ex. på CurseForge.
@@ -10,7 +11,15 @@
 
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join, basename, dirname, relative, resolve, sep } from "node:path";
-import { spawnSync } from "node:child_process";
+import { createRequire } from "node:module";
+
+// Lua-tolkaren. Saknas filen faller skriptet tillbaka på en enklare tumregel.
+let luaparse = null;
+try {
+  luaparse = createRequire(import.meta.url)("./vendor/luaparse.cjs");
+} catch {
+  luaparse = null;
+}
 
 const TOC_SUFFIXES = [
   "Mainline", "Classic", "Standard", "Forever", "Camelot", "Mists", "Cata", "Wrath",
@@ -250,10 +259,79 @@ function xmlIncludes(xmlPath, addonFolder) {
 // Lua-filer
 // ---------------------------------------------------------------------------
 
+// Gör tolkarens felmeddelanden begripligare. Originalet står kvar inom parentes.
+const SYNTAX_HINTS = [
+  [/'end' expected/, "ett end saknas – en function, if, for eller while avslutas inte"],
+  [/'then' expected/, "then saknas efter if eller elseif"],
+  [/'do' expected/, "do saknas efter for eller while"],
+  [/'\)' expected/, "en högerparentes ) saknas"],
+  [/'\}' expected/, "en högerklammer } saknas"],
+  [/'\]' expected/, "en hakparentes ] saknas"],
+  [/'=' expected/, "Lua väntade sig ett = här – ofta ett felstavat ord eller något som inte finns i Lua 5.1"],
+  [/unfinished string/, "en text saknar sitt avslutande citattecken"],
+  [/unfinished long (string|comment)/, "en lång text eller kommentar avslutas inte med ]]"],
+  [/<expression> expected/, "ett värde saknas, eller här står ett tecken som inte finns i Lua 5.1"],
+  [/unexpected symbol/, "ett tecken på fel ställe"],
+  [/<name> expected/, "ett namn saknas"],
+];
+
+function describeSyntaxError(error) {
+  const original = String(error.message || error).replace(/^\[\d+:\d+\]\s*/, "");
+  const hint = SYNTAX_HINTS.find(([pattern]) => pattern.test(original));
+  const column = error.column !== undefined ? ` (tecken ${error.column + 1})` : "";
+  return `Syntaxfel${column}: ${hint ? hint[1] : "koden går inte att läsa"}. (${original})`;
+}
+
+function isAllowedGlobal(name, context) {
+  return context.allowedGlobals.has(name) ||
+    /^SLASH_[A-Z0-9_]+\d+$/.test(name) ||
+    /^BINDING_(HEADER|NAME|CATEGORY)_\w+$/.test(name);
+}
+
+// Går igenom tolkarens träd och hittar varje tilldelning till en global variabel och
+// varje global funktion. Läsningar av globaler (t.ex. print) är tillåtna och räknas inte.
+function checkGlobalsFromTree(path, tree, context) {
+  const visit = (node) => {
+    if (Array.isArray(node)) {
+      node.forEach(visit);
+      return;
+    }
+    if (!node || typeof node !== "object") return;
+    if (node.type === "AssignmentStatement") {
+      for (const variable of node.variables) {
+        if (variable.type === "Identifier" && !variable.isLocal && !isAllowedGlobal(variable.name, context)) {
+          report("warning", path, variable.loc.start.line,
+            `"${variable.name}" blir en global variabel. Skriv local framför, eller lägg den i ns.`);
+        }
+      }
+    } else if (node.type === "FunctionDeclaration" && !node.isLocal && node.identifier &&
+        node.identifier.type === "Identifier" && !node.identifier.isLocal &&
+        !isAllowedGlobal(node.identifier.name, context)) {
+      report("warning", path, node.identifier.loc.start.line,
+        `Funktionen "${node.identifier.name}" blir global. Skriv local function, eller lägg den i ns.`);
+    }
+    for (const [key, value] of Object.entries(node)) {
+      if (key !== "loc" && key !== "range" && value && typeof value === "object") visit(value);
+    }
+  };
+  visit(tree.body);
+}
+
 function checkLua(path, context) {
   const source = readFileSync(path, "utf8");
   const code = stripLua(source);
   const codeWithStrings = stripLua(source, true);
+
+  // Syntaxen, med samma grammatik som WoW (Lua 5.1).
+  let tree = null;
+  if (luaparse) {
+    try {
+      tree = luaparse.parse(source.replace(/^\uFEFF/, ""), { luaVersion: "5.1", scope: true, locations: true });
+    } catch (error) {
+      report("error", path, error.line || 0, describeSyntaxError(error));
+      report("info", path, 0, "Globala variabler i filen kontrolleras när syntaxfelet är rättat.");
+    }
+  }
 
   const syntax = [
     [/\bgoto\b/g, "goto finns inte i Lua 5.1."],
@@ -296,13 +374,15 @@ function checkLua(path, context) {
       "OnUpdate körs varje bildruta. Begränsa hur ofta koden gör något, eller använd C_Timer.");
   }
 
-  checkGlobals(path, code, context);
+  if (tree) checkGlobalsFromTree(path, tree, context);
+  else if (!luaparse) checkGlobalsByRule(path, code, context);
+  // Vid syntaxfel hoppas kontrollen av globaler över – rätta syntaxen först.
   return code;
 }
 
-// Letar efter tilldelningar till namn som aldrig deklareras lokalt i filen. Det är en
-// tumregel, inte en fullständig analys: den ser bara tilldelningar först på en rad.
-function checkGlobals(path, code, context) {
+// Reserv om tolkaren saknas: letar efter tilldelningar till namn som aldrig deklareras
+// lokalt i filen. En tumregel – den ser bara tilldelningar först på en rad.
+function checkGlobalsByRule(path, code, context) {
   const declared = new Set(["_G", "self"]);
   const addNames = (list) => list.split(",").map((name) => name.trim())
     .filter((name) => /^[A-Za-z_]\w*$/.test(name)).forEach((name) => declared.add(name));
@@ -313,11 +393,7 @@ function checkGlobals(path, code, context) {
   for (const match of code.matchAll(/\bfor\s+([A-Za-z_][\w\s,]*?)\s+in\b/g)) addNames(match[1]);
   for (const match of code.matchAll(/\bfor\s+([A-Za-z_]\w*)\s*=/g)) declared.add(match[1]);
 
-  const isAllowed = (name) =>
-    declared.has(name) ||
-    context.allowedGlobals.has(name) ||
-    /^SLASH_[A-Z0-9_]+\d+$/.test(name) ||
-    /^BINDING_(HEADER|NAME|CATEGORY)_\w+$/.test(name);
+  const isAllowed = (name) => declared.has(name) || isAllowedGlobal(name, context);
 
   // Rader inuti en tabell ({ namn = värde }) är fält, inte variabler, och hoppas över.
   let braceDepth = 0;
@@ -341,15 +417,6 @@ function checkGlobals(path, code, context) {
         `Funktionen "${globalFunction[1]}" blir global. Skriv local function, eller lägg den i ns.`);
     }
   });
-}
-
-// Syntaxkontroll med luac 5.1, om den finns på datorn.
-function findLuac() {
-  for (const command of ["luac5.1", "luac"]) {
-    const result = spawnSync(command, ["-v"], { encoding: "utf8" });
-    if (result.status === 0 && /5\.1/.test(result.stdout + result.stderr)) return command;
-  }
-  return null;
 }
 
 // ---------------------------------------------------------------------------
@@ -519,16 +586,9 @@ if (releaseMode) {
   }
 }
 
-// Syntax med luac
-const luac = findLuac();
-if (luac) {
-  for (const luaFile of luaFiles) {
-    const result = spawnSync(luac, ["-p", luaFile], { encoding: "utf8" });
-    if (result.status !== 0) report("error", luaFile, 0, `Syntaxfel: ${(result.stderr || "").trim()}`);
-  }
-} else {
+if (!luaparse) {
   report("info", addonFolder, 0,
-    "luac 5.1 finns inte på datorn, så Lua-syntaxen är inte kontrollerad. Fel syns i spelet med /console scriptErrors 1.");
+    "Lua-tolkaren (vendor/luaparse.cjs) saknas, så syntaxen är inte kontrollerad och globaler kontrolleras bara med en tumregel.");
 }
 
 // Utskrift

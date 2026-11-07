@@ -34,8 +34,12 @@ Den ingår inte i själva pluginet när det installeras.
   ett rekommenderat svar) → klassa funktioner ✅/⚠️/⛔ → godkänt designförslag → bygge
   → `wow-check` → överlämning och test. Skillen läser `rules/wow-core.md` själv, eftersom
   hooken bara laddar reglerna när projektet redan har en `.toc`-fil.
-- `wow-check` har ett granskningsskript i Node utan beroenden
-  (`skills/wow-check/scripts/check-addon.mjs`). Det är en tumregel, inte en Lua-parser.
+- `wow-check` har ett granskningsskript i Node (`skills/wow-check/scripts/check-addon.mjs`)
+  som läser Lua med den inbäddade tolkaren luaparse 0.3.1 (MIT,
+  `skills/wow-check/scripts/vendor/`). Den ger syntaxkontroll enligt Lua 5.1 och exakt
+  kontroll av globala variabler på alla datorer, utan installation. Filen är oförändrad
+  från npm-paketet; källa och kontrollsumma står i `vendor/README.md`. Byt den bara mot
+  en ny version efter att ha kontrollerat kontrollsumman och läst igenom koden.
 - `wow-release` publicerar på CurseForge: första versionen laddas upp för hand av
   användaren (Claude förbereder allt och bygger zip-filen med
   `skills/wow-release/scripts/package-addon.mjs`), senare versioner för hand eller med
@@ -62,6 +66,8 @@ Den ingår inte i själva pluginet när det installeras.
   Utvecklarinstruktioner ligger här, och `.claude/CLAUDE.md` importerar den här filen.
 
 ## Status
+- v0.4.0: syntaxkontroll och exakt kontroll av globala variabler i `wow-check` med den
+  inbäddade tolkaren luaparse.
 - v0.3.0: ny skill `wow-release` (CurseForge-regler, projektsida, zip-skript, Upload
   API:t, GitHub Actions med BigWigs packager), publiceringsläge `--release` i
   `wow-check`, namnregler i intervjun. Fakta gäller november 2026.
@@ -83,8 +89,8 @@ Den ingår inte i själva pluginet när det installeras.
   mapp man anger. `agy plugin validate .antigravity-plugin` godkänner manifestet men
   hittar inte `skills/` (de ligger i roten). Kontrollera att skills laddas vid installation,
   och att Antigravity inte försöker tolka `hooks/hooks.json` (Claude Codes format).
-- Den här datorn har ingen `luac`, så granskningsskriptet kan inte kontrollera
-  Lua-syntax här. Mallarna är granskade för hand.
+- Mallarna, inklusive de bortkommenterade exemplen i `Options.lua` och `Locales.lua`,
+  är kontrollerade med tolkaren: inga syntaxfel och inga globala variabler.
 
 ## Nästa steg
 1. Prova `wow-new-addon` på riktigt i en ny session i en tom mapp: "Skapa ett addon som

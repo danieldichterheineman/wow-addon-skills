@@ -2,9 +2,9 @@
 name: wow-check
 description: >-
   Granskar ett World of Warcraft-addon innan det lämnas över, testas eller publiceras:
-  kör ett granskningsskript (TOC-filen, filer som saknas eller inte laddas, Lua 5.1,
-  oavsiktliga globala variabler, borttagna API:er, spärrad stridslogg, kvarlämnade
-  mallplatshållare) och går sedan igenom en checklista för Blizzards regler, strid och
+  kör ett granskningsskript (TOC-filen, filer som saknas eller inte laddas, syntaxfel i
+  Lua 5.1, oavsiktliga globala variabler, borttagna API:er, spärrad stridslogg,
+  kvarlämnade mallplatshållare) och går sedan igenom en checklista för Blizzards regler, strid och
   Midnight, prestanda och tydlighet. Använd den här skillen efter varje större ändring
   i ett addon, när ett nytt addon är klart, innan något publiceras, och när användaren
   ber om en granskning, kontroll eller "kolla att allt stämmer".
@@ -32,9 +32,11 @@ speldata och zip-filer i mappen, och att `.pkgmeta` utesluter utvecklingsfilerna
 - **Varningar** ska rättas, eller förklaras i `AGENTS.md` om de är avsiktliga.
 - **Tips** är saker att tänka på.
 
-Skriptet är en tumregel, inte facit. Det kör inte koden, och kontrollen av globala
-variabler ser bara tilldelningar som står först på en rad. Finns `luac` 5.1 på datorn
-kontrollerar skriptet också Lua-syntaxen. Annars syns syntaxfel först i spelet.
+Skriptet läser Lua-koden med tolkaren luaparse (`scripts/vendor/luaparse.cjs`), som
+följer samma grammatik som WoW (Lua 5.1). Därför hittar det syntaxfel – t.ex. ett `end`
+som saknas, ett felstavat ord eller en text utan slutcitattecken – och varje tilldelning
+till en global variabel, exakt och med radnummer. Det kör inte koden: logiska fel och
+fel användning av API:er syns först i spelet.
 
 Kör skriptet igen efter rättningarna, tills det inte hittar några fel.
 
