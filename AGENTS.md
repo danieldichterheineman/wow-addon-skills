@@ -44,6 +44,9 @@ Den ingår inte i själva pluginet när det installeras.
   Validerat med `claude plugin validate --strict` (bara varning om saknad ikon).
 - Pushat till `danieldichterheineman/wow-addon-skills` (privat, gren `main`).
   Beskrivningen och README:s installationsrader är rättade.
+- Installerat från GitHub i Claude Code (`claude plugin marketplace add` + `install`,
+  scope user). Alla tre skills finns med, och hooken skickar reglerna bara när
+  projektet har en `.toc`-fil.
 
 ## Verktygsnoteringar
 - `claude` i Homebrew (`/opt/homebrew/bin/claude`) är för gammal för `plugin validate`.
@@ -53,8 +56,8 @@ Den ingår inte i själva pluginet när det installeras.
   hittar inte `skills/` (de ligger i roten). Kontrollera att skills laddas vid installation.
 
 ## Nästa steg
-1. Installera från GitHub och prova:
-   `/plugin install wow-addon-skills --marketplace danieldichterheineman/wow-addon-skills`
+1. Prova pluginet i en riktig session i ett addonprojekt (med `.toc`-fil): kolla att
+   reglerna dyker upp och att skills aktiveras.
 2. Installera i Antigravity: `agy plugin install https://github.com/danieldichterheineman/wow-addon-skills`
    och kontrollera att skills och regeln syns.
 3. Lägg till en kvadratisk ikon (512–2048 px PNG) i `.claude-plugin/icon.png`.
