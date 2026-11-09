@@ -48,13 +48,15 @@ Läs den här filen när du skapar eller ändrar en `.toc`-fil. Uppgifterna gäl
 
 - Klientspecifika TOC-filer heter `MyAddon_<Suffix>.toc`. Klienten väljer först filen för
   den exakta spelversionen, sedan filen för familjen och sist `MyAddon.toc`.
-  - Familjer: `_Mainline` (retail och dess varianter) och `_Classic` (alla
-    Classic-versioner).
-  - Exakta spelversioner: `_Standard` (retail, sedan 12.1.5), `_Vanilla`, `_TBC`,
-    `_Wrath`, `_Cata`, `_Mists` m.fl.
+  - Familjer: `_Mainline` (retail och dess varianter, även WoW Forever) och `_Classic`
+    (alla Classic-versioner).
+  - Exakta spelversioner: `_Standard` (retail, sedan 12.1.5), `_Forever` eller `_Camelot`
+    (WoW Forever, sedan 1.60.1, Interface 16001), `_Vanilla`, `_TBC`, `_Wrath`, `_Cata`,
+    `_Mists` m.fl. Spelversionen för `AllowLoadGameType` heter `forever` eller `camelot`.
 - Ett addon som bara är byggt för retail behöver bara `MyAddon.toc`.
 - Enskilda filrader kan villkoras: `StandardOnly.lua [AllowLoadGameType standard]` eller
   `German.lua [AllowLoadTextLocale deDE]`. Sedan 12.0.7 går det också för direktiv, t.ex.
   `## Dep: Addon_X [AllowLoadGameType classic]`.
-- Filrader kan innehålla variabler som `[Family]` (blir `Mainline` eller `Classic`) och
+- Filrader kan innehålla variabler som `[Family]` (blir `Mainline` eller `Classic`),
+  `[Game]` (spelversionen, t.ex. `Standard`, eller `Camelot` i WoW Forever) och
   `[TextLocale]` (spelets språk), t.ex. `Locales\[TextLocale].lua`.

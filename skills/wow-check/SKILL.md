@@ -24,10 +24,22 @@ node "<den här skillens mapp>/scripts/check-addon.mjs" "<addonmapp>"
 `<addonmapp>` är mappen som innehåller `.toc`-filen. Skriptet kräver Node.js och skriver
 ut fel (✖), varningar (⚠) och tips (ℹ). Slutkoden är 1 om det finns fel.
 
+Spelversionen läses från `## Interface:` och TOC-filernas namn och står i rubriken:
+retail (110000 och uppåt), WoW Forever (16001 i 1.60.1, eller TOC-filer som slutar på
+`_Forever` eller `_Camelot`) eller Classic. Forever körs på retail-klienten och granskas
+som retail: de borttagna funktionerna och den spärrade stridsloggen gäller där också.
+
 Lägg till `--release` före en publicering. Då kontrolleras också licens, ändringslogg
 för versionen i TOC-filen (och att rubriken `## Unreleased` är bytt), titeln mot
 CurseForges namnregler, projekt-id:t, sparad speldata och zip-filer i mappen, och att
 `.pkgmeta` utesluter utvecklingsfilerna.
+
+Lägg till `--names` för att få en lista över alla namn som addonet gör globala: mappen
+och TOC-filen, titeln, sparade inställningar, projekt-id på webbplatserna,
+slash-kommandon, globala funktioner och variabler, namngivna ramar (i Lua och XML),
+addonmeddelanden och tangentbindningar. Det är det som måste döpas om i en egen kopia av
+någon annans addon. Bibliotek i `Libs/` räknas inte, och deras globala variabler varnas
+det inte heller för.
 
 Lägg till `--apis` för att få en lista över varje funktion, namnrymd (t.ex.
 `C_Timer.After`), metod, `Enum`/`Constants` och event som addonet använder, med antal och

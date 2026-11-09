@@ -7,8 +7,8 @@ description: >-
   skriver, granskar eller felsöker Lua-kod för ett WoW-addon och behöver ett API som
   du inte redan verifierat i den här sessionen – även om du tror att du kan det, för
   WoW:s API ändras varje patch. Använd den också för frågor som "finns funktionen X",
-  "vilka argument har eventet Y", "fungerar det här i Classic" eller "är det här
-  tillåtet i Midnight".
+  "vilka argument har eventet Y", "fungerar det här i Classic eller WoW Forever" eller
+  "är det här tillåtet i Midnight".
 ---
 
 # Slå upp WoW-API:er
@@ -36,11 +36,22 @@ syns först i spelet. Verifiera därför mot källor, i den här ordningen.
 3. **Webben**:
    - warcraft.wiki.gg. Sidorna `Patch_<version>/API_changes` sammanfattar vad som
      ändrats i varje patch, inklusive Blizzards egna anteckningar till addonutvecklare.
+     Varje API-sida visar också i vilka spelversioner funktionen finns, även WoW Forever
+     (t.ex. `Forever: 1.60.1`).
    - Blizzards genererade dokumentation som råfiler på GitHub, när wow-MCP:n saknas:
      `https://raw.githubusercontent.com/Gethe/wow-ui-source/live/Interface/AddOns/Blizzard_APIDocumentationGenerated/<Namnrymd>Documentation.lua`
      (t.ex. `ChatInfoDocumentation.lua` för `C_ChatInfo`). Grenen `live` följer retail,
      och commit-meddelandena visar versionen, t.ex. `12.1.5 (70783)`. Samma repo har
      Blizzards egen UI-kod, t.ex. `Blizzard_Settings_Shared/Blizzard_Settings.lua`.
+   - **WoW Forever** har grenen `forever` i samma repo (commit-meddelanden som
+     `1.60.1 (70862)`). Byt `live` mot `forever` i adressen. Forever körs på
+     retail-klienten, så koden ligger i samma mappar som retail, men mappar som heter
+     `Camelot` (Blizzards kodnamn för Forever) är Forevers egna ändringar. De laddas med
+     villkoret `[AllowLoadGameType camelot]`, ofta efter filen i `Mainline`, och kan
+     ersätta funktioner där. Läs båda. Enligt Blizzards genererade dokumentation har
+     Forever 1.60.1 nästan alla funktioner från retail 12.1.5 (4 saknas) och ungefär 185
+     egna, t.ex. för spelets läge för handkontroll. Verifiera därför mot `forever`, inte
+     mot `live`.
 4. **I spelet** (be användaren): `/api` för Blizzards inbyggda dokumentation,
    `/dump <uttryck>` för att se vad ett anrop returnerar och `/etrace` för att se events
    och deras argument medan de inträffar.
@@ -50,7 +61,7 @@ och markera osäkra anrop i koden med en kommentar. Gissa inte.
 
 ## Kontrollera för varje API
 
-- Finns det i målklienten (retail eller Classic, enligt projektets AGENTS.md)?
+- Finns det i målklienten (retail, WoW Forever eller Classic, enligt projektets AGENTS.md)?
 - Exakt signatur: argument, returvärden och deras ordning.
 - Är det skyddat, eller begränsat i strid?
 - Midnight: returnerar det secret values, eller har det andra restriktioner? Blizzards

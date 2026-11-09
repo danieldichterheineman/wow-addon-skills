@@ -10,8 +10,8 @@ Säg till agenten vad du vill ha, t.ex. *"Skapa ett addon som visar hur många l
 platser jag har i väskorna"*. Skillen `wow-new-addon` tar över:
 
 1. **Intervju** – högst tre korta rundor frågor om vad addonet ska göra, hur det ska
-   synas och styras, vad det ska komma ihåg, namn, språk och spelversion. Varje fråga
-   har ett rekommenderat svar.
+   synas och styras, vad det ska komma ihåg, namn, språk och spelversion (retail, WoW
+   Forever eller Classic). Varje fråga har ett rekommenderat svar.
 2. **Kontroll** – varje funktion klassas som ✅ fungerar, ⚠️ fungerar med begränsningar
    eller ⛔ går inte, mot Blizzards addonpolicy och Midnight-restriktionerna.
 3. **Designförslag** – med en skiss av hur addonet ser ut i spelet, om det visar något
@@ -27,9 +27,10 @@ platser jag har i väskorna"*. Skillen `wow-new-addon` tar över:
    automatisk publicering med GitHub Actions.
 8. **Vidareutveckling** – skillen `wow-maintain` tar hand om nya funktioner, felrapporter,
    nya patchar och sparad data som byter form, utan att spelarnas inställningar går
-   förlorade.
+   förlorade. Den kan också ta över någon annans addon: kontrollera licensen, och ändra
+   det direkt, göra en egen kopia med nytt namn eller bygga ett tilläggsaddon.
 
-## Innehåll (v0.6.0)
+## Innehåll (v0.8.0)
 
 | Del | Sökväg | Vad den gör |
 |---|---|---|
@@ -37,7 +38,7 @@ platser jag har i väskorna"*. Skillen `wow-new-addon` tar över:
 | Skill | `skills/wow-new-addon/` | Intervju, kontroll, designförslag och bygge av ett nytt addon |
 | Skill | `skills/wow-check/` | Granskningsskript och checklista före överlämning eller publicering |
 | Skill | `skills/wow-release/` | Publicering på CurseForge, för hand eller automatiskt med GitHub Actions |
-| Skill | `skills/wow-maintain/` | Ändringar, felrapporter, nya patchar och migrering av sparad data |
+| Skill | `skills/wow-maintain/` | Ändringar, felrapporter, nya patchar, migrering av sparad data och ombyggnad av andras addons |
 | Skill | `skills/wow-midnight-restrictions/` | Vad addons får göra i strid, i instanser och med chatt |
 | Skill | `skills/wow-addon-anatomy/` | Hur ett addon är uppbyggt och laddas |
 | Skill | `skills/wow-api-lookup/` | Hur API:er verifieras innan de används |

@@ -57,11 +57,22 @@ Den ingår inte i själva pluginet när det installeras.
   `DATA_VERSION`, `migrations` och `migrate()` från början, och ändringar samlas under
   `## Unreleased` i `CHANGELOG.md` tills en version släpps. `check-addon.mjs --apis` listar
   alla API:er och events ett addon använder.
+- Andras addons (`wow-maintain/references/existing-addons.md`): licensen först, sedan
+  färdig zip i stället för källkod, kartläggning med `--apis` och `--names`, och ett av
+  tre sätt – ändra direkt (eget bruk), egen kopia med nytt namn (allt i `--names` döps om,
+  projekt-id tas bort) eller tilläggsaddon med `## Dependencies` och `hooksecurefunc`.
+  Bibliotek i `Libs/` kontrolleras inte för globaler och listas inte av `--names`.
 - Blizzards policy ligger i `skills/wow-new-addon/references/blizzard-policy.md`;
   CurseForges regler i `skills/wow-release/references/curseforge.md`.
 - Fakta om API:er och TOC-formatet verifieras mot Blizzards källkod (GitHub-repot
   `Gethe/wow-ui-source`, gren `live`) och warcraft.wiki.gg, och skrivs med den version
   de gäller för.
+- WoW Forever (släppt 2026-11-04, Blizzards kodnamn Camelot) körs på retail-klienten och
+  granskas som retail: Interface 16001 (1.60.1), TOC-suffixen `_Forever`/`_Camelot` i
+  familjen `_Mainline`, spelmappen `_forever_` och produkten `wowf` i `.build.info`.
+  Forevers fakta verifieras mot grenen `forever`, där mappar som heter `Camelot` är
+  Forevers egna ändringar. Läget för handkontroll (`InputUtil.IsGamepadUIEnabled`,
+  `GamepadMode`) finns bara i Forever, inte i retail.
 - Licens: MIT. Repot är privat tills pluginet är provat; sedan publikt.
 
 ## Arbetssätt
@@ -77,6 +88,16 @@ Den ingår inte i själva pluginet när det installeras.
   Utvecklarinstruktioner ligger här, och `.claude/CLAUDE.md` importerar den här filen.
 
 ## Status
+- v0.8.0: WoW Forever, med lärdomar från addonet Tidy Pack (`/Users/danhei1104/TidyPack`).
+  `check-addon.mjs` känner igen Forever (16001, `_Forever`/`_Camelot`), granskar det som
+  retail och varnar när en `_Forever`-fil har ett annat Interface-nummer. Forever finns i
+  intervjun (spelversion, spelmapp, Interface-numret ur `.build.info` och grenen
+  `forever`), i steg 7 i `wow-new-addon`, i `wow-addon-anatomy/references/toc.md`
+  (suffix och `[Game]`) och i `wow-api-lookup` (grenen `forever`, mapparna `Camelot`). `building-blocks.md` har nya byggstenar för att ändra spelets eget
+  fönster med `hooksecurefunc` och för handkontrollen i Forever. Fakta gäller 1.60.1 och
+  12.1.5 (november 2026).
+- v0.7.0: guide för att bygga om andras addons, `--names` i `wow-check`, bibliotek i
+  `Libs/` undantas från kontrollen av globaler.
 - v0.6.0: skisser före bygget, snabb testloop med skärmbilder, fönstermall med reglage,
   djup `applyDefaults` för tabeller i tabeller, namngivna ramar tillåtna i reglerna.
 - v0.5.0: ny skill `wow-maintain` (ändringar, felrapporter, patchar, migrering),
@@ -107,10 +128,16 @@ Den ingår inte i själva pluginet när det installeras.
   och att Antigravity inte försöker tolka `hooks/hooks.json` (Claude Codes format).
 - Mallarna, inklusive de bortkommenterade exemplen i `Options.lua` och `Locales.lua`,
   är kontrollerade med tolkaren: inga syntaxfel och inga globala variabler.
+- GitHubs kodsökning söker bara i standardgrenen (`live`) av `Gethe/wow-ui-source`. För
+  att söka i Forevers kod: klona grenen grunt i en tillfällig mapp,
+  `git clone --depth 1 --branch forever https://github.com/Gethe/wow-ui-source.git`
+  (ungefär 50 MB), och använd `grep`.
 
 ## Nästa steg
 1. Prova `wow-new-addon` på riktigt i en ny session i en tom mapp: "Skapa ett addon som
    ...". Kontrollera intervjun, designförslaget och att addonet fungerar i spelet.
+   Första provet var Tidy Pack för WoW Forever (2026-11-08–09). Det är inte provat i
+   spelet än, och inte heller byggstenarna för spelets eget fönster och handkontrollen.
    Mallarna (särskilt `Options.lua`) är inte provade i spelet än.
 2. Installera i Antigravity: `agy plugin install https://github.com/danieldichterheineman/wow-addon-skills`
    och kontrollera att skills och regeln syns.

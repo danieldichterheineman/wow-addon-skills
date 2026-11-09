@@ -7,8 +7,10 @@ description: >-
   förlorade. Använd den här skillen när användaren vill lägga till, ändra eller ta bort
   något i ett addon som redan finns, när något har slutat fungera, när en spelare har
   rapporterat ett fel eller önskat något, när en ny patch har kommit, när addonet visas
-  som "out of date", eller när ett addon som inte gjorts med det här pluginet ska tas
-  över – även om användaren bara beskriver vad som ska bli annorlunda.
+  som "out of date", när ett addon som inte gjorts med det här pluginet ska tas över,
+  och när användaren vill ladda ner någon annans addon och ändra det, rädda det eller
+  göra en egen version av det – även om användaren bara beskriver vad som ska bli
+  annorlunda.
 ---
 
 # Vidareutveckla ett addon
@@ -24,19 +26,21 @@ Filer i den här skillen:
 | `references/saved-data.md` | Så fort en ändring rör det addonet sparar mellan inloggningar |
 | `references/bug-reports.md` | Vid fel, felmeddelanden och felrapporter från spelare |
 | `references/patch-update.md` | När en ny patch har kommit eller är på väg |
+| `references/existing-addons.md` | När addonet är gjort av någon annan: licens, nedladdning och valet mellan att ändra direkt, göra en egen kopia eller bygga ett tilläggsaddon |
 
 ## 1. Läs in addonet
 
 1. Läs addonets `AGENTS.md`, `CHANGELOG.md` och TOC-filen (version, Interface och
    SavedVariables). Kärnreglerna är redan inlästa, eftersom projektet har en `.toc`-fil.
-2. **Saknas `AGENTS.md`** (t.ex. ett addon som gjorts på annat sätt): kartlägg addonet
-   först. Läs varje fil i TOC-ordning och skriv en `AGENTS.md` utifrån mallen i
-   `../wow-new-addon/assets/AGENTS.md.template`: syfte, funktioner, filer, vad som sparas
-   och hur, events, kommandon och en testlista. Visa sammanfattningen för användaren.
-   Är addonet någon annans: kontrollera licensen innan något publiceras (CurseForges
-   regler för forks står i `../wow-release/references/curseforge.md`).
-3. Kör skillen `wow-check` för att se läget innan du ändrar något.
-4. Använder projektet git: kontrollera att inget är oincheckat. Använder det inte git:
+2. **Är addonet gjort av någon annan** (t.ex. nedladdat från CurseForge): följ
+   `references/existing-addons.md` först – licensen och valet av sätt kommer före allt
+   annat.
+3. **Saknas `AGENTS.md`**: kartlägg addonet först. Läs varje fil i TOC-ordning och skriv
+   en `AGENTS.md` utifrån mallen i `../wow-new-addon/assets/AGENTS.md.template`: syfte,
+   funktioner, filer, vad som sparas och hur, events, kommandon och en testlista. Visa
+   sammanfattningen för användaren.
+4. Kör skillen `wow-check` för att se läget innan du ändrar något.
+5. Använder projektet git: kontrollera att inget är oincheckat. Använder det inte git:
    föreslå `git init` och en första commit, så att varje ändring går att ångra. Fråga
    först.
 
@@ -46,6 +50,7 @@ Filer i den här skillen:
 |---|---|
 | En ny funktion, eller ändra eller ta bort något | Steg 3 |
 | Rätta något som inte fungerar, eller svara på en felrapport | `references/bug-reports.md`, sedan steg 4–6 |
+| Ändra, rädda eller göra en egen version av någon annans addon | `references/existing-addons.md`, sedan steg 3–6 |
 | Uppdatera för en ny patch | `references/patch-update.md`, sedan steg 5–6 |
 | Publicera en ny version | Steg 6 |
 

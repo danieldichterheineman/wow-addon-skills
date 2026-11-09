@@ -89,19 +89,30 @@ spelare har spelet på engelska.
 
 Mallen `Locales.lua` gör att all text går att översätta senare, oavsett svar.
 
-**Fråga 3 – Spelversion.**
+**Fråga 3 – Spelversion.** Kontrollera först vilka spelversioner som är installerade:
+raderna i `.build.info` (se Interface-numret nedan) eller mapparna i spelmappen (fråga 4).
+Finns bara en, lägg den först och rekommendera den. Annars rekommenderas retail.
 - Retail, den vanliga versionen av WoW (Rekommenderas)
+- WoW Forever, Blizzards version av det ursprungliga WoW (släppt 4 november 2026)
 - En Classic-version (fråga i så fall vilken)
 - Både retail och Classic
+
+WoW Forever (Blizzards kodnamn Camelot) körs på retail-klienten. Nästan alla retail-API:er
+finns där, och samma addonrestriktioner gäller som i Midnight (secret values, spärrad
+stridslogg). Forever har också egna ändringar och funktioner, t.ex. ett eget läge för
+handkontroll. Skriv i `AGENTS.md` att målklienten är WoW Forever och vilken version
+(t.ex. 1.60.1), och verifiera API:er mot grenen `forever` (skillen `wow-api-lookup`).
 
 **Fråga 4 – Var spelar du?**
 - På den här datorn – jag länkar in addonet i spelet åt dig (Rekommenderas)
 - På en annan dator – du får en zip-fil att kopiera
 - Vet inte än
 
-Kontrollera själv först: på macOS finns spelet normalt i
-`/Applications/World of Warcraft/_retail_/`. Finns mappen kan du fråga "Spelar du på den
-här datorn?" i stället.
+Kontrollera själv först: på macOS finns spelet normalt i `/Applications/World of Warcraft/`,
+med en mapp per spelversion: `_retail_` för retail och `_forever_` för WoW Forever
+(1.60.1, november 2026). Classic-versionerna har egna mappar. Addons ligger i
+`<mappen för spelversionen>/Interface/AddOns/`, och finns den mappen inte än kan du skapa
+den. Finns spelversionens mapp kan du fråga "Spelar du på den här datorn?" i stället.
 
 ## Interface-numret
 
@@ -111,13 +122,16 @@ kom ifrån:
 
 1. **Från spelet**: be användaren skriva `/dump select(4, GetBuildInfo())` i chatten och
    berätta siffran.
-2. **Från installationen**: filen `.build.info` i spelmappen innehåller versionen, t.ex.
-   `12.1.5.70783`. Interface-numret bildas som `12 * 10000 + 1 * 100 + 5 = 120105`.
-   Kontrollera att raden gäller produkten `wow` (retail).
+2. **Från installationen**: filen `.build.info` i spelmappen (`World of Warcraft/`) har en
+   rad per installerad spelversion, med versionen, t.ex. `12.1.5.70783`. Interface-numret
+   bildas som `12 * 10000 + 1 * 100 + 5 = 120105`. Kontrollera produkten i radens sista
+   kolumn: `wow` är retail och `wowf` är WoW Forever (t.ex. `1.60.1.70862`, som ger
+   `1 * 10000 + 60 * 100 + 1 = 16001`).
 3. **Från webben**: sidan "TOC format" på warcraft.wiki.gg listar aktuella värden för
-   alla spelversioner. Versionen i Blizzards egen källkod syns också i commit-meddelandena i
-   GitHub-repot `Gethe/wow-ui-source`, gren `live` (t.ex. `12.1.5 (70783)`), och räknas
-   om på samma sätt.
+   alla spelversioner, även WoW Forever. Versionen i Blizzards egen källkod syns också i
+   commit-meddelandena i GitHub-repot `Gethe/wow-ui-source` och räknas om på samma sätt:
+   grenen `live` för retail (t.ex. `12.1.5 (70783)` → 120105) och grenen `forever` för
+   WoW Forever (t.ex. `1.60.1 (70862)` → 16001).
 
 Ta aldrig numret från ditt minne.
 

@@ -175,10 +175,12 @@ Avsluta med en kort, pedagogisk genomgång:
 2. **Få in addonet i spelet**:
    - Spelet finns på den här datorn: erbjud dig att länka projektmappen till
      `Interface/AddOns/` (så slår ändringar igenom utan kopiering) och gör det på ett ja.
-     - macOS: `ln -s "<projektmapp>" "/Applications/World of Warcraft/_retail_/Interface/AddOns/<AddonName>"`
-     - Windows (kommandotolken): `mklink /J "<WoW>\_retail_\Interface\AddOns\<AddonName>" "<projektmapp>"`
+     `<spelversion>` är `_retail_` för retail och `_forever_` för WoW Forever. Skapa
+     `Interface/AddOns` om mappen inte finns än.
+     - macOS: `ln -s "<projektmapp>" "/Applications/World of Warcraft/<spelversion>/Interface/AddOns/<AddonName>"`
+     - Windows (kommandotolken): `mklink /J "<WoW>\<spelversion>\Interface\AddOns\<AddonName>" "<projektmapp>"`
    - Spelet finns på en annan dator: skapa en zip av addonmappen (utan `AGENTS.md` och
-     `CLAUDE.md`) och förklara att den packas upp i `_retail_/Interface/AddOns/`.
+     `CLAUDE.md`) och förklara att den packas upp i `<spelversion>/Interface/AddOns/`.
    - Mappen i `AddOns` måste heta exakt `<AddonName>`.
 3. **Testa** enligt `references/test-loop.md`:
    - Starta spelet och kontrollera i addonlistan (knappen AddOns på karaktärsskärmen)
