@@ -38,6 +38,7 @@ platser jag har i väskorna"*. Skillen `wow-new-addon` tar över:
 | Skill | `skills/wow-new-addon/` | Intervju, kontroll, designförslag och bygge av ett nytt addon |
 | Skill | `skills/wow-check/` | Granskningsskript och checklista före överlämning eller publicering |
 | Skill | `skills/wow-release/` | Publicering på CurseForge, för hand eller automatiskt med GitHub Actions |
+| Skill | `skills/wow-ui-frames/` | Flikar, menyer, frågerutor, ikonväljare, listor, inställningssidor och tangentbindningar med spelets egna mallar |
 | Skill | `skills/wow-maintain/` | Ändringar, felrapporter, nya patchar, migrering av sparad data och ombyggnad av andras addons |
 | Skill | `skills/wow-midnight-restrictions/` | Vad addons får göra i strid, i instanser och med chatt |
 | Skill | `skills/wow-addon-anatomy/` | Hur ett addon är uppbyggt och laddas |
@@ -103,7 +104,7 @@ Skillen `wow-api-lookup` använder dem när de finns och faller annars tillbaka 
 
 ## Planerade skills
 
-`wow-ui-frames`, `wow-combat-and-taint`, `wow-comms-and-locale`, `wow-performance`
+`wow-combat-and-taint`, `wow-comms-and-locale`, `wow-performance`
 
 ## Licens
 

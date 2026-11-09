@@ -73,6 +73,18 @@ Den ingår inte i själva pluginet när det installeras.
   Forevers fakta verifieras mot grenen `forever`, där mappar som heter `Camelot` är
   Forevers egna ändringar. Läget för handkontroll (`InputUtil.IsGamepadUIEnabled`,
   `GamepadMode`) finns bara i Forever, inte i retail.
+- `wow-ui-frames` samlar spelets egna mallar för gränssnitt: flikar (`TabSystemTemplate`),
+  menyer (`DropdownButton`, `MenuUtil`), frågerutor (`DefaultPanelFlatTemplate`, aldrig
+  `StaticPopup`), ikonväljaren, rullande listor, egna inställningssidor och
+  `Bindings.xml`. Allt kontrollerat i både `live` (12.1.5) och `forever` (1.60.1).
+  Byggstenar som inte är gränssnitt (föremål, handlare, robusthet) ligger kvar i
+  `building-blocks.md`.
+- `wow-release` utgår från CurseForges formulär som det såg ut 2026-11-09 (Create Project:
+  Choose Game → General → Description → License; "Unlisted project" i stället för
+  "Experimental"; uppladdningens "publish manually once approved"). Claude får rita en
+  logga (SVG → PNG med Chrome utan fönster). Testversioner före publiceringen läggs som
+  förhandsversioner på GitHub (`references/test-releases.md`). `package-addon.mjs
+  --downloads` kopierar zip-filen och loggan till Hämtade filer.
 - Licens: MIT. Repot är privat tills pluginet är provat; sedan publikt.
 
 ## Arbetssätt
@@ -88,6 +100,12 @@ Den ingår inte i själva pluginet när det installeras.
   Utvecklarinstruktioner ligger här, och `.claude/CLAUDE.md` importerar den här filen.
 
 ## Status
+- v0.9.0: lärdomar från Tidy Pack efter v0.8.0 och den första publiceringen på
+  CurseForge (2026-11-09). Ny skill `wow-ui-frames` (`references/tabs.md`, `menus.md`,
+  `dialogs.md`, `lists-and-settings.md`). `building-blocks.md` har nya avsnitt om föremål,
+  väskor och handlare, om robusthet (fel i chatten, arbete i bakgrunden) och mer om
+  handkontrollen. `wow-release` har det nya formuläret, loggan, skärmbilder, beroenden,
+  manuell publicering, testversioner och `--downloads`. Fakta gäller 12.1.5 och 1.60.1.
 - v0.8.0: WoW Forever, med lärdomar från addonet Tidy Pack (`/Users/danhei1104/TidyPack`).
   `check-addon.mjs` känner igen Forever (16001, `_Forever`/`_Camelot`), granskar det som
   retail och varnar när en `_Forever`-fil har ett annat Interface-nummer. Forever finns i
@@ -142,8 +160,11 @@ Den ingår inte i själva pluginet när det installeras.
 2. Installera i Antigravity: `agy plugin install https://github.com/danieldichterheineman/wow-addon-skills`
    och kontrollera att skills och regeln syns.
 3. Lägg till en kvadratisk ikon (512–2048 px PNG) i `.claude-plugin/icon.png`.
-4. Prova `wow-release` på riktigt med ett färdigt addon: projektsida, första
-   uppladdningen, modereringen och sedan en version via GitHub Actions.
+4. Prova `wow-release` till slut: Tidy Pack 1.0.0 är uppladdad på CurseForge
+   (2026-11-09) och väntar på granskning. Kvar: modereringen, projekt-id i TOC-filen och
+   en version via GitHub Actions.
 5. Prova `wow-maintain` på riktigt: en ny funktion, en migrering med gamla sparade data
    och en patchuppdatering.
-6. Nästa skills att skriva: `wow-ui-frames`, sedan resten av listan i README.
+6. Nästa skills att skriva: resten av listan i README. Flikarna, menyerna och
+   ikonväljaren i `wow-ui-frames` är inte provade i spelet än (Tidy Pack alpha5 väntar på
+   återkoppling).

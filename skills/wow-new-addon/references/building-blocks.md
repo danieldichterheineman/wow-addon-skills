@@ -37,7 +37,10 @@ skapar `ns.RegisterEvent`, som funktionsfilerna använder för sina egna events.
 | Inställningssida | `Options.lua` | `Settings.RegisterVerticalLayoutCategory`, `Settings.RegisterAddOnSetting`, `Settings.CreateCheckbox`, `Settings.CreateSlider`, `Settings.CreateDropdown`, `Settings.RegisterAddOnCategory`, `Settings.OpenToCategory` |
 | Kommando i chatten | Finns i `Core.lua` | `SLASH_<NAMN>1`, `SlashCmdList` |
 | Rad i addonfacket vid minikartan | TOC-raderna `## AddonCompartmentFunc`, `## IconTexture` och en global funktion i `Core.lua` | Funktionen anropas med `(addonName, mouseButton)` |
-| Tangentbindning | `Bindings.xml` och globalerna `BINDING_HEADER_<NAMN>` och `BINDING_NAME_<NAMN>` | Kontrollera formatet på sidan "Bindings.xml" på warcraft.wiki.gg |
+| Tangentbindning | `Bindings.xml`, globalerna `BINDING_HEADER_<NAMN>` och `BINDING_NAME_<NAMN>` och en namngiven ram – se skillen `wow-ui-frames` | `Bindings.xml` listas inte i TOC-filen |
+| Flikar, menyer, frågerutor, ikonväljare, rullande listor, egna inställningssidor | Spelets egna mallar – se skillen `wow-ui-frames` | `TabSystemTemplate`, `DropdownButton`, `MenuUtil`, `DefaultPanelFlatTemplate`, `IconSelectorPopupFrameTemplate`, `WowScrollBoxList` |
+| Ta på utrustning (t.ex. egna set) | Se "Föremål, väskor och handlare" nedan | `C_Item.EquipItemByName`, `C_Item.IsEquippableItem`, `C_Item.IsEquippedItem` |
+| Sälja, använda eller radera saker | Se "Föremål, väskor och handlare" nedan | `SecureActionButtonTemplate`, `DeleteCursorItem` |
 | Något som ska hända med jämna mellanrum | En timer, inte en `OnUpdate` som körs varje bildruta | `C_Timer.After`, `C_Timer.NewTicker` |
 | Reagera på att strid börjar eller slutar | Events | `PLAYER_REGEN_DISABLED`, `PLAYER_REGEN_ENABLED`, `InCombatLockdown` |
 | Väskor och föremål | `C_Container`, `C_Item` och väskornas events | t.ex. `C_Container.GetContainerNumFreeSlots`, `BAG_UPDATE_DELAYED` |
@@ -134,10 +137,74 @@ om addonet kan ha ett eget fönster. Kontrollerat i grenen `forever` i `Gethe/wo
   `C_RestrictedActions.IsAddOnRestrictionActive(Enum.AddOnRestrictionType.Combat)`, och i
   strid stoppas anropet med spelets meddelande i chatten om en blockerad handling. Ett
   eget fönster som öppnas i strid kommer alltså inte med.
+- **Egna tangentbindningar på handkontrollen** (t.ex. LB/RB) ska inte läggas till. Spelets
+  knappsystem (`InputBindingManager`) delas, och en bindning från ett addon kan smitta
+  spelets egna knappar så att Use och Sell blockeras.
+- **Stäng inte av spelets rutor** som markören står på. Markören lyssnar på det och bygger
+  om knapparna i addonets namn. Använd i stället spelets spärr för markörens klick,
+  `SmartNavigation_MarkFrameBlockingSmartNavClick(button)` (och
+  `SmartNavigation_ResetData(button)` för att släppa den), utanför strid.
+- **Spelets tips** (`HelpTip`), hjälpskyltar (`HelpPlate`) och nybörjarguide är avstängda
+  med handkontroll. En introduktion behöver egna ramar med mallen `HelpTipTemplate`.
 - **Spelets fönster ser annorlunda ut med handkontroll.** Väskfönstret lägger t.ex. in
   väskorna man bär (`GamepadBagBar`, från `Blizzard_MainMenuBarBagButtons/Camelot/`) i
   rutnätet, och nyckelringen när inställningen `showKeyring` är på. Prova addonet med både
   mus och handkontroll.
+
+## Föremål, väskor och handlare
+
+Vad addons kan göra med spelarens saker, kontrollerat i Blizzards kod för retail 12.1.5
+och WoW Forever 1.60.1 och använt i addonet Tidy Pack:
+
+| Handling | Går det? | Så här |
+|---|---|---|
+| Läsa väskor, saker och utrustning | ✅ | `C_Container.GetContainerItemInfo`, `C_Item.GetItemInfoInstant`, `C_Item.GetItemCount`, `C_Item.IsEquippedItem`. Väskans sort: andra värdet från `C_Container.GetContainerNumFreeSlots(bagID)` (0 = vanlig väska). Reagensväskan är `Enum.BagIndex.ReagentBag`. |
+| Ta på utrustning | ⚠️ bara utanför strid | `C_Item.EquipItemByName(itemID, plats)` är inte skyddad, men spelet byter ingen utrustning i strid. Ringar, smycken och enhandsvapen har två platser (`INVSLOT_FINGER1/2`, `INVSLOT_TRINKET1/2`, `INVSLOT_MAINHAND/OFFHAND`) – välj platsen själv, annars hamnar båda på samma. Kontrollera `InCombatLockdown()` först och säg till i chatten. |
+| Använda eller sälja en sak | ⚠️ bara med en säker knapp | `C_Container.UseContainerItem` får bara anropas av spelets egen kod. En knapp med `SecureActionButtonTemplate`, `type` = `macro` och `macrotext` = `/use <väska> <plats>` gör samma sak som ett högerklick (säljer hos en handlare). Knappen kan inte ändras i strid och ska inte ligga inne i spelets egna fönster. |
+| Sälja många saker | ⚠️ högst 12 per klick | Handlarens Buyback rymmer de 12 senast sålda sakerna. Sälj högst 12 per klick, så att allt går att köpa tillbaka. |
+| Radera en sak | ⚠️ bara när spelaren trycker | `C_Container.PickupContainerItem` och sedan `DeleteCursorItem()` kräver en hårdvaruhändelse (klick eller tangent) och raderar en sak per händelse. Fråga alltid först. |
+| Flytta saker | ✅ utanför strid | `C_Container.PickupContainerItem` två gånger (plocka upp, lägg ner). |
+| Låsa saker hos handlaren | ✅ | Stäng av spelets ruta (`button:Disable()`) när handlaren är öppen (`MERCHANT_SHOW`/`MERCHANT_CLOSED`), och `button:SetMotionScriptsWhileDisabled(true)` så att tooltipen ändå syns. Spelets egen "Sell All Junk" känner inte till låsen. |
+| Märka saker som skräp | ✅ | Spelets skräpmynt finns på varje ruta som `button.JunkIcon`. |
+| Märka att väskorna är fulla vid loot | ✅ | Eventet `UI_ERROR_MESSAGE` med meddelandet `ERR_INV_FULL`. |
+| Länka en sak till ett eget fält | ✅ | `hooksecurefunc(ChatFrameUtil, "InsertLink", function(text) ... end)` fångar Shift-klick. |
+
+Spelaren kan bära en sak på markören: `GetCursorInfo()` ger `"item", itemID`, och
+`ClearCursor()` lägger tillbaka den. Eventet `CURSOR_CHANGED` säger till när det ändras.
+Så kan en knapp ta emot en sak som släpps på den (`OnReceiveDrag`).
+
+## Robusthet
+
+En testare kör sällan med spelets felrutor påslagna. Gör så här, så att fel går att hitta:
+
+- **Fånga fel i den viktigaste funktionen** och skriv en rad i chatten, en gång:
+
+  ```lua
+  local errorReported = false
+  local function safeUpdate()
+      local ok, problem = pcall(update)
+      if not ok then
+          if not errorReported then
+              errorReported = true
+              ns.Print(L["Something went wrong. Please send this line to the author: %s"]:format(tostring(problem)))
+          end
+          geterrorhandler()(problem) -- spelets vanliga felhantering får det också
+      end
+  end
+  ```
+
+  Använd det bara runt kod som annars lämnar spelaren med ett trasigt fönster, inte runt
+  allt.
+- **Tungt arbete i bakgrunden.** Kod som kan ta tid (t.ex. uppslag i ett annat addons
+  databas för hundra saker) delas upp: arbeta högst några millisekunder per bildruta
+  (`debugprofilestop()`), och fortsätt nästa bildruta med `C_Timer.After(0, work)`.
+  Uppdatera fönstret en gång när allt är klart. Fönster ska aldrig vänta på sådant arbete.
+- **Gör mindre när events kommer tätt.** Många events (t.ex. `BAG_UPDATE`, `QUEST_LOG_UPDATE`)
+  kommer flera gånger i rad. Samla dem och gör jobbet en gång per bildruta, eller använd
+  eventet som kommer sist (`BAG_UPDATE_DELAYED`).
+- **Valfria beroenden.** Kontrollera att det andra addonet finns
+  (`C_AddOns.IsAddOnLoaded`) och att funktionen du använder finns, och anropa den med
+  `pcall`. Fungera utan det, och säg en gång i chatten vad det låser upp.
 
 ## Utseende
 

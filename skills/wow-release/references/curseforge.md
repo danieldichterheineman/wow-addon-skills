@@ -56,14 +56,48 @@ kräver att projekt följer spelutvecklarens regler.
 | Additional categories | Högst fyra. Orelaterade kategorier kan göra att projektet skickas tillbaka. |
 | Logo | Se reglerna för logga ovan |
 | Allow Comments | På (rekommenderas). Stängs de av ska beskrivningen länka till en annan kanal. |
-| Experimental | Av – experimentella projekt syns inte i CurseForge-appen |
+| Unlisted project | Av – ett dolt projekt syns inte i sökningen eller på profilen, bara via direktlänk |
+| Social Links | Valfritt. Länka inte till ett privat repo. |
 | Text editor | WYSIWYG, eller Markdown om beskrivningen klistras in från `README.md` |
 | Description | Innehållet i `README.md` |
 | License | MIT License, eller det användaren valt |
 
-Efter att projektet skapats finns också: bilder (rekommenderas: skärmbilder från spelet
-med addonet påslaget), källkodslänk (t.ex. GitHub), felrapportering, donationsmetod och
-medlemmar.
+Formuläret (november 2026) har stegen Choose Game → General → Description → License.
+Rutan "Experimental", som äldre guider nämner, finns inte längre i formuläret.
+
+Efter att projektet skapats finns flikarna Description, General, License, Files, Source
+(källkodslänk, t.ex. GitHub), Media (skärmbilder), Default Relations (beroenden för alla
+filer), Members och Issues (felrapportering).
+
+## Logga
+
+Kraven från formuläret: ingen enfärgad bild eller färgövergång, ingen spellogga, inget
+varumärke och inget olämpligt innehåll. Kvadratisk PNG, minst 400×400.
+
+Har användaren ingen logga kan du rita ett förslag:
+
+1. Skriv en SVG-bild, 1024 × 1024, i addonets `.design/logo.svg`. Ett enkelt motiv som
+   visar vad addonet gör (t.ex. en ryggsäck med sorterade rutor för ett väskaddon), en
+   tydlig ram och stora former som syns även när bilden är liten. Inga WoW-ikoner, inga
+   typsnitt eller bilder från spelet och ingen text utom möjligen addonets namn.
+2. Gör om den till PNG med en webbläsare utan fönster, t.ex. på en Mac:
+   `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --default-background-color=00000000 --window-size=1024,1024 --screenshot="<mapp>/logo.png" "file://<mapp>/logo.svg"`.
+   Kontrollera storleken med `sips -g pixelWidth -g pixelHeight logo.png`.
+3. Titta på resultatet (läs bilden) innan du visar det, och skicka bilden till
+   användaren. Ändra tills användaren är nöjd.
+
+## Skärmbilder
+
+Inte ett krav för vanliga addons (bara för visuella projekt som texturer), men de hjälper
+både spelare och granskare. Föreslå tre eller fyra bilder som visar addonets viktigaste
+funktioner, en per bild, och en kort rubrik på engelska till varje.
+
+- I spelet: tangenten Print Screen (på en Mac utan den tangenten: välj en tangent för
+  "Screen Shot" under Esc → Options → Keybindings). Bilderna hamnar i spelmappens
+  `Screenshots`, t.ex. `/Applications/World of Warcraft/_retail_/Screenshots` eller
+  `_forever_/Screenshots`.
+- Beskära går bra. Bilder som ändrats med AI och kan ge fel bild av addonet ska märkas.
+- Be gärna att få se bilderna innan de laddas upp.
 
 ## Kategorier för WoW-addons på CurseForge
 
@@ -117,10 +151,17 @@ Förslag utifrån TOC-kategorin:
   - **Beta** – bara för den som valt att få betaversioner.
   - **Alpha** – bara för den som valt att få alfaversioner.
   - Projektet syns i CurseForge-appen först när det har minst en Release-fil.
-- Game version: en eller flera, t.ex. `12.1.5` för Interface `120105`.
+- Game version: en eller flera, t.ex. `12.1.5` för Interface `120105` och `1.60.1` för
+  WoW Forever (Interface `16001`).
 - Related projects: Required Dependency (laddas ner automatiskt), Optional Dependency,
   Embedded Library, Incompatible och Tool.
-- Filen kan släppas direkt efter godkännandet eller vid en vald tidpunkt.
+- Filen kan släppas direkt efter godkännandet, eller av användaren själv: rutan "I would
+  like to publish this file manually once approved". Bra när filen laddas upp innan
+  testet i spelet är klart.
+- Related projects väljs i rutan "Add related project": sök på namn eller id, välj typ
+  under "Choose Dependency" och klicka "Add to relations". Optional Dependency när
+  addonet bara använder det andra om det finns; Required Dependency installerar det åt
+  alla.
 
 ## Upload API:t
 

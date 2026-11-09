@@ -113,7 +113,8 @@ filer innan förslaget är godkänt.
 2. **Mallar**: utgå från `assets/` och ta bara med det designen behöver (se tabellen
    nedan). Ersätt alla platshållare. Lämna inga `{{...}}` kvar.
 3. **Funktionerna**: bygg dem enligt `references/building-blocks.md`, en fil per
-   ansvarsområde. Verifiera varje API, event och widgetmetod med `wow-api-lookup` innan
+   ansvarsområde. Flikar, menyer, frågerutor och listor byggs med spelets mallar enligt
+   skillen `wow-ui-frames`. Verifiera varje API, event och widgetmetod med `wow-api-lookup` innan
    du använder det.
 4. **AGENTS.md**: fyll i syfte, funktioner (med ✅/⚠️), beslut från intervjun, var
    Interface-numret kom ifrån och testlistan. Filen är projektets minne.

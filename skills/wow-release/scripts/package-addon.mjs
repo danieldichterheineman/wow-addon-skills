@@ -4,15 +4,18 @@
 // och utvecklingsfiler följer inte med: dolda filer och mappar, AGENTS.md, CLAUDE.md,
 // zip-filer och det som .pkgmeta säger åt packagern att utesluta.
 //
-// Användning: node package-addon.mjs <addonmapp>
+// Användning: node package-addon.mjs <addonmapp> [--downloads]
 // Resultat:   <addonmapp>/.release/<AddonName>-<version>.zip
+// --downloads kopierar också zip-filen (och loggan .design/logo.png, om den finns) till
+// mappen Hämtade filer (~/Downloads). Mappar som börjar med en punkt syns inte i Finder
+// eller i webbläsarens filväljare, så där är filerna lätta att hitta vid uppladdningen.
 // Slutkod 0 = klart, 1 = något stoppade bygget.
 
 import {
   readFileSync, readdirSync, existsSync, statSync, mkdirSync, mkdtempSync, copyFileSync, rmSync,
 } from "node:fs";
 import { join, basename, dirname, relative, resolve, sep } from "node:path";
-import { tmpdir } from "node:os";
+import { tmpdir, homedir } from "node:os";
 import { spawnSync } from "node:child_process";
 
 const ALWAYS_EXCLUDED = ["AGENTS.md", "CLAUDE.md"];
@@ -79,8 +82,10 @@ function commandExists(command, args) {
 
 // ---------------------------------------------------------------------------
 
-const target = process.argv[2];
-if (!target) fail("Användning: node package-addon.mjs <addonmapp>");
+const args = process.argv.slice(2);
+const toDownloads = args.includes("--downloads");
+const target = args.find((arg) => !arg.startsWith("--"));
+if (!target) fail("Användning: node package-addon.mjs <addonmapp> [--downloads]");
 const addonFolder = resolve(target);
 if (!existsSync(addonFolder) || !statSync(addonFolder).isDirectory()) fail(`Hittar ingen mapp: ${addonFolder}`);
 const addonName = basename(addonFolder);
@@ -154,4 +159,21 @@ for (const file of included) console.log(`  ${addonName}/${file}`);
 if (excluded.length > 0) {
   console.log(`\nUtelämnat (${excluded.length}):`);
   for (const file of excluded) console.log(`  ${file}`);
+}
+
+// Kopior i Hämtade filer, så att användaren hittar dem i filväljaren.
+const downloads = join(homedir(), "Downloads");
+if (toDownloads) {
+  if (!existsSync(downloads)) fail(`Hittar ingen mapp ${downloads}.`);
+  const copies = [[zipPath, join(downloads, zipName)]];
+  const logo = join(addonFolder, ".design", "logo.png");
+  if (existsSync(logo)) copies.push([logo, join(downloads, `${addonName}-logo.png`)]);
+  console.log("\nKopierat till Hämtade filer:");
+  for (const [from, to] of copies) {
+    copyFileSync(from, to);
+    console.log(`  ${to}`);
+  }
+} else if (process.platform === "darwin") {
+  console.log("\nTips: mappen .release syns inte i Finder. Kör igen med --downloads för en kopia i " +
+    "Hämtade filer, eller tryck ⌘ + Shift + G i filväljaren och klistra in sökvägen.");
 }
