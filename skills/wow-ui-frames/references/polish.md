@@ -48,6 +48,14 @@ Ge raden en synlig menyknapp, spelets kugghjul (`questlog-icon-setting`) som en
 `DropdownButton`, som öppnar samma meny som högerklicket (se `menus.md`). Behåll högerklick
 som genväg. Lägg de vanligaste valen överst, t.ex. "Add What I'm Wearing" i en set-meny.
 
+### Släppplatser som säger vad de gör
+En tom ruta där man släpper en sak behöver visa det: en rubrik som är en uppmaning (t.ex. "Add to
+bag" i stället för "Free"), ett **+** mitt i rutan (samma tecken överallt i addonet) och en
+tooltip med antalet lediga platser och vad man gör. Placera den där den inte kostar en egen rad,
+t.ex. på översta raden bredvid den första lilla gruppen. Med handkontroll är den ofta den enda
+släppplatsen, eftersom spelets väskknappar kan vara dolda. Låt markören börja på en riktig sak,
+inte på den.
+
 ### Luft innanför en egen bakgrund
 Lägger du en bakgrund (se ovan) ska sakerna ha luft innanför dess kant, inte bara mellan fönstrets
 ram och bakgrunden: ca 12 enheter, annars ser innehållet tryckt ut. Bakgrunden ligger nära
