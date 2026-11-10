@@ -66,6 +66,24 @@ Settings.OpenToCategory(subcategory:GetID())
   `hooksecurefunc(ChatFrameUtil, "InsertLink", function(text) ... end)` – kontrollera
   att `ChatFrameUtil.InsertLink` finns, och gör bara något när ditt fält har fokus.
 
+## Egna sidor med flera rader och en detaljlista
+
+En sida som listar dina egna saker (t.ex. grupper) och visar innehållet i den valda raden byggs
+så (Tidy Pack, `GroupsPage.lua`):
+
+- Raderna är vanliga `Button` i en ram med fast höjd (högst ett litet antal, t.ex. 8), som visas
+  och döljs efter behov. Knappar efter sista raden ankras relativt den ramen och flyttas vid varje
+  uppdatering, så att det som sitter under dem följer med.
+- Detaljlistan är en `WowScrollBoxList` med `CreateDataProvider` (se ovan).
+- Pilar upp och ned: mallarna `UIPanelScrollUpButtonTemplate` och `UIPanelScrollDownButtonTemplate`
+  är vanliga 18 × 16-knappar (de används inte längre för rullningslister). Ge dem egna `OnClick`.
+- **Ankra en ram med två hörn i samma riktning mot samma ram**: `TOPLEFT` och `TOPRIGHT` mot
+  föregående del, inte `TOPLEFT` och `RIGHT` mot sidan. Det senare binder också höjden och ger
+  fel storlek på en ram (för text spelar det ingen roll).
+- Ritar du om sidan från andra filer: gör en funktion som kontrollerar `page:IsVisible()` först.
+- Låt en sak eller typ ligga i högst en grupp (en bockruta flyttar den), annars blir det oklart
+  var den visas.
+
 ## Tangentbindningar
 
 Egna rader under Esc → Options → Keybindings → AddOns. Spelet läser `Bindings.xml` i
