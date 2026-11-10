@@ -100,3 +100,28 @@ setMenu:CreateButton(L["New Set..."], function() ns.AskNewSet(itemID) end)
   Val utan "..." händer direkt.
 - **Handkontroll (Forever)**: spelets menyer fungerar med markören. En meny kan därför vara
   reserven när något annat (t.ex. flikar) är svårt att nå.
+
+## Undermenyer nära skärmens kant
+
+Spelet håller en meny på skärmen: hamnar den för nära kanten flyttas den in. En undermeny
+öppnas däremot åt vänster när det inte finns plats åt höger, och **pilen pekar ändå åt höger**.
+Det ser fel ut, och väskfönstret står nästan alltid vid högerkanten. Det som fungerat (Tidy
+Pack, provat i 1.60.1 2026-11-10):
+
+- **Sätt knappen där menyn får plats.** En radknapp längst till höger på raden ger en meny vid
+  kanten. Direkt efter radens innehåll öppnas menyn mitt i fönstret, och undermenyn får plats.
+- **Platt lista i stället för undermeny** när valen är få (upp till ungefär sex): en rubrik
+  (`CreateTitle`) och raderna direkt under. Fler val: behåll undermenyn.
+- **Öppna menyn vid saken** (`MenuUtil.CreateContextMenu(ruta, ...)`) i stället för från en knapp
+  i fönstrets hörn. Den står då mitt i fönstret.
+- En knapp som måste sitta i hörnet (t.ex. i fönsterhuvudet) får undermenyer åt vänster. Det
+  är samma beteende som spelets egna menyer – lägg hellre de valen i en meny som öppnas på
+  annat håll än att försöka flytta menyn.
+
+## Ett kugghjul för addonet, tre punkter för en rad
+
+Två kugghjul som gör olika saker förvirrar. Kugghjulet betyder "hela addonet" (inställningar,
+listor) och finns på ett ställe. En rad med egna val får `...` (en `DropdownButton` med en
+text i stället för en bild, tooltip "More options"). Lägg de vanligaste kryssrutorna direkt i
+kugghjulets meny (`CreateDivider`, `CreateCheckbox` som läser och skriver samma värde som
+inställningssidan).

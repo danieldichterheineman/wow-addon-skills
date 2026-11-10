@@ -80,3 +80,69 @@ minst den andras höjd. Fyll gärna den tomma ytan med en kort hjälptext när l
 - Egna färger och bilder där spelet redan har en mall.
 - Spelets egna delar som fungerar redan: flikar, sökruta, pengar, de gula ramarna på quest-
   saker och knapptipsen längst ned med handkontroll. Rör dem inte.
+
+## Lärdomar från Tidy Pack 1.0.1 (2026-11-10, 1.60.1)
+
+### En knapp i fönsterhuvudet
+
+En egen knapp bredvid stängknappen (`frame.CloseButton` i `PortraitFrameFlatTemplate`) syntes
+inte, trots `SetFrameLevel(fönstret + 30)`: titelraden ritades över den. Menyn och tooltipen
+fungerade, så knappen fanns där. Med `SetFrameStrata("HIGH")` syntes den. Syns inte en knapp
+som ändå går att klicka på: byt lager (strata), inte bara nivå.
+
+En grå bild blir gul med `texture:SetDesaturated(true)` och `texture:SetVertexColor(1, 0.82, 0)`,
+och en ram görs av fyra tunna `SetColorTexture`-linjer på en mörk botten. (Byggt men inte
+bekräftat i spelet.)
+
+### Text på flera rader
+
+En `FontString` med `SetWordWrap(false)` visar bara första raden av en text med radbrytningar
+och kapar den med "...". Gör en `FontString` per rad.
+
+### Små versioner av spelets egna rutor
+
+En föremålsruta (`ContainerFrameItemButtonTemplate`) blir mindre med `button:SetScale(0.7)`.
+Avstånden i `SetPoint` räknas då i rutans egna enheter, så dela dem med skalan. Nollställ
+skalan när rutan används i en annan vy.
+
+### Listor som kan bli långa
+
+Användaren väntar sig en lista där man öppnar **en sak i taget**: avsnitt (rubrik med antal och
+plus/minus) → en rad per sak → innehållet först när raden öppnas. Att öppna ett avsnitt ska
+inte visa allt innehåll på en gång. Spara vad som är öppet i sparad data, börja hopfällt, och
+öppna bara det som kräver handling (t.ex. klara quests). I en öppen rad: en rad per föremål
+med en liten ruta följd av texten – inte en rad rutor och en lista texter bredvid.
+
+### Tomma band
+
+Ett band som är tomt i en flik men används i en annan (t.ex. sökrutans plats) fylls bäst med
+en kort sammanfattning: "8 quests need items – 1 ready to turn in".
+
+### Göra en funktion lätt att hitta
+
+Att släppa en sak på en knapp är svårt att komma på. Fyra små led som tillsammans lär ut ett
+modifierat klick, utan att ligga i vägen för den som redan kan det:
+
+1. **Ett tips som går att stänga**, de första gångerna fönstret öppnas (en räknare och
+   `dismissed` i sparad data; försvinner också när spelaren själv använder funktionen). Räknaren
+   tar slut under testning – ge användaren en `/run`-rad som nollställer den.
+2. **Ett märke medan tangenten hålls ner**: eventet `MODIFIER_STATE_CHANGED` (tangenten `LALT`
+   eller `RALT`) visar ett litet "..." på varje ruta.
+3. **En rad i tooltipen**: "Alt-click: ... options".
+4. **Släppplatsen säger vad den gör** medan spelaren håller en sak ("Drop here for options").
+   Det är också handkontrollens väg, eftersom den saknar Alt.
+
+Välj Alt för klick på saker i väskan: Shift delar högar och länkar i chatten, Ctrl öppnar
+förhandsvisningen (spelets standardbeteende, från minnet). Ett klick med `HookScript("OnClick")`
+körs efter spelets eget, som kan ha plockat upp saken: anropa `ClearCursor()` innan menyn
+öppnas. Använd bara vänsterklick – högerklick använder saken.
+
+### Inställningssidan
+
+- Ordna avsnitten efter hur spelaren möter addonet (fönstret, handlaren, quests, skräp), inte
+  efter när funktionerna byggdes.
+- Namnge en inställning efter var den gäller: "Lock items at merchants", inte "Lock quest and
+  set items". Detaljerna står i tooltipen.
+- Varje undersida får en knapp på huvudsidan (`CreateSettingsButtonInitializer`).
+- Använd samma ord överallt (inte "star" på ett ställe och "favorite" på ett annat). Lista alla
+  texter (`grep` på `L["`) och läs dem i ett svep före ett släpp.

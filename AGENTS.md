@@ -120,6 +120,15 @@ Den ingår inte i själva pluginet när det installeras.
   Utvecklarinstruktioner ligger här, och `.claude/CLAUDE.md` importerar den här filen.
 
 ## Status
+- v0.11.0: lärdomar från Tidy Pack 1.0.1, som släpptes via GitHub Actions 2026-11-10 (första
+  uppladdningen med Upload API:t). `wow-release`: `-n` i båda arbetsflödesmallarna (filnamn och
+  visningsnamn `<Addon>-<version>`, versionen ur TOC-filen), vad uppladdningen gör och inte gör
+  (beskrivningen ändras inte, varje fil granskas), läs loggen efter `Success!`, och städa
+  ändringsloggen före släppet. `wow-ui-frames`: undermenyer vid skärmkanten och "ett kugghjul, tre
+  punkter" i `menus.md`; i `polish.md` knapp i fönsterhuvudet (strata), text på flera rader, små
+  rutor med `SetScale`, listor som öppnas en sak i taget, hur en funktion görs lätt att hitta
+  (tips, märke med Alt, tooltip-rad, släppplats) och inställningssidans ordning och ord.
+  `sketches.md`: skissen är ett löfte. Fakta gäller 1.60.1 och packager v2.
 - v0.10.3: nytt skript `skills/wow-check/scripts/find-unused.mjs` som hittar oanvänd kod (delade
   tabellens medlemmar, odefinierade medlemmar och oanvända lokala variabler) med luaparse, och ett
   avsnitt om städning i `wow-check`. Provat på Tidy Pack (hittade bara en avsiktlig mall), på
@@ -199,9 +208,9 @@ Den ingår inte i själva pluginet när det installeras.
 2. Installera i Antigravity: `agy plugin install https://github.com/danieldichterheineman/wow-addon-skills`
    och kontrollera att skills och regeln syns.
 3. Lägg till en kvadratisk ikon (512–2048 px PNG) i `.claude-plugin/icon.png`.
-4. Prova `wow-release` till slut: Tidy Pack 1.0.0 är uppladdad på CurseForge
-   (2026-11-09) och väntar på granskning. Kvar: modereringen, projekt-id i TOC-filen och
-   en version via GitHub Actions.
+4. `wow-release` är provad till slut: Tidy Pack godkändes och 1.0.1 släpptes via GitHub
+   Actions (2026-11-10). Kvar att se: att filen blir godkänd, och att nästa version får
+   namnet `TidyPack-<version>` av arbetsflödet.
 5. Prova `wow-maintain` på riktigt: en ny funktion, en migrering med gamla sparade data
    och en patchuppdatering.
 6. Nästa skills att skriva: resten av listan i README. Flikarna, menyerna och

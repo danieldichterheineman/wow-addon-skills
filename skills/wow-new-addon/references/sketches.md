@@ -43,6 +43,17 @@ Säg alltid att skissen är ungefärlig: typsnitt och bilder blir annorlunda i s
 storleken beror på spelarens gränssnittsskala, och spelaren kan ha flyttat spelets egna
 delar. Det slutliga utseendet bestäms i spelet, enligt `test-loop.md`.
 
+## Skissen är ett löfte
+
+Användaren godkänner det skissen visar, i detalj: färg, ram, storlek och plats. Rita därför
+bara sådant du tänker bygga, och bygg det skissen visar. Ritade du ett gult kugghjul med ram
+och byggde ett grått utan, har du inte byggt det som godkändes. Säger användaren "ta den i
+bilden" om något du inte vet hur du bygger: säg det och visa alternativen, i stället för att
+välja det närmaste. Skriv också vad som är ritat och vad som är en skärmbild.
+
+När en skiss förklarar hur något fungerar (t.ex. var en meny öppnas), rita från rätt knapp och
+skriv vilken meny det är – annars läser användaren in att en annan knapp ska göra det.
+
 ## Efter bygget
 
 Behåll `.design/sketch.html` i projektet och uppdatera den när utseendet ändras, så att den

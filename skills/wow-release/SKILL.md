@@ -205,6 +205,10 @@ Gör så här för varje ny version, även när det bara gäller en ny patch:
    kontroll av ändrade API:er och test i spelet.
 3. **Ändringsloggen**: byt rubriken `## Unreleased` i `CHANGELOG.md` mot versionsnumret
    och datumet, t.ex. `## 1.1.0 (2026-11-20)`, eller skriv ett nytt avsnitt om det saknas.
+   Läs igenom avsnittet som en spelare innan du byter rubriken: efter många små ändringar säger
+   raderna ofta emot varandra (en knapp som först lades till och sedan byttes ut, en inställning
+   som bytt namn). Skriv då om avsnittet så att det beskriver versionen som den är, gärna
+   under New, Changed och Fixed.
    CurseForge kräver en ändringslogg för varje fil. Samla små rättningar till en version
    i stället för att släppa många små – CurseForge tillåter inte uppdateringar som
    knappt ändrar något.

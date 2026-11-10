@@ -36,16 +36,20 @@ jobs:
       # körningen innan något laddas upp, så att spelare aldrig får fel versionsnummer.
       # Använder du `## Version: @project-version@` i stället: ta bort det här steget.
       - name: Check that the tag matches the version in the TOC file
+        id: version
         run: |
           toc_version=$(grep -m1 '^## Version:' {{ADDON_NAME}}.toc | sed 's/^## Version:[[:space:]]*//' | tr -d '\r')
           if [ "v${toc_version}" != "${GITHUB_REF_NAME}" ]; then
             echo "::error::The tag is ${GITHUB_REF_NAME}, but {{ADDON_NAME}}.toc says version ${toc_version}. Nothing was uploaded."
             exit 1
           fi
+          echo "version=${toc_version}" >> "$GITHUB_OUTPUT"
 
       # -u: Unix-radslut (LF), samma som filerna du provar i spelet. Packagern skriver annars
       # Windows-radslut (CRLF), vilket spelet också läser men som gör filerna annorlunda.
       - name: Package and release
         uses: BigWigsMods/packager@v2
         with:
-          args: -u
+          # -n "filnamn:visningsnamn". Utan -n heter filen på CurseForge taggen och speltypen,
+          # t.ex. "v1.0.1-forever". Mellanslag i namnet blir understreck, så använd bindestreck.
+          args: -u -n "{{ADDON_NAME}}-${{ steps.version.outputs.version }}:{{ADDON_NAME}}-${{ steps.version.outputs.version }}"

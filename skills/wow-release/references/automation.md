@@ -83,6 +83,29 @@ använder den för att också lägga zip-filen som en release på GitHub.
 4. Följ körningen: `gh run list --limit 1`, sedan `gh run watch <id>`. När den är klar:
    kontrollera att filen syns under Files på CurseForge (den granskas först).
 
+5. Läs loggen, inte bara den gröna bocken: `gh run view <id> --log` ska ha raden
+   `Uploading ... to https://wow.curseforge.com/projects/<id>` följd av `Success!`. Säg till
+   användaren vad du inte kan se härifrån: om filen redan är godkänd och synlig.
+
+**Det här gör uppladdningen, och det här gör den inte** (Tidy Pack 1.0.1, 2026-11-10):
+
+| | |
+|---|---|
+| Filen och spelversionen | laddas upp |
+| Ändringsloggen | laddas upp – hela `CHANGELOG.md`, om `.pkgmeta` har `manual-changelog` |
+| Filens namn på CurseForge | sätts av `-n` (se nedan) |
+| Summary, Description, bilder, Source och Issues | **ändras inte** – användaren klistrar själv in nya `README.md` |
+| Granskning | varje ny fil granskas ("Processing"), även i ett godkänt projekt |
+
+**Filens namn.** Utan flaggan `-n` heter filen taggen och speltypen, t.ex. `v1.0.1-forever`
+(zip-filen `TidyPack-v1.0.1-forever.zip`). Mallen sätter därför
+`-n "<Addon>-<version>:<Addon>-<version>"` – delen före kolon är zip-filens namn, delen efter
+är namnet som visas på CurseForge. Versionen läses ur TOC-filen i kontrollsteget, eftersom
+packagerns egen `{project-version}` är taggen med sitt `v`. Ett mellanslag i visningsnamnet
+blir ett understreck (`TidyPack_1.0.1`), så använd bindestreck. Namnet på en fil som redan
+laddats upp kan användaren byta för hand (Display name); zip-filens namn går inte att ändra.
+Provbygget visar båda namnen i loggen: `Creating archive: TidyPack-1.0.1.zip (TidyPack-1.0.1)`.
+
 Taggens namn styr filtypen. Med mallens filter (`vN.N.N`) startar bara den första raden;
 byt filtret till `'**'` om taggar med alpha och beta också ska laddas upp till CurseForge
 (packagern markerar då också GitHub-releasen som förhandsversion):
