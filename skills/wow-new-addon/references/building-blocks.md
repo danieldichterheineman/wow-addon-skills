@@ -162,6 +162,8 @@ och WoW Forever 1.60.1 och använt i addonet Tidy Pack:
 | Ta på utrustning | ⚠️ bara utanför strid | `C_Item.EquipItemByName(itemID, plats)` är inte skyddad, men spelet byter ingen utrustning i strid. Ringar, smycken och enhandsvapen har två platser (`INVSLOT_FINGER1/2`, `INVSLOT_TRINKET1/2`, `INVSLOT_MAINHAND/OFFHAND`) – välj platsen själv, annars hamnar båda på samma. Kontrollera `InCombatLockdown()` först och säg till i chatten. |
 | Använda eller sälja en sak | ⚠️ bara med en säker knapp | `C_Container.UseContainerItem` får bara anropas av spelets egen kod. En knapp med `SecureActionButtonTemplate`, `type` = `macro` och `macrotext` = `/use <väska> <plats>` gör samma sak som ett högerklick (säljer hos en handlare). Knappen kan inte ändras i strid och ska inte ligga inne i spelets egna fönster. |
 | Sälja många saker | ⚠️ högst 12 per klick | Handlarens Buyback rymmer de 12 senast sålda sakerna. Sälj högst 12 per klick, så att allt går att köpa tillbaka. |
+| Läsa vad spelaren har på sig | ✅ | `GetInventoryItemID("player", plats)` för `INVSLOT_FIRST_EQUIPPED` till `INVSLOT_LAST_EQUIPPED`. Hoppa över `INVSLOT_BODY` (skjorta) och `INVSLOT_TABARD`, som sällan hör till ett set. Underlag för "spara det jag har på mig" i egna set. |
+| Spelets egen "Sell All Junk" | ✅ finns | Knappen `MerchantSellAllJunkButton` i handlarfönstret (`C_MerchantFrame.IsSellAllJunkEnabled`, `C_MerchantFrame.SellAllJunkItems`) säljer alla grå saker, utan hänsyn till addonets lås eller egen skräplista. Den går att nå med handkontroll. Bygg en egen säljknapp (raden "Använda eller sälja en sak") bara om addonet måste respektera egna regler; den ligger då utanför spelets fönster och nås inte med handkontroll. |
 | Radera en sak | ⚠️ bara när spelaren trycker | `C_Container.PickupContainerItem` och sedan `DeleteCursorItem()` kräver en hårdvaruhändelse (klick eller tangent) och raderar en sak per händelse. Fråga alltid först. |
 | Flytta saker | ✅ utanför strid | `C_Container.PickupContainerItem` två gånger (plocka upp, lägg ner). |
 | Låsa saker hos handlaren | ✅ | Stäng av spelets ruta (`button:Disable()`) när handlaren är öppen (`MERCHANT_SHOW`/`MERCHANT_CLOSED`), och `button:SetMotionScriptsWhileDisabled(true)` så att tooltipen ändå syns. Spelets egen "Sell All Junk" känner inte till låsen. |
@@ -195,6 +197,26 @@ En testare kör sällan med spelets felrutor påslagna. Gör så här, så att f
 
   Använd det bara runt kod som annars lämnar spelaren med ett trasigt fönster, inte runt
   allt.
+- **Berätta när spelet stoppar addonet.** Rutan "X has been blocked from an action only
+  available to the Blizzard UI" visar bara addonets namn. Eventen `ADDON_ACTION_FORBIDDEN`
+  och `ADDON_ACTION_BLOCKED` ger också funktionens namn:
+
+  ```lua
+  local reported = {}
+  local function onBlocked(blockedAddon, functionName)
+      if blockedAddon == addonName and not reported[functionName] then
+          reported[functionName] = true
+          ns.Print(L["The game stopped %s because of this addon. Please send this line to the author."]
+              :format(tostring(functionName)))
+      end
+  end
+  ns.RegisterEvent("ADDON_ACTION_FORBIDDEN", onBlocked)
+  ns.RegisterEvent("ADDON_ACTION_BLOCKED", onBlocked)
+  ```
+- **Räkna ut innan du ankrar.** Allt som placeras utifrån ett värde som räknas ut i samma
+  genomgång (t.ex. fönstrets höjd) ska placeras efter att värdet räknats. Lokala variabler
+  på filens nivå har inget värde före första körningen, och just första genomgången efter
+  inloggning eller `/reload` avslöjar det. Prova alltid direkt efter `/reload`.
 - **Tungt arbete i bakgrunden.** Kod som kan ta tid (t.ex. uppslag i ett annat addons
   databas för hundra saker) delas upp: arbeta högst några millisekunder per bildruta
   (`debugprofilestop()`), och fortsätt nästa bildruta med `C_Timer.After(0, work)`.

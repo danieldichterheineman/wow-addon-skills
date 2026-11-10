@@ -85,6 +85,23 @@ Den ingår inte i själva pluginet när det installeras.
   logga (SVG → PNG med Chrome utan fönster). Testversioner före publiceringen läggs som
   förhandsversioner på GitHub (`references/test-releases.md`). `package-addon.mjs
   --downloads` kopierar zip-filen och loggan till Hämtade filer.
+- Automatisk publicering (`wow-release/references/automation.md`, `assets/release.yml.template`):
+  mallen startar bara för rena versionstaggar (`vN.N.N`, GitHubs filter där `+` betyder en
+  eller flera av föregående tecken), så testtaggar som `-alpha1` förblir förhandsversioner
+  på GitHub och går inte till CurseForge; byt filtret till `'**'` för ett enda flöde.
+  Versionen i TOC-filen är ett fast nummer, med ett kontrollsteg som stoppar körningen om
+  taggen inte stämmer (alternativet `@project-version@` är beskrivet). Packagerns skript
+  kräver bash 4.3 (Macens är 3.2), så provbygget kräver `brew install bash` eller en körning
+  på GitHub; båda kräver användarens ja. Packagern känner igen Forever (Interface 16xxx,
+  spelversionstyp 88568) och uppdaterar en befintlig GitHub-release i stället för att
+  skapa en ny.
+- Felsökning med spelets egna filer (`wow-maintain/references/bug-reports.md`, avsnitt 4):
+  konsolloggen `WTF/SavedVariables/Blizzard_Console.lua`, `AddOns.txt`, `Logs/` och eventen
+  `ADDON_ACTION_FORBIDDEN`/`ADDON_ACTION_BLOCKED` (funktionens namn skrivs i chatten).
+  Rutan "blocked from an action" ska besvaras med Ignore, inte Disable.
+- Utseende (`wow-ui-frames/references/polish.md`): utvärdera efter skärmbilder, välj några
+  åtgärder, bygg och be om nya bilder. `InsetFrameTemplate` som solid bakgrund, tomma lägen
+  med text och knapp, en synlig menyknapp på varje rad i stället för bara högerklick.
 - Licens: MIT. Repot är privat tills pluginet är provat; sedan publikt.
 
 ## Arbetssätt
@@ -100,6 +117,15 @@ Den ingår inte i själva pluginet när det installeras.
   Utvecklarinstruktioner ligger här, och `.claude/CLAUDE.md` importerar den här filen.
 
 ## Status
+- v0.10.0: lärdomar från Tidy Pack 1.0.0–1.0.1 (2026-11-09–10). `wow-release`: tvåspårsflödet på
+  GitHub (förhandsversioner för testare, rena versioner via arbetsflödet), tagg-filter och
+  versionskontroll i `release.yml.template`, provbygge utan uppladdning, bash 4.3-kravet,
+  att inte släppa en otestad fil. `wow-maintain`: läs spelets konsollogg, `AddOns.txt` och
+  blockerade anrop själv. `wow-ui-frames`: ny `references/polish.md`. `building-blocks.md`:
+  vad spelaren har på sig, spelets "Sell All Junk", att berätta när spelet stoppar addonet och
+  att räkna ut innan man ankrar. `test-loop.md`: zip ersätter länken, `core.fileMode`, prova
+  direkt efter `/reload` och med olika karaktärer. Fakta gäller 12.1.5, 1.60.1 och packager
+  v2.7.0.
 - v0.9.0: lärdomar från Tidy Pack efter v0.8.0 och den första publiceringen på
   CurseForge (2026-11-09). Ny skill `wow-ui-frames` (`references/tabs.md`, `menus.md`,
   `dialogs.md`, `lists-and-settings.md`). `building-blocks.md` har nya avsnitt om föremål,

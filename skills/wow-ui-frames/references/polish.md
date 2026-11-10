@@ -1,0 +1,64 @@
+# Renare och mer inbyggt utseende
+
+Användaren bedömer addonet efter hur det ser ut i spelet. Det här är sådant som gjorde
+Tidy Pack renare och närmare spelets eget gränssnitt, och metoden för att hitta det.
+Kontrollerat i Blizzards kod för retail 12.1.5 och WoW Forever 1.60.1; utseendet är inte
+provat i spelet förrän användaren har skickat en skärmbild, så säg det.
+
+## Så utvärderar du ett gränssnitt
+
+1. **Titta på en skärmbild**, inte bara på koden. Be om en av varje flik eller läge, gärna
+   med den spelmiljö användaren har (handkontroll visar andra saker än mus).
+2. **Lista vad som stör**, rangordnat: de tre största sakerna först. Jämför med spelets egna
+   fönster (trollboken, banken, handlaren) och skriv vad de gör annorlunda.
+3. **Föreslå några åtgärder** (A, B, C …) med en rekommendation, och be användaren välja.
+   Lägg inte till något som inte tar bort något annat: fler delar blir rörigare.
+4. **Bygg, be om nya skärmbilder** och justera värden (färg, luft). Skriv i
+   `AGENTS.md` vad som inte är provat.
+
+## Åtgärder som fungerat
+
+### Solid bakgrund när addonet döljer delar av spelets fönster
+Spelets fönster har en halvgenomskinlig bakgrund (`PANEL_BACKGROUND_COLOR`). Det syns knappt
+när rutnätet är fullt av rutor, men döljer addonet de tomma rutorna lyser världen och
+questlistan igenom. `InsetFrameTemplate` är spelets infällda yta (som i handlarens och
+bankens fönster): marmor (`Interface\FrameGeneral\UI-Background-Marble`, `Bg`) och en ram
+(`NineSlice`). Källa: `Blizzard_SharedXML/Mainline/SharedUIPanelTemplates.xml`.
+
+```lua
+local inset = CreateFrame("Frame", nil, parentFrame, "InsetFrameTemplate")
+inset.Bg:SetVertexColor(0.4, 0.4, 0.4)  -- marmorn är ljus; gör den mörkare
+inset:SetPoint("TOPLEFT", content, "TOPLEFT", -4, 4)       -- lite utanför innehållet
+inset:SetPoint("BOTTOMRIGHT", content, "BOTTOMRIGHT", 4, -4)
+```
+
+Sätt ankarna när innehållets storlek är känd, och uppdatera dem varje gång den ändras.
+Justera färgen efter en skärmbild.
+
+### Ett tomt läge som förklarar sig
+En tom lista ska inte vara en grå text i ett hörn. Gör som spelets egna tomma listor: en kort
+mening i vit text (`GameFontHighlight`, inte `GameFontDisable`, som är svår att läsa mot en
+genomskinlig bakgrund) mitt i fönstret, med den knapp som löser det under. Meningen säger
+vad man kan göra: "No sets yet. Create one to put on your gear with one click." När listan
+har rader flyttas knappen till sin vanliga plats.
+
+### Åtgärder som syns och går att nå
+En åtgärd som bara finns på högerklick syns inte, och med handkontroll går den inte att nå.
+Ge raden en synlig menyknapp, spelets kugghjul (`questlog-icon-setting`) som en
+`DropdownButton`, som öppnar samma meny som högerklicket (se `menus.md`). Behåll högerklick
+som genväg. Lägg de vanligaste valen överst, t.ex. "Add What I'm Wearing" i en set-meny.
+
+### Luft och storlek
+- Lite mer luft mellan grupperna och under sökrutan än spelets egen: 8–10 enheter.
+- Behåll rubrikernas typsnitt (`GameFontNormal`). Nästa mindre, `GameFontNormalSmall`, blir
+  för litet på en tv med handkontroll.
+- Texten och knapparna i fönstrets mitt, inte i hörnen, när det inte finns något annat.
+
+## Det som oftast blir rörigt
+
+- Egna linjer, ramar och antal vid varje rubrik. Använd spelets delar och låt luften
+  skilja grupperna åt.
+- Fler knappar. En kugghjulsknapp med en kort meny är bättre än tre små knappar.
+- Egna färger och bilder där spelet redan har en mall.
+- Spelets egna delar som fungerar redan: flikar, sökruta, pengar, de gula ramarna på quest-
+  saker och knapptipsen längst ned med handkontroll. Rör dem inte.

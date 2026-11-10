@@ -5,11 +5,13 @@ description: >-
   ser inbyggt ut och fungerar med spelets skalning och handkontroll: flikar (som i
   trollboken, med notisprick), menyer och högerklicksmenyer, knappar med meny, egna
   frågerutor i stället för StaticPopup, ikonväljaren, rullande listor, egna sidor i
-  inställningarna, tangentbindningar och tooltips. Använd den här skillen när ett addon
-  ska visa ett fönster, en flik, en knapp, en meny, en dialog, en lista eller en
+  inställningarna, tangentbindningar och tooltips, samt hur ett gränssnitt utvärderas och
+  görs renare (bakgrund, tomma lägen, synliga åtgärder). Använd den här skillen när ett
+  addon ska visa ett fönster, en flik, en knapp, en meny, en dialog, en lista eller en
   inställningssida, när användaren beskriver hur något ska se ut eller klickas på, när
-  något "ser konstigt ut" i spelet, eller när du undrar om spelet redan har en mall för
-  något – även för små ändringar i utseendet.
+  något "ser konstigt ut", "rörigt" eller "ofärdigt" i spelet, när användaren vill ha ett
+  renare eller mer professionellt utseende, eller när du undrar om spelet redan har en
+  mall för något – även för små ändringar i utseendet.
 ---
 
 # Gränssnitt med spelets egna mallar
@@ -40,6 +42,7 @@ annan spelversion.
 | En lista som går att rulla | `WowScrollBoxList` + `MinimalScrollBar` + `ScrollUtil` | `references/lists-and-settings.md` |
 | En egen sida i inställningarna (t.ex. en lista) | `Settings.RegisterCanvasLayoutSubcategory` | `references/lists-and-settings.md` |
 | Tangentbindningar | `Bindings.xml` och en namngiven ram | `references/lists-and-settings.md` |
+| Renare utseende: bakgrund, tomt läge, synlig meny på varje rad, luft | `InsetFrameTemplate`, `DropdownButton`, spelets typsnitt | `references/polish.md` |
 | Ett eget flyttbart fönster | `Window.lua.template` i `wow-new-addon` | `../wow-new-addon/SKILL.md` |
 | Ändra ett av spelets fönster | `hooksecurefunc` | `../wow-new-addon/references/building-blocks.md` |
 

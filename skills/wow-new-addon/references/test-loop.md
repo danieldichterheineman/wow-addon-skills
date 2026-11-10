@@ -8,6 +8,10 @@ det här en gång, och använd det sedan efter varje ändring – för nya addon
 
 1. **Länka projektmappen** till spelets `Interface/AddOns/` (se steg 7 i `SKILL.md`). Då
    läser spelet filerna direkt från projektet – inget behöver kopieras eller byggas.
+   Packar användaren eller en testare upp en zip-fil av addonet i `AddOns` ersätter mappen
+   länken, och ändringar syns inte längre: flytta undan mappen, länka igen och kontrollera
+   med `ls -la` att raden har `->`. Visar `git status` att alla filer ändrats efter länkningen
+   är det bara filrättigheterna: `git config core.fileMode false` i projektet.
 2. **Fönsterläge**: be användaren ställa spelet i fönsterläge (Display Mode i spelets
    grafikinställningar), så att det går att växla snabbt mellan spelet och dig.
 3. **Felmeddelanden**: `/console scriptErrors 1` i chatten. Rekommendera också addonen
@@ -60,6 +64,14 @@ det här en gång, och använd det sedan efter varje ändring – för nya addon
 - **I strid**, för allt som är ⚠️: mot en träningsdocka.
 - **Restriktionerna** utan strid, med testlägena i skillen `wow-midnight-restrictions`.
 - **Med andra addons avstängda**, om något beter sig konstigt – för att utesluta krockar.
+- **Direkt efter inloggning och `/reload`**, innan något öppnats: kod som bygger på något
+  som räknats ut tidigare (en höjd, en lista) kan stanna första gången.
+- **Olika sorters karaktärer**: en med specialväska (koger, ammunitionspåse, själsväska eller
+  yrkesväska), en utan och en ny på nivå 1. Ett fel som bara drabbar vissa karaktärer syns
+  inte på en testkaraktär.
+- **Mus och handkontroll**, om addonet ska fungera med båda.
+- **Spelets egna loggar**: finns spelet på datorn, läs konsolloggen själv
+  (`../../wow-maintain/references/bug-reports.md`, avsnitt 4).
 - **Ny installation**: med SavedVariables-filen bortflyttad (se
   `../wow-maintain/references/saved-data.md`), så att standardvärdena blir rätt.
 

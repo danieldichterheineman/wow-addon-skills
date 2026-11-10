@@ -3,7 +3,12 @@
 När automatiken är på släpps en ny version så här: du skriver ändringsloggen, och när
 användaren säger ja skapar du en versionstagg (t.ex. `v1.1.0`) och pushar den. GitHub
 bygger då zip-filen med BigWigs packager och laddar upp den till CurseForge. Användaren
-behöver inte ladda upp något själv.
+behöver inte ladda upp något själv. Arbetsflödet lägger också en release med zip-filen och
+ändringsloggen på GitHub.
+
+Mallen startar bara för **rena versionstaggar** (`v1.1.0`). Testversioner (`v1.1.0-alpha1`)
+läggs för hand som förhandsversioner på GitHub (se "Två spår på GitHub" nedan och
+`test-releases.md`) och går inte till CurseForge.
 
 Förutsättningar: projektet finns på CurseForge (den första filen kan ha laddats upp för
 hand), användaren har ett GitHub-konto och `gh` är inloggat (`gh auth status`).
@@ -30,13 +35,20 @@ Hoppa över det som redan är gjort.
 | Fil | Mall | Vad den gör |
 |---|---|---|
 | `.pkgmeta` | `pkgmeta.template` | Säger vad paketet heter, vilka filer som utesluts och att `CHANGELOG.md` är ändringsloggen |
-| `.github/workflows/release.yml` | `release.yml.template` | Kör packagern på GitHub när en tagg pushas |
+| `.github/workflows/release.yml` | `release.yml.template` | Kör packagern på GitHub när en tagg pushas. Byt `{{ADDON_NAME}}` mot addonets namn. |
 
 Ändra sedan i TOC-filen:
 
-- `## Version: @project-version@` – packagern ersätter den med taggens namn. Från och med
-  nu ska zip-filer inte byggas för hand, eftersom TOC-filen då skulle visa texten
-  `@project-version@` i spelet.
+- **Versionen** – välj ett av två sätt:
+  - **Ett fast nummer** (`## Version: 1.1.0`, rekommenderas): du höjer numret före varje
+    version, och kontrollsteget i arbetsflödet stoppar körningen om taggen inte stämmer med
+    det. Då fungerar `package-addon.mjs` och `wow-check --release` som förut, och spelet
+    visar rätt nummer även när du kör från projektmappen.
+  - **`## Version: @project-version@`**: packagern ersätter den med taggens namn, så att
+    numret aldrig kan bli fel. Ta då bort kontrollsteget i arbetsflödet. Zip-filer byggs
+    inte längre för hand (`package-addon.mjs` stannar med ett meddelande), eftersom
+    TOC-filen annars visar texten `@project-version@` i spelet – också när du kör från
+    projektmappen.
 - `## X-Curse-Project-ID: <id>` – om raden inte redan finns.
 
 Kör `wow-check --release` och committa. Fråga innan du pushar.
@@ -70,7 +82,9 @@ använder den för att också lägga zip-filen som en release på GitHub.
 4. Följ körningen: `gh run list --limit 1`, sedan `gh run watch <id>`. När den är klar:
    kontrollera att filen syns under Files på CurseForge (den granskas först).
 
-Taggens namn styr filtypen:
+Taggens namn styr filtypen. Med mallens filter (`vN.N.N`) startar bara den första raden;
+byt filtret till `'**'` om taggar med alpha och beta också ska laddas upp till CurseForge
+(packagern markerar då också GitHub-releasen som förhandsversion):
 
 | Taggen innehåller | Filtyp på CurseForge |
 |---|---|
@@ -79,6 +93,51 @@ Taggens namn styr filtypen:
 | "alpha", t.ex. `v1.1.0-alpha1` | Alpha |
 
 Commits utan tagg byggs inte av arbetsflödet, eftersom det bara startar för taggar.
+
+## Två spår på GitHub: testversioner och riktiga versioner
+
+Båda ligger i samma repo, på samma sida (Releases). En release kan markeras som
+förhandsversion (pre-release), och det är skillnaden mellan spåren:
+
+| Spår | Tagg | Skapas av | Till CurseForge? |
+|---|---|---|---|
+| Riktiga versioner | `v1.1.0` | Arbetsflödet, som lägger releasen med zip-filen på GitHub och laddar upp till CurseForge | Ja |
+| Testversioner | `v1.1.0-alpha1` | Du, med `gh release create … --prerelease` (se `test-releases.md`) | Nej, med mallens filter |
+
+- GitHubs märke "Latest" och adressen `…/releases/latest` pekar alltid på den senaste
+  riktiga versionen, aldrig på en förhandsversion. Ett repo som bara har förhandsversioner
+  svarar "Not Found" på `releases/latest` (kontrollerat).
+- Låt arbetsflödet skapa riktiga releaser: skapa taggen med `git tag -a` och `git push`, inte
+  med `gh release create`. Packagern ersätter texten och zip-filen i en release som redan
+  finns för taggen.
+- Vill du hellre ha ett enda arbetsflöde för båda spåren: byt filtret till `'**'`. Då blir
+  också alpha- och beta-taggar CurseForge-filer (Alpha och Beta), och packagern markerar
+  GitHub-releasen som förhandsversion. Det kräver att projektet redan är godkänt och att
+  testarna vet att Alpha-filer finns.
+
+## Prova bygget utan att ladda upp
+
+Gör det före första släppet, så att zip-filen blir rätt.
+
+1. **bash 4.3 eller nyare krävs.** Macens egen bash är 3.2, och skriptet stannar då med
+   "bash version 4.3 or above is required". `brew install bash` ger en nyare i
+   `/opt/homebrew/bin/bash`. Det ändrar datorn, så fråga först. Alternativet är en manuell
+   testkörning på GitHub, vilket kräver en push (fråga först).
+2. **Hämta skriptet bara efter ett ja**: `release.sh` ur BigWigsMods/packager, i samma
+   version som arbetsflödet kör (en tagg som `v2.7.0`), till en ny, tom mapp. Läs igenom det
+   innan det körs: det ska bara tala med CurseForge, Wago, WoWInterface och GitHub, och bara
+   radera i sin egen byggmapp. Kör det aldrig som `curl … | bash`.
+3. **Kör i projektmappen**, med den nya bash:
+   `/opt/homebrew/bin/bash <mapp>/release.sh -d -r <utmapp>`. `-d` hoppar över uppladdningen
+   och `-r` flyttar byggmappen, så att den inte krockar med `.release/`. Jämför filerna i
+   zip-filen med den som `package-addon.mjs` bygger.
+4. **Spelversionen** läser packagern ur `## Interface:` i TOC-filen: `16xxx` blir WoW Forever
+   (spelversionstyp `88568`), annars retail eller Classic efter numret. Provkörningen visar
+   vilken typ det blev.
+
+Uppladdning med API:t till ett projekt som ännu inte är godkänt är inte verifierad. Vänta
+med första riktiga taggen tills projektet är godkänt, om du inte provar och ser vad som
+händer.
 
 ## Felsökning
 
@@ -91,6 +150,7 @@ Läs loggen med `gh run view <id> --log-failed`.
 | `Error! No project for "..." found.` (404) | Fel projekt-id i TOC-filen |
 | `Resource not accessible by integration` | GitHub-nyckeln får inte skriva. Settings → Actions → General → Workflow permissions → Read and write permissions |
 | `No CurseForge game version match` | Interface-numret matchar ingen version på CurseForge än – kontrollera numret, eller vänta tills CurseForge har lagt in den nya patchen |
+| `The tag is v1.1.0, but … says version …` | Kontrollsteget stoppade körningen: taggen stämmer inte med `## Version:` i TOC-filen. Inget har laddats upp. Höj numret, committa och skapa taggen igen (ta bort den felaktiga taggen först, med användarens ja) |
 | Ändringsloggen saknas eller är fel | `.pkgmeta` pekar inte på `CHANGELOG.md`, eller filen heter något annat |
 
 ## Mer som packagern kan
@@ -107,5 +167,5 @@ Läs loggen med `gh run view <id> --log-failed`.
 - **Flera spelversioner**: en TOC-fil per spelversion, eller flera värden i
   `## Interface:`. Packagern sätter rätt spelversioner på CurseForge utifrån dem.
 - **Lokalt**: packagern (`release.sh`) kan också köras på datorn och läser då nycklar ur
-  en `.env`-fil. Det kräver bash, git, curl, jq och zip. Föredra GitHub Actions, så
+  en `.env`-fil. Det kräver bash 4.3 eller nyare (inte Macens egen), git, curl, jq och zip. Föredra GitHub Actions, så
   ligger nyckeln bara hos GitHub.

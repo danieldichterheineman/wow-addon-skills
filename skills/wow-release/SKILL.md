@@ -37,6 +37,8 @@ Filer i den här skillen:
   ett WoW-addon. Det bryter mot Blizzards policy
   (`../wow-new-addon/references/blizzard-policy.md`).
 - **Lova aldrig** att CurseForge godkänner addonet.
+- **Hämta eller kör inget utifrån utan ett ja**, t.ex. packagerns skript
+  (`references/automation.md`, "Prova bygget utan att ladda upp"). Läs det först.
 
 ## 1. Ta reda på läget
 
@@ -55,6 +57,11 @@ Läs avsnittet Publicering i addonets `AGENTS.md`, och kontrollera om TOC-filen 
 2. Fråga: "Har du provat den här versionen i spelet, och fungerar allt i testlistan?"
    Publicera inte förrän svaret är ja. Ska fler prova först (en vän, en annan dator):
    gör en testversion enligt `references/test-releases.md`.
+   Räkna inte svaret förrän addonet också är provat med olika slags karaktärer och lägen
+   (`../wow-new-addon/references/test-loop.md`, "Prova olika lägen"): ett fel som bara drabbar
+   vissa karaktärer, t.ex. de med en specialväska, syns inte på testkaraktären. Är första
+   uppladdningen angelägen innan testet är klart: kryssa i "publish manually once approved"
+   (steg 7) hellre än att släppa en otestad fil.
 3. Gå igenom Blizzards policy och CurseForges regler i `references/curseforge.md`. Inget
    får kräva betalning, och donationslänkar hör bara hemma längst ned på projektsidan,
    aldrig i spelet.
@@ -185,7 +192,9 @@ upp det igen.
 3. Fyll i avsnittet Publicering i `AGENTS.md`: adress, id, datum och hur nya versioner
    släpps.
 4. Erbjud automatisk publicering enligt `references/automation.md`. Rekommendera den om
-   användaren har addonet på GitHub eller vill ha det där.
+   användaren har addonet på GitHub eller vill ha det där, och att bygget provas utan
+   uppladdning först. Förklara de två spåren på GitHub: rena versioner (`v1.1.0`) laddas upp
+   av arbetsflödet, testversioner (`v1.1.0-alpha1`) läggs för hand som förhandsversioner.
 
 ## 9. Släpp en ny version
 

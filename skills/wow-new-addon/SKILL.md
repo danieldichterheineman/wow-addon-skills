@@ -180,6 +180,8 @@ Avsluta med en kort, pedagogisk genomgång:
      `Interface/AddOns` om mappen inte finns än.
      - macOS: `ln -s "<projektmapp>" "/Applications/World of Warcraft/<spelversion>/Interface/AddOns/<AddonName>"`
      - Windows (kommandotolken): `mklink /J "<WoW>\<spelversion>\Interface\AddOns\<AddonName>" "<projektmapp>"`
+     - Visar git efteråt att alla filer ändrats: `git config core.fileMode false` (se
+       `references/test-loop.md`).
    - Spelet finns på en annan dator: skapa en zip av addonmappen (utan `AGENTS.md` och
      `CLAUDE.md`) och förklara att den packas upp i `<spelversion>/Interface/AddOns/`.
    - Mappen i `AddOns` måste heta exakt `<AddonName>`.

@@ -38,10 +38,13 @@ Testaren packar upp zip-filen i spelets `Interface/AddOns` (`_retail_`, `_classi
 
 - Höj inte `## Version:` för varje testversion. Testversionerna heter `alpha1`, `alpha2`
   osv. efter versionen som ska släppas.
-- **Automatisk publicering**: när `.github/workflows/release.yml` finns laddar varje tagg
-  upp till CurseForge. BigWigs packager släpper taggar med `alpha` som Alpha-filer. Fråga
-  därför alltid innan en tagg pushas, och använd hellre förhandsversioner utan arbetsflöde
-  innan addonet är publicerat.
+- **Automatisk publicering**: mallens `.github/workflows/release.yml` startar bara för
+  rena versionstaggar (`vN.N.N`). Testtaggar som `v1.1.0-alpha1` startar ingenting och
+  laddas inte upp till CurseForge, så förhandsversionerna görs för hand som ovan. Bara om
+  filtret har ändrats till `'**'` blir alpha- och beta-taggar CurseForge-filer. Fråga alltid
+  innan en tagg pushas. Se "Två spår på GitHub" i `automation.md`.
+- **Två spår**: förhandsversioner (testare) och riktiga versioner (spelare) ligger på samma
+  sida, Releases. GitHubs "Latest" pekar alltid på den senaste riktiga versionen.
 - **Felrapporter från testare**: be om raden som addonet skriver i chatten, eller om
   `/console scriptErrors 1` och en skärmbild av felrutan. Se
   `../../wow-maintain/references/bug-reports.md`.

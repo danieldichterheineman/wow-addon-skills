@@ -1,11 +1,16 @@
 # Bygger addonet och laddar upp det till CurseForge när en versionstagg pushas,
 # t.ex. v1.1.0. Använder BigWigs packager: https://github.com/BigWigsMods/packager
+#
+# Bara "rena" versionstaggar (vN.N.N) startar arbetsflödet. Testversioner som
+# v1.1.0-alpha1 läggs för hand som förhandsversioner på GitHub och laddas inte upp till
+# CurseForge. Vill du att taggar med alpha eller beta också ska laddas upp (som Alpha- och
+# Beta-filer), byt filtret nedan mot '**'.
 name: Package and release
 
 on:
   push:
     tags:
-      - '**'
+      - 'v[0-9]+.[0-9]+.[0-9]+'
 
 # Låter arbetsflödet skapa en release med zip-filen på GitHub.
 permissions:
@@ -26,6 +31,17 @@ jobs:
         uses: actions/checkout@v7
         with:
           fetch-depth: 0 # hela historiken, så att packagern hittar föregående tagg
+
+      # Versionen i {{ADDON_NAME}}.toc är ett fast nummer. Stämmer den inte med taggen stoppas
+      # körningen innan något laddas upp, så att spelare aldrig får fel versionsnummer.
+      # Använder du `## Version: @project-version@` i stället: ta bort det här steget.
+      - name: Check that the tag matches the version in the TOC file
+        run: |
+          toc_version=$(grep -m1 '^## Version:' {{ADDON_NAME}}.toc | sed 's/^## Version:[[:space:]]*//' | tr -d '\r')
+          if [ "v${toc_version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "::error::The tag is ${GITHUB_REF_NAME}, but {{ADDON_NAME}}.toc says version ${toc_version}. Nothing was uploaded."
+            exit 1
+          fi
 
       - name: Package and release
         uses: BigWigsMods/packager@v2
