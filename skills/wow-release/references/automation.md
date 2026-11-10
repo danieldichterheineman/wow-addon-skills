@@ -36,6 +36,7 @@ Hoppa över det som redan är gjort.
 |---|---|---|
 | `.pkgmeta` | `pkgmeta.template` | Säger vad paketet heter, vilka filer som utesluts och att `CHANGELOG.md` är ändringsloggen |
 | `.github/workflows/release.yml` | `release.yml.template` | Kör packagern på GitHub när en tagg pushas. Byt `{{ADDON_NAME}}` mot addonets namn. |
+| `.github/workflows/package-check.yml` | `package-check.yml.template` | Provbygge som startas för hand och inte laddar upp något (se "Prova bygget utan att ladda upp") |
 
 Ändra sedan i TOC-filen:
 
@@ -119,10 +120,30 @@ förhandsversion (pre-release), och det är skillnaden mellan spåren:
 
 Gör det före första släppet, så att zip-filen blir rätt.
 
+**Enklast: på GitHub.** Lägg `package-check.yml` (från mallen) i repot, pusha (fråga först) och
+starta den: `gh workflow run package-check.yml --ref main`, sedan `gh run watch <id>`.
+Inget behöver installeras. Flaggan `-d` hoppar över uppladdningen och ingen nyckel skickas med,
+så ingenting kan laddas upp. Zip-filen sparas som en nedladdningsbar fil (`gh run download
+<id> -n <Addon>-package-check`).
+
+- Läs i loggen: `Current version`, `Build type` och `Game version`. Provet för Tidy Pack gav
+  `1.60.1` (WoW Forever, ur `## Interface: 16001`) och byggtypen `version-forever`.
+- Byggtypen följer taggen: en ren `vN.N.N` ger Release, annars Alpha eller Beta. Körs provet
+  på en commit efter en alpha-tagg (`git describe`) blir det Alpha; det ändras inte av
+  arbetsflödet utan av vad som är närmast föregående tagg.
+- Zip-filen heter `<Addon>-<tagg>-forever.zip` för Forever (suffixet följer spelversionen).
+- **Jämför** den med zip-filen från `package-addon.mjs`: samma filer, och byte för byte lika
+  när flaggan `-u` används. Utan `-u` skriver packagern Windows-radslut (CRLF) i alla
+  textfiler. Spelet läser båda, men `-u` gör att spelare får samma filer som du provat.
+- `upload-artifact` hoppar över dolda mappar som standard, och `.release` är en dold mapp.
+  Utan `include-hidden-files: true` blir artefakten tom ("No files were found") fast bygget
+  lyckades.
+
+**Alternativ: på Macen.**
+
 1. **bash 4.3 eller nyare krävs.** Macens egen bash är 3.2, och skriptet stannar då med
    "bash version 4.3 or above is required". `brew install bash` ger en nyare i
-   `/opt/homebrew/bin/bash`. Det ändrar datorn, så fråga först. Alternativet är en manuell
-   testkörning på GitHub, vilket kräver en push (fråga först).
+   `/opt/homebrew/bin/bash`. Det ändrar datorn, så fråga först.
 2. **Hämta skriptet bara efter ett ja**: `release.sh` ur BigWigsMods/packager, i samma
    version som arbetsflödet kör (en tagg som `v2.7.0`), till en ny, tom mapp. Läs igenom det
    innan det körs: det ska bara tala med CurseForge, Wago, WoWInterface och GitHub, och bara

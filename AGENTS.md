@@ -91,8 +91,11 @@ Den ingår inte i själva pluginet när det installeras.
   på GitHub och går inte till CurseForge; byt filtret till `'**'` för ett enda flöde.
   Versionen i TOC-filen är ett fast nummer, med ett kontrollsteg som stoppar körningen om
   taggen inte stämmer (alternativet `@project-version@` är beskrivet). Packagerns skript
-  kräver bash 4.3 (Macens är 3.2), så provbygget kräver `brew install bash` eller en körning
-  på GitHub; båda kräver användarens ja. Packagern känner igen Forever (Interface 16xxx,
+  kräver bash 4.3 (Macens är 3.2), så provbygget görs helst på GitHub med
+  `assets/package-check.yml.template` (manuell körning, flaggan `-d`, ingen nyckel); `brew
+  install bash` är alternativet. Båda kräver användarens ja. Provet för Tidy Pack
+  (2026-11-10) gav samma filer som `package-addon.mjs`, byte för byte lika med `-u` (annars
+  skriver packagern CRLF), och Forever kändes igen (1.60.1). Packagern känner igen Forever (Interface 16xxx,
   spelversionstyp 88568) och uppdaterar en befintlig GitHub-release i stället för att
   skapa en ny.
 - Felsökning med spelets egna filer (`wow-maintain/references/bug-reports.md`, avsnitt 4):
@@ -117,6 +120,10 @@ Den ingår inte i själva pluginet när det installeras.
   Utvecklarinstruktioner ligger här, och `.claude/CLAUDE.md` importerar den här filen.
 
 ## Status
+- v0.10.1: provbygget på GitHub är gjort (Tidy Pack, 2026-11-10). Ny mall
+  `package-check.yml.template`, `-u` i `release.yml.template` (Unix-radslut), och i
+  `automation.md` vad provet visar (spelversion, byggtyp, filnamn) och fällan med
+  `upload-artifact` och dolda mappar.
 - v0.10.0: lärdomar från Tidy Pack 1.0.0–1.0.1 (2026-11-09–10). `wow-release`: tvåspårsflödet på
   GitHub (förhandsversioner för testare, rena versioner via arbetsflödet), tagg-filter och
   versionskontroll i `release.yml.template`, provbygge utan uppladdning, bash 4.3-kravet,
