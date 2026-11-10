@@ -120,6 +120,10 @@ Den ingår inte i själva pluginet när det installeras.
   Utvecklarinstruktioner ligger här, och `.claude/CLAUDE.md` importerar den här filen.
 
 ## Status
+- v0.10.3: nytt skript `skills/wow-check/scripts/find-unused.mjs` som hittar oanvänd kod (delade
+  tabellens medlemmar, odefinierade medlemmar och oanvända lokala variabler) med luaparse, och ett
+  avsnitt om städning i `wow-check`. Provat på Tidy Pack (hittade bara en avsiktlig mall), på
+  testaddonet från mallarna och på ett provaddon med kända fel.
 - v0.10.2: fönster som kan bli stora (spelets skalning, kolumner efter behov, lika stort mellan
   flikar) i `building-blocks.md`, och luft innanför en egen bakgrund i `polish.md`.
 - v0.10.1: provbygget på GitHub är gjort (Tidy Pack, 2026-11-10). Ny mall

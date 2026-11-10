@@ -58,6 +58,24 @@ fel användning av API:er syns först i spelet.
 
 Kör skriptet igen efter rättningarna, tills det inte hittar några fel.
 
+### Städa: hitta oanvänd kod
+
+När användaren vill rensa upp, eller efter att funktioner har tagits bort eller bytt namn:
+
+```bash
+node "<den här skillens mapp>/scripts/find-unused.mjs" "<addonmapp>"
+```
+
+Skriptet listar medlemmar i addonets delade tabell (`ns`) som definieras men aldrig används,
+sådana som används men aldrig definieras, och lokala variabler och funktioner som bara
+förekommer en gång. Det ändrar ingenting. Ett fynd är en fråga och inget facit: ett värde kan
+vara en mall (t.ex. `locale` i `Locales.lua`) eller användas av ett annat addon. Läs koden
+runt varje fynd, ta bort det som är säkert och skriv i `AGENTS.md` vad som städades och vad som
+lämnades med avsikt. Sök också efter kommentarer och namn som beskriver sådant som inte finns
+längre (`grep` på gamla funktionsnamn), och efter sparade inställningar som inte läses
+(`ns.defaults` mot var nycklarna används). En nyckel som tas bort ur sparad data får en migrering
+(`../wow-maintain/references/saved-data.md`).
+
 ## 2. Gå igenom checklistan
 
 Gå igenom varje punkt mot koden. Skriv kort vad du kontrollerade.
