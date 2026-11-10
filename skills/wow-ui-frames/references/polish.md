@@ -48,6 +48,16 @@ Ge raden en synlig menyknapp, spelets kugghjul (`questlog-icon-setting`) som en
 `DropdownButton`, som öppnar samma meny som högerklicket (se `menus.md`). Behåll högerklick
 som genväg. Lägg de vanligaste valen överst, t.ex. "Add What I'm Wearing" i en set-meny.
 
+### Luft innanför en egen bakgrund
+Lägger du en bakgrund (se ovan) ska sakerna ha luft innanför dess kant, inte bara mellan fönstrets
+ram och bakgrunden: ca 12 enheter, annars ser innehållet tryckt ut. Bakgrunden ligger nära
+fönstrets kant och innehållet flyttas in. Marmorn i `InsetFrameTemplate` blir nästan svart vid
+`SetVertexColor(0.4, …)`; 0,7 ligger närmare spelets egna fönster.
+
+### Samma storlek mellan flikar
+Ett fönster som krymper och växer när man byter flik känns oroligt. Låt den kortare fliken ta
+minst den andras höjd. Fyll gärna den tomma ytan med en kort hjälptext när listan är kort.
+
 ### Luft och storlek
 - Lite mer luft mellan grupperna och under sökrutan än spelets egen: 8–10 enheter.
 - Behåll rubrikernas typsnitt (`GameFontNormal`). Nästa mindre, `GameFontNormalSmall`, blir

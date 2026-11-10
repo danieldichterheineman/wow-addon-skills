@@ -112,6 +112,26 @@ ns.OnLoad(function()
 end)
 ```
 
+## Fönster som kan bli stora
+
+Ordnar addonet om innehållet i ett av spelets fönster kan fönstret bli högre än skärmen när
+spelaren har mycket. Så fungerar spelets väskfönster (Forever 1.60.1 och retail 12.1.5,
+`Blizzard_UIPanels_Game/Mainline/ContainerFrame.lua`) och så gjorde Tidy Pack:
+
+- **Spelet krymper fönstret** (`GetContainerScale`) tills det ryms, men högst till 75 %
+  (`CONTAINER_SCALE`), och räknar bara om när fönstret öppnas (`UpdateContainerFrameAnchors`).
+  Fönstret ligger `CONTAINER_OFFSET_Y` (85) över skärmens nedre kant. Skärmen är 768 enheter
+  hög vid skala 1.
+- **Räkna ut höjden innan något placeras**, och välj fler kolumner (fönstret blir bredare, inte
+  högre) när höjden annars överstiger det som ryms vid en rimlig skala (Tidy Pack siktar på
+  0,85). Begränsa bredden, t.ex. till tre fjärdedelar av skärmen.
+- Håll fönstret **lika stort mellan flikar**: den kortare fliken tar minst den andras höjd,
+  så att fönstret inte hoppar när man byter.
+- Anropa inte spelets `UpdateContainerFrameAnchors` från addonet: den läser och sparar
+  spelets egna tabeller, och anropet sker då i addonets namn (taint).
+- **Spelets lediga platser** (`CountContainer.Count`, t.ex. "(10)") visas bara med handkontroll.
+  Vill du ha den med mus går det att visa texten själv (`Count:SetText`, `Count:Show()`).
+
 ## Handkontroll i WoW Forever
 
 WoW Forever har ett eget läge för handkontroll. En markör hoppar mellan knapparna i

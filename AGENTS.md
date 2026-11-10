@@ -120,6 +120,8 @@ Den ingår inte i själva pluginet när det installeras.
   Utvecklarinstruktioner ligger här, och `.claude/CLAUDE.md` importerar den här filen.
 
 ## Status
+- v0.10.2: fönster som kan bli stora (spelets skalning, kolumner efter behov, lika stort mellan
+  flikar) i `building-blocks.md`, och luft innanför en egen bakgrund i `polish.md`.
 - v0.10.1: provbygget på GitHub är gjort (Tidy Pack, 2026-11-10). Ny mall
   `package-check.yml.template`, `-u` i `release.yml.template` (Unix-radslut), och i
   `automation.md` vad provet visar (spelversion, byggtyp, filnamn) och fällan med
