@@ -105,6 +105,15 @@ Den ingår inte i själva pluginet när det installeras.
 - Utseende (`wow-ui-frames/references/polish.md`): utvärdera efter skärmbilder, välj några
   åtgärder, bygg och be om nya bilder. `InsetFrameTemplate` som solid bakgrund, tomma lägen
   med text och knapp, en synlig menyknapp på varje rad i stället för bara högerklick.
+- `wow-web-api` (Blizzards Web API utanför spelet): portalen heter nu
+  community.developer.battle.net (develop.battle.net omdirigerar). Sidorna byggs med
+  JavaScript, så läs dem med webbläsaren i stället för WebFetch. Fakta hämtade 2026-11-11:
+  Authenticator krävs, högst 50 klienter, `oauth.battle.net/token`, nyckeln gäller 24 timmar,
+  36 000 anrop i timmen och 100 i sekunden, namnrymder för retail och tre Classic-varianter
+  (inga för Forever). Villkoren (2019-10-01): inga betalfunktioner, Blizzard som källa, inga
+  Blizzard-varumärken i namnet, högst 30 dagars lagring, integritetspolicy. Mallen
+  `assets/discord-bot/` (discord.js 14, Node 20.6+ med `--env-file`) har `blizzard.js` som
+  är provad med en låtsas-fetch; boten själv är inte körd mot Discord.
 - Licens: MIT. Repot är privat tills pluginet är provat; sedan publikt.
 
 ## Arbetssätt
@@ -120,6 +129,8 @@ Den ingår inte i själva pluginet när det installeras.
   Utvecklarinstruktioner ligger här, och `.claude/CLAUDE.md` importerar den här filen.
 
 ## Status
+- v0.12.0: ny skill `wow-web-api` – Blizzards Web API (tillgång, OAuth, regioner,
+  namnrymder, gränser, vilka API:er som finns, villkoren) och en mall för en Discord-bot.
 - v0.11.0: lärdomar från Tidy Pack 1.0.1, som släpptes via GitHub Actions 2026-11-10 (första
   uppladdningen med Upload API:t). `wow-release`: `-n` i båda arbetsflödesmallarna (filnamn och
   visningsnamn `<Addon>-<version>`, versionen ur TOC-filen), vad uppladdningen gör och inte gör

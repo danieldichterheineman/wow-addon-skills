@@ -6,6 +6,9 @@ beskriver *hur* man bygger addons.
 
 ## Så använder du det
 
+Mer än addons: skillen `wow-web-api` bygger saker utanför spelet med Blizzards Web API, t.ex.
+en Discord-bot som visar karaktärer, Mythic+-betyg eller WoW Tokens pris.
+
 Säg till agenten vad du vill ha, t.ex. *"Skapa ett addon som visar hur många lediga
 platser jag har i väskorna"*. Skillen `wow-new-addon` tar över:
 
@@ -30,7 +33,7 @@ platser jag har i väskorna"*. Skillen `wow-new-addon` tar över:
    förlorade. Den kan också ta över någon annans addon: kontrollera licensen, och ändra
    det direkt, göra en egen kopia med nytt namn eller bygga ett tilläggsaddon.
 
-## Innehåll (v0.8.0)
+## Innehåll (v0.12.0)
 
 | Del | Sökväg | Vad den gör |
 |---|---|---|
@@ -43,6 +46,7 @@ platser jag har i väskorna"*. Skillen `wow-new-addon` tar över:
 | Skill | `skills/wow-midnight-restrictions/` | Vad addons får göra i strid, i instanser och med chatt |
 | Skill | `skills/wow-addon-anatomy/` | Hur ett addon är uppbyggt och laddas |
 | Skill | `skills/wow-api-lookup/` | Hur API:er verifieras innan de används |
+| Skill | `skills/wow-web-api/` | Blizzards Web API utanför spelet: tillgång, OAuth, namnrymder, villkor och en mall för en Discord-bot |
 
 ## Så levereras reglerna
 
