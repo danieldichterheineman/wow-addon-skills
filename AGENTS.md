@@ -165,7 +165,7 @@ Den ingår inte i själva pluginet när det installeras.
   väskor och handlare, om robusthet (fel i chatten, arbete i bakgrunden) och mer om
   handkontrollen. `wow-release` har det nya formuläret, loggan, skärmbilder, beroenden,
   manuell publicering, testversioner och `--downloads`. Fakta gäller 12.1.5 och 1.60.1.
-- v0.8.0: WoW Forever, med lärdomar från addonet Tidy Pack (`/Users/danhei1104/TidyPack`).
+- v0.8.0: WoW Forever, med lärdomar från addonet Tidy Pack (repot `danieldichterheineman/TidyPack`).
   `check-addon.mjs` känner igen Forever (16001, `_Forever`/`_Camelot`), granskar det som
   retail och varnar när en `_Forever`-fil har ett annat Interface-nummer. Forever finns i
   intervjun (spelversion, spelmapp, Interface-numret ur `.build.info` och grenen
