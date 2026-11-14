@@ -21,7 +21,8 @@ platser jag har i väskorna"*. Skillen `wow-new-addon` tar över:
    på skärmen. Du godkänner innan någon fil skapas.
 4. **Bygge** – från mallar med inställningssida, översättningsstöd och slash-kommando.
    Varje API verifieras mot aktuell dokumentation.
-5. **Granskning** – skillen `wow-check` kör ett granskningsskript och en checklista.
+5. **Granskning** – skillen `wow-check` kör ett granskningsskript och en checklista, och
+   kontrollerar att allt addonet använder finns i spelets egen källkod.
 6. **Test** – agenten länkar in addonet i spelet och går igenom en testlista med dig. Du
    gör `/reload` och skickar en skärmbild, och agenten jämför med skissen och justerar.
    Fönster går att flytta och ändra storlek på direkt i spelet.
@@ -30,16 +31,18 @@ platser jag har i väskorna"*. Skillen `wow-new-addon` tar över:
    automatisk publicering med GitHub Actions.
 8. **Vidareutveckling** – skillen `wow-maintain` tar hand om nya funktioner, felrapporter,
    nya patchar och sparad data som byter form, utan att spelarnas inställningar går
-   förlorade. Den kan också ta över någon annans addon: kontrollera licensen, och ändra
+   förlorade. Efter en uppdatering av spelet visar en kontroll bara det som har ändrats i
+   det addonet bygger på – inget behöver granskas från början igen. Den kan också ta över någon annans addon: kontrollera licensen, och ändra
    det direkt, göra en egen kopia med nytt namn eller bygga ett tilläggsaddon.
 
-## Innehåll (v0.12.0)
+## Innehåll (v0.13.0)
 
 | Del | Sökväg | Vad den gör |
 |---|---|---|
 | Kärnregler | `rules/wow-core.md` | Gäller alltid i addonprojekt |
 | Skill | `skills/wow-new-addon/` | Intervju, kontroll, designförslag och bygge av ett nytt addon |
-| Skill | `skills/wow-check/` | Granskningsskript och checklista före överlämning eller publicering |
+| Skill | `skills/wow-check/` | Granskningsskript och checklista före överlämning eller publicering, och patchkontroll mot spelets källkod |
+| Skill | `skills/wow-combat-and-taint/` | Hur ett addon undviker att spelet blockerar det: taint, säkra knappar, spelets delade rutor, väskor och bank |
 | Skill | `skills/wow-release/` | Publicering på CurseForge, för hand eller automatiskt med GitHub Actions |
 | Skill | `skills/wow-ui-frames/` | Flikar, menyer, frågerutor, ikonväljare, listor, inställningssidor och tangentbindningar med spelets egna mallar |
 | Skill | `skills/wow-maintain/` | Ändringar, felrapporter, nya patchar, migrering av sparad data och ombyggnad av andras addons |
@@ -103,12 +106,13 @@ agy plugin validate .antigravity-plugin  # Antigravity
 - **Hated WoW MCP**: exakt API-index, events och lint
 - **Context7**: dokumentation
 - **Node.js**: krävs för regel-hooken i Claude Code och för skripten i `wow-check` och `wow-release`
+- **git**: krävs för att `check-game.mjs` ska kunna hämta spelets källkod (`--fetch`)
 
 Skillen `wow-api-lookup` använder dem när de finns och faller annars tillbaka på webben.
 
 ## Planerade skills
 
-`wow-combat-and-taint`, `wow-comms-and-locale`, `wow-performance`
+`wow-comms-and-locale`, `wow-performance`
 
 ## Licens
 

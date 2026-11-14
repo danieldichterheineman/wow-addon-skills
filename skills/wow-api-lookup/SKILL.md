@@ -19,6 +19,14 @@ syns först i spelet. Verifiera därför mot källor, i den här ordningen.
 
 ## Källor, i prioritetsordning
 
+Har addonet redan en mapp `.wow-check/`: börja med `check-game.mjs` (skillen `wow-check`).
+`--list` visar för varje funktion, event, mall och `Enum` som addonet använder om det finns
+i spelversionen och i vilken av Blizzards filer, och vilka anrop spelet märkt som skyddade
+eller begränsade. Källkoden som skriptet hämtat ligger i
+`~/.cache/wow-addon-skills/wow-ui-source-<gren>/` och går att söka i med `grep` – snabbare
+och säkrare än webben, och den enda sökningen som når Forevers kod (GitHubs kodsökning
+söker bara i grenen `live`).
+
 1. **wow-MCP:n (Hated WoW MCP)**, om den är installerad. Den bygger på Blizzards egen
    genererade API-dokumentation.
    - `wow_api_search`: funktioner och widgetmetoder
@@ -52,6 +60,15 @@ syns först i spelet. Verifiera därför mot källor, i den här ordningen.
      Forever 1.60.1 nästan alla funktioner från retail 12.1.5 (4 saknas) och ungefär 185
      egna, t.ex. för spelets läge för handkontroll. Verifiera därför mot `forever`, inte
      mot `live`.
+   - **Vilka filer laddas?** En funktion som finns i källkoden kan ligga i en fil som
+     spelversionen inte laddar. Blizzards TOC-filer styr det med villkor: i rubriken
+     (`## AllowLoadGameType: standard` = bara retail, `mainline` = retail och Forever,
+     `camelot` = bara Forever) och på enskilda rader (`[AllowLoadGameType camelot]`,
+     `[ExcludeLoadGameType camelot]`). `[Family]` i en sökväg blir `Mainline` och `[Game]`
+     blir `Camelot` i Forever. I grenen `live` har många av Blizzards addons egna
+     TOC-filer per spelversion (`_Mainline`, `_Classic`). `check-game.mjs` följer villkoren
+     och letar bara i det som laddas (kontrollerat 2026-11-14: 286 av Blizzards addons och
+     ungefär 3 200 filer i Forever 1.60.1, 308 addons i retail 12.1.5).
 4. **I spelet** (be användaren): `/api` för Blizzards inbyggda dokumentation,
    `/dump <uttryck>` för att se vad ett anrop returnerar och `/etrace` för att se events
    och deras argument medan de inträffar.
@@ -63,7 +80,10 @@ och markera osäkra anrop i koden med en kommentar. Gissa inte.
 
 - Finns det i målklienten (retail, WoW Forever eller Classic, enligt projektets AGENTS.md)?
 - Exakt signatur: argument, returvärden och deras ordning.
-- Är det skyddat, eller begränsat i strid?
+- Är det skyddat, eller begränsat i strid? Dokumentationen märker det med
+  `IsProtectedFunction = true` (bara spelets egen kod, eller inte i strid) och
+  `HasRestrictions = true` (kräver t.ex. ett klick från spelaren). Se skillen
+  `wow-combat-and-taint`.
 - Midnight: returnerar det secret values, eller har det andra restriktioner? Blizzards
   genererade dokumentation beskriver restriktionerna per API och markerar hemliga
   argument och värden – läs dem när källan visar dem.

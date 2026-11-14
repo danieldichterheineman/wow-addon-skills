@@ -115,9 +115,18 @@ filer innan förslaget är godkänt.
 3. **Funktionerna**: bygg dem enligt `references/building-blocks.md`, en fil per
    ansvarsområde. Flikar, menyer, frågerutor och listor byggs med spelets mallar enligt
    skillen `wow-ui-frames`. Verifiera varje API, event och widgetmetod med `wow-api-lookup` innan
-   du använder det.
-4. **AGENTS.md**: fyll i syfte, funktioner (med ✅/⚠️), beslut från intervjun, var
+   du använder det. Rör addonet något av spelets fönster, väskor, bank eller behöver det en
+   säker knapp: läs skillen `wow-combat-and-taint` först.
+4. **Bevakningslistan**: hakar addonet på spelets kod, eller förlitar det sig på hur något
+   i spelet beter sig, skapa `.wow-check/watch.txt` med en rad per fil eller funktion och
+   skälet (formatet står i skillen `wow-check`, avsnitt 2). Skriv raden samtidigt som
+   koden. Ett addon som bara anropar API:er behöver ingen lista.
+5. **AGENTS.md**: fyll i syfte, funktioner (med ✅/⚠️), beslut från intervjun, var
    Interface-numret kom ifrån och testlistan. Filen är projektets minne.
+6. **Språk**: ska repot bli publikt (GitHub, CurseForge) skrivs kommentarer, `AGENTS.md`,
+   commit-meddelanden och `watch.txt` på engelska – översätt mallarnas svenska
+   kommentarer när du fyller i dem. I ett privat projekt får de vara på svenska.
+   Förklaringarna till användaren är alltid på svenska.
 
 | Mall | Blir | Tas med när |
 |---|---|---|
@@ -165,8 +174,10 @@ Byt `## IconTexture` mot en ikon som passar addonet. Ikonfilerna ligger under
 ## 6. Granska innan du lämnar över
 
 Kör skillen `wow-check` på den nya mappen. Rätta allt den hittar och kör den igen tills
-den är ren. Kontrollera sedan själv att varje ✅-funktion faktiskt är byggd och att
-varje ⚠️ är förklarad i koden med en kommentar.
+den är ren. Kör också `check-game.mjs --fetch` (samma skill): den kontrollerar att allt
+addonet använder finns i spelversionen. När allt finns: spara läget med `--save`, så att
+nästa uppdatering av spelet kan jämföras mot det. Kontrollera sedan själv att varje
+✅-funktion faktiskt är byggd och att varje ⚠️ är förklarad i koden med en kommentar.
 
 ## 7. Lämna över och testa tillsammans
 

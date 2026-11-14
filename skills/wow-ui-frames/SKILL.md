@@ -38,6 +38,7 @@ annan spelversion.
 | Högerklicksmeny på en rad eller ruta | `MenuUtil.CreateContextMenu` | `references/menus.md` |
 | Bockrutor och undermenyer i en meny | `rootDescription:CreateCheckbox`, `CreateButton` som förälder | `references/menus.md` |
 | En fråga ("Ta bort?") eller en ruta för att skriva ett namn | Egen ram med `DefaultPanelFlatTemplate` – **inte** `StaticPopup` | `references/dialogs.md` |
+| Tips som pekar på något (en guide första gången) | Egna ramar av `HelpTipTemplate` – **inte** `HelpTip:Show` | `references/dialogs.md` |
 | Välja namn och ikon (som utrustningsset) | `IconSelectorPopupFrameTemplate` + `IconDataProviderMixin` | `references/dialogs.md` |
 | En lista som går att rulla | `WowScrollBoxList` + `MinimalScrollBar` + `ScrollUtil` | `references/lists-and-settings.md` |
 | En egen sida i inställningarna (t.ex. en lista) | `Settings.RegisterCanvasLayoutSubcategory` | `references/lists-and-settings.md` |
@@ -59,16 +60,22 @@ något liknande, och använd samma mall. Be gärna användaren om en skärmbild 
 2. **Skriv aldrig över spelets funktioner.** Ändra en mall genom att sätta funktioner på
    den egna ramen (`function frame:OnShow() ... end`) och anropa mallens version från
    mixin-tabellen, t.ex. `IconSelectorPopupFrameTemplateMixin.OnShow(self)`.
-3. **Använd inte spelets delade rutor.** `StaticPopup_Show` och liknande delas av hela
-   spelet. Ett addon som visar sin text där kan smitta spelets egna frågor (taint), t.ex.
-   den när man raderar en sak. Bygg en egen ram av spelets mallar i stället.
+3. **Använd inte spelets delade rutor.** `StaticPopup_Show`, `HelpTip:Show` och
+   `RegisterGameMenuEscHandler` delas av hela spelet. Ett addon som lägger sin text eller
+   sin funktion där kan smitta spelets egen kod (taint), så att spelet blockerar t.ex.
+   frågan när man raderar en sak eller sin egen meny. Bygg egna ramar av spelets mallar,
+   och stäng fönster med Esc via `UISpecialFrames`. Skälen står i skillen
+   `wow-combat-and-taint`.
 4. **Namngivna ramar** får bara heta något som börjar med addonets namn
    (t.ex. `TidyPackSetDialog`). Ge en ram ett namn bara när det behövs: för
    `Bindings.xml`, för `UISpecialFrames` (stäng med Esc) eller för att spelet ska kunna
    spara dess position.
 5. **Strid.** Skyddade ramar (säkra knappar) kan inte skapas, flyttas, visas eller döljas i
    strid. Vanliga ramar kan det, men handlingar som att ta på utrustning kan vara spärrade
-   – se `wow-midnight-restrictions`.
+   – se `wow-midnight-restrictions`. En vanlig ram med en säker knapp i sig räknas också
+   som skyddad i strid. Lägg därför aldrig en säker knapp på en sida i spelets
+   inställningar eller i ett annat fönster som spelet visar åt addonet – se
+   `../wow-combat-and-taint/references/secure-buttons.md`.
 6. **Text** går via `ns.L`. Spelets egna strängar (t.ex. `BACKPACK_TOOLTIP`, `OKAY`,
    `CANCEL`, `ICON_SELECTION_CLICK`) är redan översatta och kan användas direkt.
 7. **Prova i spelet** med en skärmbild efter varje ändring av utseendet
@@ -82,6 +89,7 @@ Forever har samma mallar som retail, plus några tillägg:
 - Flikar med fyrkantiga ikoner (`squareMode` i `TabSystemTemplates`) – bara i Forever.
 - `MenuUtil.CreateRedHighlightButton` och `MenuUtil.CreateSearchEntry` – bara i Forever.
 - Spelets tips (`HelpTip`), hjälpskyltar och nybörjarguide är avstängda med handkontroll i
-  Forever. En introduktion behöver därför egna ramar med mallen `HelpTipTemplate`.
+  Forever. En introduktion byggs alltid med egna ramar av mallen `HelpTipTemplate`
+  (`references/dialogs.md`), och de visas då också med handkontroll om addonet vill.
 
 Ska addonet fungera i båda, kontrollera att en Forever-funktion finns innan den anropas.

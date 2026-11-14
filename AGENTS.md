@@ -29,7 +29,11 @@ Den ingår inte i själva pluginet när det installeras.
 - Skills: kort SKILL.md, fördjupning i `references/`, mallar i `assets/`.
   Beskrivningar skrivs så att de hellre aktiveras för ofta än för sällan.
 - Kodstil i mallar: engelska identifierare, svenska kommentarer, Lua 5.1. Text i spelet
-  går via `ns.L` (engelska som standard – WoW finns inte på svenska).
+  går via `ns.L` (engelska som standard – WoW finns inte på svenska). I ett addon som är
+  eller ska bli publikt skrivs kommentarer, dokument och commit-meddelanden på engelska
+  (regeln i `rules/wow-core.md`, beslut 2026-11-14); `wow-new-addon` översätter mallarnas
+  kommentarer då. Pluginets egna texter är på svenska, eftersom repot är privat och
+  användaren läser dem.
 - `wow-new-addon` arbetar i ordningen: läs reglerna → intervju (högst tre rundor, alltid
   ett rekommenderat svar) → klassa funktioner ✅/⚠️/⛔ → godkänt designförslag → bygge
   → `wow-check` → överlämning och test. Skillen läser `rules/wow-core.md` själv, eftersom
@@ -114,6 +118,35 @@ Den ingår inte i själva pluginet när det installeras.
   Blizzard-varumärken i namnet, högst 30 dagars lagring, integritetspolicy. Mallen
   `assets/discord-bot/` (discord.js 14, Node 20.6+ med `--env-file`) har `blizzard.js` som
   är provad med en låtsas-fetch; boten själv är inte körd mot Discord.
+- Patchkontroll (`skills/wow-check/scripts/check-game.mjs`, 2026-11-14): läser Blizzards
+  källkod (`Gethe/wow-ui-source`, gren `live` eller `forever` efter TOC-filens Interface),
+  räknar ut vilka filer spelversionen laddar ur Blizzards TOC-villkor, slår upp allt addonet
+  använder och sparar fingeravtryck (sha1 av koden eller dokumentationsblocket) i addonets
+  `.wow-check/game-baseline.json`. Nästa körning visar bara det som saknas eller ändrats,
+  med raderna som skiljer (det gamla läget läses ur git, hämtas med `--fetch`).
+  `.wow-check/watch.txt` (skrivs för hand) bevakar funktioner, filer och mappar som addonet
+  bygger på utan att anropa dem; `ignore <namn>` tystar ett namn. Källkoden hämtas till
+  `~/.cache/wow-addon-skills/wow-ui-source-<gren>`. Blizzards `break;` byts mot `break `
+  innan tolkaren läser filen (luaparse godtar inte semikolonet; 217 av 2 383 filer).
+  Provat: Tidy Pack mot Forever 70707 → 70938 (två riktiga ändringar i bevakade filer),
+  konstgjorda ändringar (omdöpt API, ändrat fält i en struktur, nytt eventargument, ändrat
+  `Enum`-värde, borttagen mall, hook och metod), testaddonet från mallarna mot retail
+  12.1.5 och Forever 1.60.1, och `--fetch` från noll (ungefär 60 MB, 7 sekunder).
+  Kan inte se: bilder (atlas), fält på tabeller som en funktion lämnar tillbaka, ändrat
+  beteende i spelets motor.
+- Taint-kontroller i `check-addon.mjs` (2026-11-14): varning för `OpenAllBags`,
+  `ToggleAllBags`, `OpenBag`, `ToggleBag`, `OpenBackpack`, `ToggleBackpack`,
+  `StaticPopup_Show`, `StaticPopupDialogs`, `HelpTip:Show`, `RegisterGameMenuEscHandler`,
+  `SetScript` på spelets ramar och överskrivna funktioner; tips för fält i spelets tabeller
+  och för varje säker ram. Addonets egna globala namn och namngivna ramar räknas inte.
+  Mallarna ger fortfarande 0 fel och 0 varningar.
+- `wow-combat-and-taint` (2026-11-14): kort SKILL.md och `references/taint-patterns.md`,
+  `secure-buttons.md` och `bags-and-bank.md`. Varje uppgift märkt **[spelet]** (sett i
+  spelet, med datum) eller **[källkod]** (läst i bygge 1.60.1.70938, inte provat). Bygger på
+  felen i Tidy Pack 2026-11-12 (väskan öppnad från addonets kod gav blockerad disenchant;
+  `RegisterGameMenuEscHandler` gav blockerad Esc-meny) och granskningen 2026-11-14 (säker
+  knapp på en sida i inställningarna, `HelpTip:Show`, attribut som inte återställs i
+  `PostClick`, osynliga saker när en grupp saknas, reagensväskan).
 - Licens: MIT. Repot är privat tills pluginet är provat; sedan publikt.
 
 ## Arbetssätt
@@ -125,10 +158,23 @@ Den ingår inte i själva pluginet när det installeras.
     `node skills/wow-check/scripts/check-addon.mjs <testaddon>` – det ska ge 0 fel och 0 varningar.
     Lägg sedan till filerna från `wow-release` och kör med `--release` och
     `node skills/wow-release/scripts/package-addon.mjs <testaddon>`.
+  - Om `check-game.mjs` ändrats: kör den på testaddonet (retail och Forever) och på ett
+    riktigt addon med `.wow-check/` (Tidy Pack). Gör en ändring i en kopia av spelets
+    källkod och se att den syns i rapporten.
 - Lägg aldrig en `CLAUDE.md` i repots rot – Claude Codes validator varnar för det.
   Utvecklarinstruktioner ligger här, och `.claude/CLAUDE.md` importerar den här filen.
 
 ## Status
+- v0.13.0: lärdomar från granskningen av Tidy Pack mot Forevers källkod (2026-11-14, bygge
+  1.60.1.70938). Ny skill `wow-combat-and-taint`. Nytt skript `check-game.mjs` (finns allt i
+  spelet, och vad har ändrats sedan sist) med `.wow-check/` i addonet. Taint-varningar i
+  `check-addon.mjs`. Nya regler: inget får bli osynligt, fråga spelet efter listor, inga
+  delade rutor, språk i publika repon, patchkontroll efter varje uppdatering av spelet.
+  Uppdaterat: `wow-check`, `wow-maintain` (patchrutinen omskriven), `wow-api-lookup`
+  (laddvillkor, flaggor), `wow-ui-frames` (egna tipsrutor av `HelpTipTemplate`, Esc, inga
+  säkra knappar i inställningarna), `building-blocks.md` (egna rutor för saker, robusthet),
+  `toc.md`, `AGENTS.md.template` och `wow-new-addon`. Alla API-namn i pluginets texter
+  (188 st.) finns i Forever 1.60.1.
 - v0.12.0: ny skill `wow-web-api` – Blizzards Web API (tillgång, OAuth, regioner,
   namnrymder, gränser, vilka API:er som finns, villkoren) och en mall för en Discord-bot.
 - v0.11.0: lärdomar från Tidy Pack 1.0.1, som släpptes via GitHub Actions 2026-11-10 (första
@@ -211,6 +257,8 @@ Den ingår inte i själva pluginet när det installeras.
   (ungefär 50 MB), och använd `grep`.
 
 ## Nästa steg
+0. Prova det som är märkt [källkod] i `wow-combat-and-taint` i spelet (Tidy Pack har
+   testpunkter för det) och ändra märkningen till [spelet].
 1. Prova `wow-new-addon` på riktigt i en ny session i en tom mapp: "Skapa ett addon som
    ...". Kontrollera intervjun, designförslaget och att addonet fungerar i spelet.
    Första provet var Tidy Pack för WoW Forever (2026-11-08–09). Det är inte provat i

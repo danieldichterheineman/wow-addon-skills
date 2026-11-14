@@ -84,6 +84,11 @@ avsnittet Robusthet).
   felet försvann. Slå på addonet igen under Esc → AddOns.
 - **Rätta de vanliga Lua-felen först**, de står i konsolloggen. Kvarstår rutan: slå på
   `taintLog`, och läs raden som addonet skrev i chatten.
+- **Jämför med de kända mönstren** i skillen `wow-combat-and-taint`
+  (`references/taint-patterns.md`): väskor som öppnas från addonets kod, spelets delade
+  rutor, fält i spelets ramar och säkra knappar. Kör `check-addon.mjs`, som varnar för dem.
+- **Kom rutan efter en uppdatering av spelet?** Kör `check-game.mjs --fetch` och läs vad
+  som ändrats i det addonet bygger på (`patch-update.md`).
 - Med handkontroll (Forever) kör spelets markör addonets kod när den hamnar på addonets
   knappar. Se avsnittet om handkontroll i `building-blocks.md`.
 

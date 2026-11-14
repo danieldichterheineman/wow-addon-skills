@@ -44,6 +44,15 @@
 - Kör skillen `wow-check` efter varje större ändring.
 - Testa i spelet med `/reload` efter varje ändring och `/console scriptErrors 1` påslaget.
 
+## Efter en uppdatering av spelet
+- Kör `check-game.mjs "<den här mappen>" --fetch` (skillen `wow-check`). Den jämför spelets
+  källkod med läget i `.wow-check/game-baseline.json` och visar bara det som ändrats.
+- `.wow-check/watch.txt` listar det i spelets kod som addonet bygger på utan att anropa
+  det. Lägg till en rad, med skälet, varje gång addonet börjar förlita sig på något nytt.
+- När ändringarna är genomgångna och addonet provat i spelet: kör igen med `--save` och
+  checka in. Hela rutinen: `wow-maintain/references/patch-update.md`.
+<!-- Skriv här vilket bygge läget senast sparades för, och vad som ändrades då. -->
+
 ## Publicering
 - Status: inte publicerat
 <!-- Fylls i av skillen wow-release: CurseForge-adress och projekt-id, datum för första

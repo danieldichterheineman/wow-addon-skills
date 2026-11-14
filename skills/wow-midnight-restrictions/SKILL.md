@@ -79,7 +79,8 @@ chattmeddelanden under chattlåsning.
   mellan spelare till lägen utan låsning.
 - **Skyddade funktioner i strid** gäller som förut: säkra ramar får inte visas, döljas,
   flyttas eller ändras medan `InCombatLockdown()` är sant. Det är en separat regel från
-  secret values.
+  secret values. Hur ett addon undviker att spelet blockerar det – taint, säkra knappar
+  och spelets delade rutor – står i skillen `wow-combat-and-taint`.
 
 ## Blizzards egna ersättare
 

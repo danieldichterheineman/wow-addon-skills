@@ -25,7 +25,7 @@ Filer i den här skillen:
 |---|---|
 | `references/saved-data.md` | Så fort en ändring rör det addonet sparar mellan inloggningar |
 | `references/bug-reports.md` | Vid fel, felmeddelanden och felrapporter från spelare |
-| `references/patch-update.md` | När en ny patch har kommit eller är på väg |
+| `references/patch-update.md` | När spelet har uppdaterats, en ny patch är på väg, eller användaren undrar om något har ändrats i spelet |
 | `references/existing-addons.md` | När addonet är gjort av någon annan: licens, nedladdning och valet mellan att ändra direkt, göra en egen kopia eller bygga ett tilläggsaddon |
 
 ## 1. Läs in addonet
@@ -39,7 +39,9 @@ Filer i den här skillen:
    en `AGENTS.md` utifrån mallen i `../wow-new-addon/assets/AGENTS.md.template`: syfte,
    funktioner, filer, vad som sparas och hur, events, kommandon och en testlista. Visa
    sammanfattningen för användaren.
-4. Kör skillen `wow-check` för att se läget innan du ändrar något.
+4. Kör skillen `wow-check` för att se läget innan du ändrar något. Finns `.wow-check/`
+   i addonet: kör också `check-game.mjs --fetch`, så vet du om spelet har ändrats sedan
+   läget sparades. Finns mappen inte: skapa den enligt `references/patch-update.md`.
 5. Använder projektet git: kontrollera att inget är oincheckat. Använder det inte git:
    föreslå `git init` och en första commit, så att varje ändring går att ångra. Fråga
    först.
@@ -71,9 +73,12 @@ Filer i den här skillen:
 
 ## 4. Bygg och granska
 
-1. Gör en sak i taget. Verifiera varje API med skillen `wow-api-lookup`.
-2. Kör `wow-check` och rätta det den hittar. Med `--apis` listar skriptet alla API:er
-   och events som addonet använder – bra för att se att inget overifierat smugit sig in.
+1. Gör en sak i taget. Verifiera varje API med skillen `wow-api-lookup`. Rör ändringen
+   spelets fönster, säkra knappar, väskor eller bank: läs skillen `wow-combat-and-taint`
+   först, och lägg det i spelets kod som ändringen bygger på i `.wow-check/watch.txt`.
+2. Kör `wow-check` och rätta det den hittar. `check-game.mjs` visar om något nytt som
+   addonet använder saknas i spelversionen; spara läget med `--save` när ändringen är
+   klar.
 3. Uppdatera `AGENTS.md`: funktionslistan, beslut med datum, avsnittet Sparad data och
    testlistan (lägg till ett test för varje ny funktion och varje rättat fel).
 4. Skriv ändringen i `CHANGELOG.md` under rubriken `## Unreleased` överst, på engelska och

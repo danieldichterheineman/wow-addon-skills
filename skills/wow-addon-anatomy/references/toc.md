@@ -57,6 +57,10 @@ Läs den här filen när du skapar eller ändrar en `.toc`-fil. Uppgifterna gäl
 - Enskilda filrader kan villkoras: `StandardOnly.lua [AllowLoadGameType standard]` eller
   `German.lua [AllowLoadTextLocale deDE]`. Sedan 12.0.7 går det också för direktiv, t.ex.
   `## Dep: Addon_X [AllowLoadGameType classic]`.
+- Blizzards egna TOC-filer (i `Gethe/wow-ui-source`, kontrollerat i 1.60.1 och 12.1.5)
+  använder namnen `standard` (bara retail), `mainline` (familjen: retail och WoW Forever),
+  `camelot` (bara WoW Forever) och `classic`, `vanilla`, `tbc`, `wrath`, `cata`, `mists`.
+  `[ExcludeLoadGameType camelot]` hoppar över en rad i Forever.
 - Filrader kan innehålla variabler som `[Family]` (blir `Mainline` eller `Classic`),
   `[Game]` (spelversionen, t.ex. `Standard`, eller `Camelot` i WoW Forever) och
   `[TextLocale]` (spelets språk), t.ex. `Locales\[TextLocale].lua`.

@@ -61,6 +61,14 @@ Settings.OpenToCategory(subcategory:GetID())
 - **Korta etiketter.** Spelet kortar av etiketter som är längre än ungefär "Show item level
   and BoE on gear" med "...". Lägg förklaringen i tooltipen, som spelets egna sidor gör.
 - **Sidan byggs en gång.** Uppdatera innehållet i sidans `OnShow`.
+- **Inga säkra knappar på sidan.** Spelet flyttar och visar sidan själv
+  (`SettingsPanelMixin:DisplayLayout`). En säker knapp (`SecureActionButtonTemplate`) gör
+  sidan skyddad, och i strid kan spelet då inte visa den. Skriv en text om hur man gör
+  ("Click the logo to open your bags") eller använd en vanlig knapp som gör något
+  oskyddat. Läst i Blizzards kod 2026-11-14, inte provat i spelet; se
+  `../../wow-combat-and-taint/references/secure-buttons.md`.
+- **Öppna inte spelets väskor eller andra fönster från en knapp på sidan** – se skillen
+  `wow-combat-and-taint`.
 - **Länkar till saker**: Shift-klick på en sak lägger bara in länken i chatten och några
   av spelets egna fält. För att fånga den i ett eget fält:
   `hooksecurefunc(ChatFrameUtil, "InsertLink", function(text) ... end)` – kontrollera

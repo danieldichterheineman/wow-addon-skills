@@ -79,7 +79,16 @@ det flyttar spelets egna rutor till grupper i stället för att skapa nya.
    för säkra ramar. Väskfönstrets rutor (`ContainerFrameItemButtonTemplate`) är inte
    skyddade.
 6. **Skriv i addonets `AGENTS.md`** vilka av spelets namn addonet använder och i vilka av
-   Blizzards filer de finns, så att de går att kontrollera efter varje patch.
+   Blizzards filer de finns, och lägg filerna och funktionerna i `.wow-check/watch.txt`.
+   Då visar `check-game.mjs` (skillen `wow-check`) efter varje patch om något av dem har
+   ändrats, med raderna som skiljer.
+7. **Öppna inte fönstret från addonets kod** om dess knappar gör skyddade saker (väskor,
+   bank). Spelet bygger knapparna när fönstret öppnas, och då blir de addonets – spelet
+   blockerar sedan t.ex. disenchant. Låt en säker knapp klicka på spelets egen knapp. Att
+   stänga fönstret är ofarligt. Läs skillen `wow-combat-and-taint` innan du bygger.
+8. **Läs fönstrets `OnShow` och `OnHide`** innan addonet visar eller döljer det. Spelets
+   bankfönster stänger banken när det döljs; ett addon som ersätter det gör det osynligt
+   (`SetAlpha(0)`, `SetScale(0.01)`) i stället.
 
 Många av spelets fönster skickar också egna händelser via `EventRegistry`, t.ex.
 `ContainerFrame.OpenBag` och `ContainerFrameItemButton.OnItemClicked` (sist i spelets klick
@@ -180,7 +189,11 @@ och WoW Forever 1.60.1 och använt i addonet Tidy Pack:
 |---|---|---|
 | Läsa väskor, saker och utrustning | ✅ | `C_Container.GetContainerItemInfo`, `C_Item.GetItemInfoInstant`, `C_Item.GetItemCount`, `C_Item.IsEquippedItem`. Väskans sort: andra värdet från `C_Container.GetContainerNumFreeSlots(bagID)` (0 = vanlig väska). Reagensväskan är `Enum.BagIndex.ReagentBag`. |
 | Ta på utrustning | ⚠️ bara utanför strid | `C_Item.EquipItemByName(itemID, plats)` är inte skyddad, men spelet byter ingen utrustning i strid. Ringar, smycken och enhandsvapen har två platser (`INVSLOT_FINGER1/2`, `INVSLOT_TRINKET1/2`, `INVSLOT_MAINHAND/OFFHAND`) – välj platsen själv, annars hamnar båda på samma. Kontrollera `InCombatLockdown()` först och säg till i chatten. |
-| Använda eller sälja en sak | ⚠️ bara med en säker knapp | `C_Container.UseContainerItem` får bara anropas av spelets egen kod. En knapp med `SecureActionButtonTemplate`, `type` = `macro` och `macrotext` = `/use <väska> <plats>` gör samma sak som ett högerklick (säljer hos en handlare). Knappen kan inte ändras i strid och ska inte ligga inne i spelets egna fönster. |
+| Egna rutor för saker som går att klicka, dra och använda | ✅ med spelets mall | `CreateFrame("ItemButton", nil, holder, "ContainerFrameItemButtonTemplate")` där `holder:SetID(väska)` och `button:SetID(plats)`. Mallen läser väskan från föräldern, och spelets egna klick fungerar utan att addonets kod rör något skyddat. Så byggs rutor för bank och reagensväska. Se `../../wow-combat-and-taint/references/bags-and-bank.md`. |
+| Använda eller sälja en sak från en egen knapp | ⚠️ bara med en säker knapp | `C_Container.UseContainerItem` får bara anropas av spelets egen kod. En knapp med `SecureActionButtonTemplate`, `type` = `macro` och `macrotext` = `/use <väska> <plats>` gör samma sak som ett högerklick (säljer hos en handlare). Knappen kan inte ändras i strid och ska inte ligga inne i spelets egna fönster. |
+| Öppna väskan från en egen knapp | ⚠️ bara med en säker knapp | Aldrig `ToggleAllBags` eller `OpenAllBags` från addonets kod – då blockerar spelet senare disenchant och liknande. En säker knapp med `type` = `click` och `clickbutton` = `MainMenuBarBackpackButton`. Ett slash-kommando kan inte öppna väskan. Se `../../wow-combat-and-taint/references/secure-buttons.md`. |
+| Ersätta bankfönstret | ⚠️ osynligt, inte dolt | Egna rutor (raden ovan) för behållarna från `C_Bank.FetchPurchasedBankTabIDs`. Spelets `BankFrame` görs osynligt; döljs det stängs banken. Borta från banken visas det som sparades senast. |
+| Visa reagensväskan i samma fönster som de andra väskorna | ⚠️ egna rutor | Med mus har reagensväskan (väska 5) ett eget fönster, och spelets gräns `ENDING_BAG_INDEX` får inte ändras. Rita dess platser med egna rutor av spelets mall. Inte provat i spelet. |
 | Sälja många saker | ⚠️ högst 12 per klick | Handlarens Buyback rymmer de 12 senast sålda sakerna. Sälj högst 12 per klick, så att allt går att köpa tillbaka. |
 | Läsa vad spelaren har på sig | ✅ | `GetInventoryItemID("player", plats)` för `INVSLOT_FIRST_EQUIPPED` till `INVSLOT_LAST_EQUIPPED`. Hoppa över `INVSLOT_BODY` (skjorta) och `INVSLOT_TABARD`, som sällan hör till ett set. Underlag för "spara det jag har på mig" i egna set. |
 | Spelets egen "Sell All Junk" | ✅ finns | Knappen `MerchantSellAllJunkButton` i handlarfönstret (`C_MerchantFrame.IsSellAllJunkEnabled`, `C_MerchantFrame.SellAllJunkItems`) säljer alla grå saker, utan hänsyn till addonets lås eller egen skräplista. Den går att nå med handkontroll. Bygg en egen säljknapp (raden "Använda eller sälja en sak") bara om addonet måste respektera egna regler; den ligger då utanför spelets fönster och nås inte med handkontroll. |
@@ -233,6 +246,19 @@ En testare kör sällan med spelets felrutor påslagna. Gör så här, så att f
   ns.RegisterEvent("ADDON_ACTION_FORBIDDEN", onBlocked)
   ns.RegisterEvent("ADDON_ACTION_BLOCKED", onBlocked)
   ```
+- **Inget får bli osynligt.** Kod som delar in saker i grupper måste ha en plats för det
+  den inte känner igen. I Tidy Pack hamnade råvaror av en ovanlig sort i en grupp som
+  aldrig lades ut, och rutorna doldes – sakerna fanns i väskan men syntes inte (hittat vid
+  granskning 2026-11-14). Gör så här:
+  - Utläggningen går först igenom de kända grupperna, och sedan **alla grupper som har
+    innehåll men inte stod i listan**, under en rubrik som "Other".
+  - En okänd typ får en egen grupp i samma stund som den dyker upp.
+  - Prova koden med ett påhittat värde som inte står i någon lista.
+- **Fråga spelet i stället för att skriva av listor.** Nummer för typer, klasser och
+  yrken skiljer mellan spelversioner, och en avskriven lista är fel så fort spelet får en
+  ny typ. Hämta listan från spelet (t.ex. `C_AuctionHouse.GetAuctionItemSubClasses(classID)`
+  för undertyper, `C_Item.GetItemSubClassInfo` för namn) inom `pcall`, och behåll den egna
+  listan bara som reserv och för ordningen.
 - **Räkna ut innan du ankrar.** Allt som placeras utifrån ett värde som räknas ut i samma
   genomgång (t.ex. fönstrets höjd) ska placeras efter att värdet räknats. Lokala variabler
   på filens nivå har inget värde före första körningen, och just första genomgången efter

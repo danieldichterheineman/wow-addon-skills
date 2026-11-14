@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Granskar ett World of Warcraft-addon: TOC-filen, filerna den listar, syntaxfel i Lua 5.1,
-// oavsiktliga globala variabler, borttagna API:er och sådant som Midnight spärrar.
+// oavsiktliga globala variabler, borttagna API:er, sådant som Midnight spärrar och kod som
+// gör spelets egna knappar och fönster till addonets ("taint").
 // Lua-koden läses med tolkaren luaparse (vendor/luaparse.cjs, MIT) utan att köras.
 // Skriptet hittar vanliga misstag men ersätter inte ett test i spelet: logiska fel och
 // fel användning av API:er syns först där.
@@ -491,6 +492,103 @@ function collectApis(path, tree, apis) {
   visit(tree.body);
 }
 
+// ---------------------------------------------------------------------------
+// Taint: kod som gör spelets egna delar till addonets
+// ---------------------------------------------------------------------------
+// När addonets kod skapar eller ändrar något som spelets egen kod sedan använder, räknar
+// spelet det som addonets ("tainted"). Spelet vägrar då göra skyddade saker med det, t.ex.
+// använda en sak eller öppna ett fönster i strid, och visar "blocked from an action".
+// Varje regel här bygger på ett fel som setts i spelet eller i Blizzards källkod – se
+// skillen wow-combat-and-taint.
+
+// Funktioner som öppnar spelets väskor. Spelet bygger väskans rutor när den öppnas, och gör
+// addonet det blir rutorna addonets.
+const BAG_OPENERS = new Set([
+  "OpenAllBags", "ToggleAllBags", "OpenBag", "ToggleBag", "OpenBackpack", "ToggleBackpack",
+  "OpenAllBagsMatchingContext",
+]);
+// Spelets tabeller som addons får skriva i.
+const WRITABLE_GAME_TABLES = new Set(["SlashCmdList", "UISpecialFrames", "_G"]);
+
+function checkTaint(path, tree, ownGlobals) {
+  const isOwn = (name) => ownGlobals.has(name) || LUA_BUILTINS.has(name) ||
+    /^(SLASH_|BINDING_)/.test(name);
+  // Roten i en kedja som Ram.Fält.Annat, om den är en global variabel.
+  const globalRoot = (node) => {
+    let current = node;
+    while (current && (current.type === "MemberExpression" || current.type === "IndexExpression")) current = current.base;
+    return current && current.type === "Identifier" && !current.isLocal ? current.name : null;
+  };
+  const describe = (node) => {
+    if (node.type === "Identifier") return node.name;
+    if (node.type === "MemberExpression") return `${describe(node.base)}${node.indexer}${node.identifier.name}`;
+    if (node.type === "IndexExpression") return `${describe(node.base)}[...]`;
+    return "?";
+  };
+  let secureButtonNoted = false;
+  const visit = (node) => {
+    if (Array.isArray(node)) {
+      node.forEach(visit);
+      return;
+    }
+    if (!node || typeof node !== "object") return;
+    const line = node.loc ? node.loc.start.line : 0;
+    if (node.type === "CallExpression") {
+      const callee = node.base;
+      const args = node.arguments || [];
+      const text = (index) => (args[index] && args[index].type === "StringLiteral"
+        ? args[index].raw.replace(/^["']|["']$/g, "") : null);
+      if (callee.type === "Identifier" && !callee.isLocal) {
+        if (BAG_OPENERS.has(callee.name)) {
+          report("warning", path, line,
+            `${callee.name} öppnar spelets väska från addonets kod. Spelet bygger då väskans rutor i addonets namn och kan sedan blockera klick på saker (t.ex. disenchant). Låt en säker knapp klicka på spelets egen väskknapp – se skillen wow-combat-and-taint.`);
+        } else if (callee.name === "StaticPopup_Show") {
+          report("warning", path, line,
+            "StaticPopup delas med spelets egna frågor, och ett addon som visar sin fråga där kan få spelets frågor blockerade. Bygg en egen ruta – se wow-ui-frames/references/dialogs.md.");
+        } else if (callee.name === "RegisterGameMenuEscHandler") {
+          report("warning", path, line,
+            "RegisterGameMenuEscHandler lägger addonets funktion i en lista som spelets skyddade kod läser när Esc trycks, och spelet kan då blockera sin egen meny. Stäng fönster med UISpecialFrames i stället.");
+        } else if (callee.name === "CreateFrame" && !secureButtonNoted && /Secure\w*Template/.test(text(3) || "")) {
+          secureButtonNoted = true;
+          report("info", path, line,
+            "En säker ram: ändra dess attribut, plats och synlighet bara utanför strid, och lägg den inte i ett fönster som spelet flyttar eller visar – se skillen wow-combat-and-taint.");
+        }
+      } else if (callee.type === "MemberExpression" && callee.indexer === ":") {
+        const owner = globalRoot(callee.base);
+        const method = callee.identifier.name;
+        if (owner === "HelpTip" && method === "Show") {
+          report("warning", path, line,
+            "HelpTip:Show lånar spelets delade tipsrutor, som spelets egen kod också visar och döljer. Skapa egna rutor av mallen HelpTipTemplate – se skillen wow-combat-and-taint.");
+        } else if (method === "SetScript" && owner && !isOwn(owner) && callee.base.type !== "CallExpression") {
+          report("warning", path, line,
+            `SetScript på spelets ram ${describe(callee.base)} ersätter spelets egen kod${text(0) ? ` för ${text(0)}` : ""}. Använd HookScript, som kör addonets kod efter spelets.`);
+        }
+      }
+    } else if (node.type === "AssignmentStatement") {
+      node.variables.forEach((variable, index) => {
+        if (variable.type !== "MemberExpression" && variable.type !== "IndexExpression") return;
+        const root = globalRoot(variable);
+        if (!root || isOwn(root) || WRITABLE_GAME_TABLES.has(root)) return;
+        const value = node.init[index];
+        if (root === "StaticPopupDialogs") {
+          report("warning", path, line,
+            "StaticPopupDialogs delas med spelets egna frågor, och ett addon som lägger sin fråga där kan få spelets frågor blockerade. Bygg en egen ruta – se wow-ui-frames/references/dialogs.md.");
+        } else if (value && value.type === "FunctionDeclaration") {
+          report("warning", path, line,
+            `${describe(variable)} skrivs över med en egen funktion. Skriv aldrig över spelets funktioner – använd hooksecurefunc eller HookScript.`);
+        } else {
+          report("info", path, line,
+            `${describe(variable)} är ett fält i spelets egen tabell. Värdet blir addonets, och spelets kod som läser det kan bli blockerad (taint). Spara det i addonets egen tabell om det går.`);
+        }
+      });
+    }
+    for (const [key, value] of Object.entries(node)) {
+      if (key !== "loc" && key !== "range" && value && typeof value === "object") visit(value);
+    }
+  };
+  visit(tree.body);
+}
+
 function checkLua(path, context) {
   const source = readFileSync(path, "utf8");
   const code = stripLua(source);
@@ -553,6 +651,10 @@ function checkLua(path, context) {
     // Bibliotek i Libs/ definierar globaler med flit (t.ex. LibStub) och kontrolleras inte.
     if (!isLibrary) checkGlobalsFromTree(path, tree, context);
     if (context.apis) collectApis(path, tree, context.apis);
+    if (!isLibrary) {
+      collectNames(path, tree, context.ownNames);
+      context.trees.push({ path, tree });
+    }
     if (context.names && !context.isLibraryFile(path)) collectNames(path, tree, context.names);
   }
   else if (!luaparse && !isLibrary) checkGlobalsByRule(path, code, context);
@@ -648,6 +750,9 @@ const context = {
   names: apisMode || namesMode
     ? { globals: new Map(), slash: new Map(), frames: new Map(), prefixes: new Map(), bindings: new Map() }
     : null,
+  // Addonets egna globala namn och inlästa filer, för taint-kontrollen efter att alla filer lästs.
+  ownNames: { globals: new Map(), slash: new Map(), frames: new Map(), prefixes: new Map(), bindings: new Map() },
+  trees: [],
   // Bibliotek (t.ex. LibStub och Ace3 i Libs/) är byggda för att delas och döps inte om.
   isLibraryFile: (path) => /(^|\/)libs?\//i.test(relative(addonFolder, path).split(sep).join("/")),
 };
@@ -675,11 +780,16 @@ context.isRetail = context.clients.has("retail") || context.clients.has("forever
 const luaFiles = allFiles.filter((full) => full.toLowerCase().endsWith(".lua"));
 let allCode = "";
 for (const luaFile of luaFiles) allCode += "\n" + checkLua(luaFile, context);
-if (context.names) {
-  for (const xmlFile of allFiles.filter((full) => full.toLowerCase().endsWith(".xml"))) {
-    if (!context.isLibraryFile(xmlFile)) collectXmlNames(xmlFile, context.names);
-  }
+for (const xmlFile of allFiles.filter((full) => full.toLowerCase().endsWith(".xml"))) {
+  if (context.isLibraryFile(xmlFile)) continue;
+  collectXmlNames(xmlFile, context.ownNames);
+  if (context.names) collectXmlNames(xmlFile, context.names);
 }
+
+// Taint: kräver addonets alla egna namn, så den körs när alla filer är lästa.
+const ownGlobals = new Set([...context.allowedGlobals, ...context.ownNames.globals.keys(),
+  ...context.ownNames.frames.keys()]);
+for (const { path, tree } of context.trees) checkTaint(path, tree, ownGlobals);
 
 // Filer som finns men inte laddas
 for (const [normalized, { full, relative: rel }] of existing) {

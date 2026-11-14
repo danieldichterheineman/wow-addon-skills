@@ -1,4 +1,4 @@
-# Frågerutor och ikonväljaren
+# Frågerutor, tipsrutor och ikonväljaren
 
 ## Varför inte StaticPopup?
 
@@ -70,9 +70,68 @@ end
 
 - Skapa rutan första gången den behövs, inte när addonet laddas.
 - En ram i `UISpecialFrames` måste ha ett namn, och namnet ska börja med addonets namn.
+- **Esc**: `UISpecialFrames` är det enda sättet. `RegisterGameMenuEscHandler` lägger
+  addonets funktion i en lista som spelets skyddade kod läser, och gav i Tidy Pack rutan
+  "blocked from an action" när Esc öppnade spelets meny (2026-11-12, 1.60.1). Ska Esc göra
+  något mer än att stänga, t.ex. gå tillbaka ett steg: gör det i ramens `OnHide`.
 - Fråga alltid innan något raderas. Radera aldrig utan att spelaren trycker på en knapp:
   `DeleteCursorItem` kräver dessutom en hårdvaruhändelse (ett klick eller en tangent) och
   raderar bara en sak per händelse.
+
+## Tipsrutor som pekar på något
+
+Spelets gula tipsrutor med en pil (som i Edit Mode) passar för en kort guide första gången
+ett addon används. Använd mallen, men **inte** `HelpTip:Show`: den lånar rutor ur en pool
+som spelets egen kod också går igenom, t.ex. varje gång väskan visas, och addonets värden
+kan då smitta spelets kod (läst i `Blizzard_SharedXML/HelpTip.lua` 2026-11-14, bygge
+1.60.1.70938; se `../../wow-combat-and-taint/references/taint-patterns.md`).
+
+Skapa en egen ram av mallen och gör samma fyra steg som `HelpTip:Show`:
+
+```lua
+-- One tip frame of our own, outside the game's shared pool.
+local tip
+
+local function showTip(parent, target, text, isLast, onNext)
+    if not tip then
+        tip = CreateFrame("Frame", nil, UIParent, "HelpTipTemplate")
+    end
+    tip:Hide()
+    tip:Reset() -- the pool does this for the game's own tips
+    tip.width = HelpTip.width
+    tip:SetWidth(tip.width)
+    tip:Init(parent, {
+        text = text,
+        buttonStyle = isLast and HelpTip.ButtonStyle.GotIt or HelpTip.ButtonStyle.Next,
+        targetPoint = HelpTip.Point.BottomEdgeCenter,
+        alignment = HelpTip.Alignment.Center,
+        onAcknowledgeCallback = onNext, -- runs when the player presses the button
+    }, target)
+    tip:Show()
+end
+
+local function hideTip()
+    if tip then
+        tip:Hide()
+    end
+end
+```
+
+- `parent` är fönstret tipset hör till, `target` det som pilen pekar på.
+  `HelpTip.Point`, `HelpTip.Alignment` och `HelpTip.ButtonStyle` (None, Close, Okay, GotIt,
+  Next, Exit) är spelets tabeller och får läsas.
+- Använd inte fälten `cvar`, `cvarBitfield`, `system` eller `autoHideWhenTargetHides` – de
+  går via spelets delade system. Kom själv ihåg vad spelaren har sett (i sparad data), och
+  dölj tipset när fönstret stängs (`parent:HookScript("OnHide", hideTip)`).
+- En ruta i taget, och peka bara på sådant som syns (`target:IsVisible()`). Saknas målet:
+  hoppa över steget.
+- `HelpTip:AreHelpTipsEnabled()` säger om spelaren har spelets tips påslagna. Den är alltid
+  falsk med handkontroll i Forever. Med egna rutor väljer addonet självt: respektera
+  spelarens val med mus, och visa gärna guiden med handkontroll också – då med
+  knappsymboler i texten i stället för en knapp (`buttonStyle = HelpTip.ButtonStyle.None`).
+- Inte provat i spelet än. Prova: guiden visas, Next går vidare, rutan försvinner när
+  fönstret stängs, och efteråt går en skyddad handling (t.ex. disenchant) utan ruta om
+  blockering.
 
 ## Ikonväljaren
 
