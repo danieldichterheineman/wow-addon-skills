@@ -12,7 +12,8 @@ En fil per ansvarsområde. Ordningen i TOC-filen är laddordningen.
 ```
 <AddonName>/
 ├── <AddonName>.toc   manifest och laddordning
-├── Locales.lua       all text som visas i spelet (ns.L)
+├── Locales.lua       all text som visas i spelet (ns.L) och språkvalet
+├── Locales/          en översättning per språk, t.ex. deDE.lua (om addonet är översatt)
 ├── Core.lua          start, SavedVariables, events, slash-kommando
 ├── Window.lua        ett eget fönster (om addonet har ett)
 ├── Options.lua       inställningssidan (om addonet har inställningar)
@@ -23,8 +24,10 @@ En fil per ansvarsområde. Ordningen i TOC-filen är laddordningen.
 └── CLAUDE.md         pekar på AGENTS.md
 ```
 
-`Locales.lua` laddas först, så att texterna finns när de andra filerna körs. `Core.lua`
-skapar `ns.RegisterEvent`, som funktionsfilerna använder för sina egna events.
+`Locales.lua` och översättningarna laddas först, så att texterna finns när de andra filerna
+körs. Bygg ändå inga texter högst upp i en fil: språket spelaren valt är känt först i
+`ns.OnLoad` (`../../wow-maintain/references/translations.md`, avsnitt 3). `Core.lua` skapar
+`ns.RegisterEvent`, som funktionsfilerna använder för sina egna events.
 
 ## Från önskemål till byggsten
 

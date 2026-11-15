@@ -33,7 +33,9 @@ platser jag har i väskorna"*. Skillen `wow-new-addon` tar över:
    nya patchar och sparad data som byter form, utan att spelarnas inställningar går
    förlorade. Efter en uppdatering av spelet visar en kontroll bara det som har ändrats i
    det addonet bygger på – inget behöver granskas från början igen. Den kan också ta över någon annans addon: kontrollera licensen, och ändra
-   det direkt, göra en egen kopia med nytt namn eller bygga ett tilläggsaddon.
+   det direkt, göra en egen kopia med nytt namn eller bygga ett tilläggsaddon. Och den kan
+   översätta ett addon till spelets elva språk, med ett språkval i addonet och ett skript som
+   kontrollerar översättningarna.
 
 ## Innehåll (v0.13.0)
 
@@ -45,7 +47,7 @@ platser jag har i väskorna"*. Skillen `wow-new-addon` tar över:
 | Skill | `skills/wow-combat-and-taint/` | Hur ett addon undviker att spelet blockerar det: taint, säkra knappar, spelets delade rutor, väskor och bank |
 | Skill | `skills/wow-release/` | Publicering på CurseForge, för hand eller automatiskt med GitHub Actions |
 | Skill | `skills/wow-ui-frames/` | Flikar, menyer, frågerutor, ikonväljare, listor, inställningssidor och tangentbindningar med spelets egna mallar |
-| Skill | `skills/wow-maintain/` | Ändringar, felrapporter, nya patchar, migrering av sparad data och ombyggnad av andras addons |
+| Skill | `skills/wow-maintain/` | Ändringar, felrapporter, nya patchar, migrering av sparad data, ombyggnad av andras addons och översättning |
 | Skill | `skills/wow-midnight-restrictions/` | Vad addons får göra i strid, i instanser och med chatt |
 | Skill | `skills/wow-addon-anatomy/` | Hur ett addon är uppbyggt och laddas |
 | Skill | `skills/wow-api-lookup/` | Hur API:er verifieras innan de används |

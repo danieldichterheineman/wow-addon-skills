@@ -10,6 +10,8 @@ local L = ns.L
 -- Standardvärden för sparade inställningar. Lägg till nya nycklar här.
 ns.defaults = {
     enabled = true,
+    -- Språket: "auto" följer spelets språk, annars en språkkod som "deDE" (Locales.lua).
+    language = "auto",
     -- VALFRITT: fönstret i Window.lua. Ta bort om addonet inte har något fönster.
     window = {
         shown = true,
@@ -119,6 +121,9 @@ ns.RegisterEvent("ADDON_LOADED", function(loadedName)
     -- ## SavedVariablesPerCharacter.
     {{DB_NAME}}Char = {{DB_NAME}}Char or {}
     ns.charDb = {{DB_NAME}}Char
+
+    -- Språket först, så att allt som startar nedan får rätt texter (Locales.lua).
+    ns.SetLanguage(ns.db.language)
 
     for _, callback in ipairs(loadCallbacks) do
         callback(ns.db)

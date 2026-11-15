@@ -8,9 +8,9 @@ description: >-
   något i ett addon som redan finns, när något har slutat fungera, när en spelare har
   rapporterat ett fel eller önskat något, när en ny patch har kommit, när addonet visas
   som "out of date", när ett addon som inte gjorts med det här pluginet ska tas över,
-  och när användaren vill ladda ner någon annans addon och ändra det, rädda det eller
-  göra en egen version av det – även om användaren bara beskriver vad som ska bli
-  annorlunda.
+  när användaren vill ladda ner någon annans addon och ändra det, rädda det eller
+  göra en egen version av det, och när addonet ska översättas till spelets språk eller
+  få ett språkval – även om användaren bara beskriver vad som ska bli annorlunda.
 ---
 
 # Vidareutveckla ett addon
@@ -27,6 +27,7 @@ Filer i den här skillen:
 | `references/bug-reports.md` | Vid fel, felmeddelanden och felrapporter från spelare |
 | `references/patch-update.md` | När spelet har uppdaterats, en ny patch är på väg, eller användaren undrar om något har ändrats i spelet |
 | `references/existing-addons.md` | När addonet är gjort av någon annan: licens, nedladdning och valet mellan att ändra direkt, göra en egen kopia eller bygga ett tilläggsaddon |
+| `references/translations.md` | När addonet ska översättas, spelaren ska kunna välja språk, eller en text i koden ändras i ett översatt addon |
 
 ## 1. Läs in addonet
 
@@ -54,6 +55,7 @@ Filer i den här skillen:
 | Rätta något som inte fungerar, eller svara på en felrapport | `references/bug-reports.md`, sedan steg 4–6 |
 | Ändra, rädda eller göra en egen version av någon annans addon | `references/existing-addons.md`, sedan steg 3–6 |
 | Uppdatera för en ny patch | `references/patch-update.md`, sedan steg 5–6 |
+| Översätta addonet, eller låta spelaren välja språk | `references/translations.md`, sedan steg 4–6 |
 | Publicera en ny version | Steg 6 |
 
 ## 3. Ändra eller lägg till en funktion

@@ -61,6 +61,12 @@ Den ingår inte i själva pluginet när det installeras.
   `DATA_VERSION`, `migrations` och `migrate()` från början, och ändringar samlas under
   `## Unreleased` i `CHANGELOG.md` tills en version släpps. `check-addon.mjs --apis` listar
   alla API:er och events ett addon använder.
+- Språk (`wow-maintain/references/translations.md`, provat i Tidy Pack 2026-11-15): engelskan är
+  nyckeln i `L["..."]`, en fil per språk i `Locales/` via `ns.AddTranslation`, Automatic följer
+  `GetLocale()` och ett val sparas i `ns.db.language` (bytet gäller efter `/reload`, `C_UI.Reload`).
+  Spelets elva språk (WowLocale), ingen svenska. Inga texter byggs när en fil laddas. `%s`/`%d` i
+  samma ordning, "Alt-" före ordet för klick, knappar som växer med texten. `check-locales.mjs`
+  kontrollerar översättningarna och skriver ut texterna med `--keys`.
 - Andras addons (`wow-maintain/references/existing-addons.md`): licensen först, sedan
   färdig zip i stället för källkod, kartläggning med `--apis` och `--names`, och ett av
   tre sätt – ändra direkt (eget bruk), egen kopia med nytt namn (allt i `--names` döps om,
@@ -165,6 +171,13 @@ Den ingår inte i själva pluginet när det installeras.
   Utvecklarinstruktioner ligger här, och `.claude/CLAUDE.md` importerar den här filen.
 
 ## Status
+- v0.14.0: språk och översättning från Tidy Pack (2026-11-15). Ny guide
+  `wow-maintain/references/translations.md` (spelets elva språk, hur texterna byggs, regler för
+  texterna, språkval i en meny med Reload Now, typsnitt, översättning och kontroll). Nytt skript
+  `wow-check/scripts/check-locales.mjs`. Mallen `Locales.lua` har språkvalet (`ns.LANGUAGES`,
+  `ns.SetLanguage`, `ns.AddTranslation`) och `Core.lua` har `language = "auto"` och anropar
+  `ns.SetLanguage` före `ns.OnLoad`. Intervjun erbjuder översättning till spelets språk. Provat med
+  ett testaddon från mallarna: 0 fel och 0 varningar, och zip-filen tar med `Locales/`.
 - v0.13.1: två lärdomar från granskningen av Tidy Pack 2026-11-15 i `wow-combat-and-taint`: säkra
   knappar får inte ankras till text eller texturer (felet "Cannot anchor protected frames to
   regions"), och mallens metoder som skriver fält (`SetMatchesSearch` m.fl.) anropas bara på egna

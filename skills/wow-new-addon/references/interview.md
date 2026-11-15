@@ -84,10 +84,12 @@ användaren valde det i runda 2 och namnet blir långt; föreslå då en förkor
 **Fråga 2 – Språk i spelet.** Förklara först att WoW inte finns på svenska, så svenska
 spelare har spelet på engelska.
 - Engelska (Rekommenderas)
+- Engelska och översatt till spelets elva språk – addonet följer spelets språk, och spelaren
+  kan välja ett annat (maskinöversatt, rättelser välkomna)
 - Svenska – bara du förstår texten
-- Engelska, förberett för fler språk senare
 
-Mallen `Locales.lua` gör att all text går att översätta senare, oavsett svar.
+Mallen `Locales.lua` gör att all text går att översätta senare, oavsett svar. Hur:
+`../../wow-maintain/references/translations.md`.
 
 **Fråga 3 – Spelversion.** Kontrollera först vilka spelversioner som är installerade:
 raderna i `.build.info` (se Interface-numret nedan) eller mapparna i spelmappen (fråga 4).

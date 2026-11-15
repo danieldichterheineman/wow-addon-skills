@@ -1,21 +1,70 @@
 -- {{ADDON_NAME}} – Locales.lua
--- All text som visas i spelet samlas här. Koden skriver L["Engelsk text"].
--- Finns ingen översättning för spelets språk visas texten som den står.
+-- All text som visas i spelet går via L["Engelsk text"]. Engelskan är nyckeln och standardspråket,
+-- och en text som saknas i en översättning visas på engelska.
+--
+-- Översättningar läggs i en fil per språk i mappen Locales, t.ex. Locales/deDE.lua, som står efter
+-- den här filen i TOC-filen:
+--     local _, ns = ...
+--     ns.AddTranslation("deDE", {
+--         ["Enabled"] = "Aktiviert",
+--     })
+-- Språket följer spelets (GetLocale), eller det spelaren valt i den sparade datan (ns.db.language,
+-- "auto" från början; Core.lua anropar ns.SetLanguage). Ett byte gäller efter /reload. Se
+-- wow-maintain/references/translations.md i pluginet wow-addon-skills.
 
-local addonName, ns = ...
+local _, ns = ...
 
--- Tabellen svarar med själva nyckeln när en översättning saknas.
+local translations = {} -- språkkod → { ["Engelsk text"] = "översättning" }
+local active            -- översättningen som visas just nu, eller nil för engelska
+
+-- L svarar med översättningen för det valda språket, och annars med den engelska texten.
+-- Uppslaget görs varje gång en text används.
 local L = setmetatable({}, {
     __index = function(_, key)
-        return key
+        return active and active[key] or key
     end,
 })
 ns.L = L
 
--- Spelets språk, t.ex. "enUS", "deDE" eller "frFR". Det finns ingen svensk klient.
-local locale = GetLocale()
+-- Spelets elva språk, med namnet på det egna språket (t.ex. för en meny där spelaren väljer).
+-- enGB visas som enUS och ptPT som ptBR av spelet självt. Det finns ingen svensk klient.
+ns.LANGUAGES = {
+    { code = "enUS", name = "English" },
+    { code = "deDE", name = "Deutsch" },
+    { code = "esES", name = "Español (España)" },
+    { code = "esMX", name = "Español (Latinoamérica)" },
+    { code = "frFR", name = "Français" },
+    { code = "itIT", name = "Italiano" },
+    { code = "ptBR", name = "Português (Brasil)" },
+    { code = "ruRU", name = "Русский" },
+    { code = "koKR", name = "한국어" },
+    { code = "zhCN", name = "简体中文" },
+    { code = "zhTW", name = "繁體中文" },
+}
 
--- Lägg till ett block per språk när addonet ska översättas, t.ex.:
--- if locale == "deDE" then
---     L["Enabled"] = "Aktiviert"
--- end
+-- Vilket språk ett val ger: "auto" (eller inget val) betyder spelets språk. Ett språk utan
+-- översättning blir engelska.
+function ns.ResolveLanguage(choice)
+    local code = (choice and choice ~= "auto") and choice or GetLocale()
+    if translations[code] then
+        return code
+    end
+    return "enUS"
+end
+
+-- Byter språk. Core.lua anropar den när den sparade datan är inläst, före ns.OnLoad.
+function ns.SetLanguage(choice)
+    ns.language = ns.ResolveLanguage(choice)
+    active = translations[ns.language]
+end
+
+-- Översättningsfilerna lämnar sina texter här. Medan filerna laddas gäller spelets språk.
+function ns.AddTranslation(code, texts)
+    translations[code] = texts
+    if code == GetLocale() then
+        ns.language = code
+        active = texts
+    end
+end
+
+ns.language = "enUS"

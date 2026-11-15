@@ -26,6 +26,7 @@ omdöme. Gör alla tre vid en full granskning; efter en patch räcker oftast del
 | `scripts/check-addon.mjs` | Är addonets filer rätt skrivna? | Bara addonmappen |
 | `scripts/check-game.mjs` | Finns allt addonet använder i spelet, och vad har ändrats sedan sist? | Spelets källkod (hämtas med `--fetch`) |
 | `scripts/find-unused.mjs` | Finns kod som inte används? | Bara addonmappen |
+| `scripts/check-locales.mjs` | Stämmer översättningarna med texterna i koden? | Bara addonmappen (mappen `Locales/`) |
 
 ## 1. Kör skriptet
 
@@ -88,12 +89,26 @@ node "<den här skillens mapp>/scripts/find-unused.mjs" "<addonmapp>"
 Skriptet listar medlemmar i addonets delade tabell (`ns`) som definieras men aldrig används,
 sådana som används men aldrig definieras, och lokala variabler och funktioner som bara
 förekommer en gång. Det ändrar ingenting. Ett fynd är en fråga och inget facit: ett värde kan
-vara en mall (t.ex. `locale` i `Locales.lua`) eller användas av ett annat addon. Läs koden
+vara en mall eller användas av ett annat addon. Läs koden
 runt varje fynd, ta bort det som är säkert och skriv i `AGENTS.md` vad som städades och vad som
 lämnades med avsikt. Sök också efter kommentarer och namn som beskriver sådant som inte finns
 längre (`grep` på gamla funktionsnamn), och efter sparade inställningar som inte läses
 (`ns.defaults` mot var nycklarna används). En nyckel som tas bort ur sparad data får en migrering
 (`../wow-maintain/references/saved-data.md`).
+
+### Översättningar
+
+Har addonet en mapp `Locales/` med översättningar, kör efter varje ändring av en text i koden:
+
+```bash
+node "<den här skillens mapp>/scripts/check-locales.mjs" "<addonmapp>"
+```
+
+Skriptet jämför varje fil i `Locales/` med texterna i koden (`L["..."]`). Fel: syntaxfel och
+`%s`/`%d` i en annan ordning än i engelskan (texten blir fel i spelet). Varningar: texter som
+saknas (visas på engelska) och översättningar av texter som inte finns i koden längre (engelskan
+har ändrats – översätt igen). `--keys` skriver ut alla engelska texter, som underlag för en ny
+översättning. Hur översättningar byggs: `../wow-maintain/references/translations.md`.
 
 ## 2. Kontrollera mot spelets källkod
 
