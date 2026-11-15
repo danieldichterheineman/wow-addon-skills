@@ -109,7 +109,10 @@ ingenting. Återställ därför alltid i `PostClick` (hittat vid granskning av T
    där, eller låt knappen vara en vanlig knapp som gör något oskyddat.
 5. **Ankra säkra knappar till `UIParent` eller till egna ramar** när det går. En säker
    knapp som ankras till en av spelets ramar gör att den ramen räknas som skyddad i strid
-   för andra addons (regel 3).
+   för andra addons (regel 3). **Aldrig till en text eller textur [spelet]:** `SetPoint` mot
+   en `FontString` eller `Texture` ger felet "Action[SetPoint] failed because[Cannot anchor
+   protected frames to regions]", och koden efter raden körs inte (i Tidy Pack 2026-11-14
+   byggdes då inte inställningssidan alls). Ankra till en ram i stället.
 6. **En säker knapp kan inte ligga i spelets egna fönster** utan att följa de fönstrens
    regler. Lägg den utanför, eller bredvid.
 

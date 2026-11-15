@@ -165,6 +165,10 @@ Den ingår inte i själva pluginet när det installeras.
   Utvecklarinstruktioner ligger här, och `.claude/CLAUDE.md` importerar den här filen.
 
 ## Status
+- v0.13.1: två lärdomar från granskningen av Tidy Pack 2026-11-15 i `wow-combat-and-taint`: säkra
+  knappar får inte ankras till text eller texturer (felet "Cannot anchor protected frames to
+  regions"), och mallens metoder som skriver fält (`SetMatchesSearch` m.fl.) anropas bara på egna
+  rutor, aldrig på spelets.
 - v0.13.0: lärdomar från granskningen av Tidy Pack mot Forevers källkod (2026-11-14, bygge
   1.60.1.70938). Ny skill `wow-combat-and-taint`. Nytt skript `check-game.mjs` (finns allt i
   spelet, och vad har ändrats sedan sist) med `.wow-check/` i addonet. Taint-varningar i

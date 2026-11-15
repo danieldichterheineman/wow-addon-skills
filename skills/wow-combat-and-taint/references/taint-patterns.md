@@ -108,6 +108,11 @@ Värst är värden som spelets kod läser ofta: konstanter (`ENDING_BAG_INDEX`,
 - Egna texturer och texter på spelets ramar går bra (`button:CreateTexture()`), så länge
   de sparas i den egna tabellen och inte som fält på ramen.
 - `SetScript` på en av spelets ramar ersätter spelets kod. Använd `HookScript`.
+- Anropa inte mallens egna metoder som skriver fält (`SetMatchesSearch`, `SetItemButtonTexture`,
+  `UpdateQuestItem` …) på **spelets** rutor. De skriver fält (`self.matchesSearch`) som spelets kod
+  läser senare. Spelet sätter sina rutors läge självt – sökningen till exempel via spelets sökruta
+  (`C_Container.SetItemSearch` → `UpdateSearchResults`). Anropa dem bara på egna rutor (se
+  `bags-and-bank.md`), och kontrollera vems rutan är, t.ex. `button:GetParent() ~= gameFrame`.
 - Skriv aldrig över en funktion. Använd `hooksecurefunc`.
 - Tabeller som är till för addons går bra: `SlashCmdList`, `UISpecialFrames`.
 
