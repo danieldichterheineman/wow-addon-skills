@@ -211,6 +211,24 @@ Spelaren kan bära en sak på markören: `GetCursorInfo()` ger `"item", itemID`,
 `ClearCursor()` lägger tillbaka den. Eventet `CURSOR_CHANGED` säger till när det ändras.
 Så kan en knapp ta emot en sak som släpps på den (`OnReceiveDrag`).
 
+### Antal och pengar för alla karaktärer [spelet 2026-11-15, Tidy Pack 1.2.0]
+
+- Spara per karaktär i den delade tabellen (`## SavedVariables`, inte `PerCharacter`):
+  `["Namn-Realm"] = { name, realm, class, time, bags = { [itemID] = antal }, bank = { … }, money }`.
+  Nyckel och data från `UnitName("player")`, `GetNormalizedRealmName()` och
+  `UnitClassBase("player")` vid `PLAYER_LOGIN`.
+- Räkna väskorna (0 till `NumBagSlots + NumReagentBagSlots`) två sekunder efter
+  `BAG_UPDATE_DELAYED` och `PLAYER_MONEY`, när banken stängs och vid `PLAYER_LOGOUT`. Spara inte
+  om ryggsäcken har 0 platser – då är väskorna inte lästa, och de gamla antalen ska stå kvar.
+  Banken räknas från den sparade banken.
+- Visa bara karaktärer på samma realm och ihopkopplade realms (`GetAutoCompleteRealms()`); de
+  kan skicka saker till varandra.
+- Ett val för att slå av det, och "Forget a Character" (med en fråga) för karaktärer som tagits
+  bort – annars ligger de kvar för alltid.
+- Pengarnas tooltip: `HookScript("OnEnter"/"OnLeave")` på `MoneyFrame.GoldButton`,
+  `SilverButton` och `CopperButton`. Spelets klick (plocka upp pengar) fungerar som förut.
+  Kontobankens pengar: `C_Bank.FetchDepositedMoney(Enum.BankType.Account)`.
+
 ## Robusthet
 
 En testare kör sällan med spelets felrutor påslagna. Gör så här, så att fel går att hitta:

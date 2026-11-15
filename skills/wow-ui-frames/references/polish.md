@@ -146,3 +146,20 @@ körs efter spelets eget, som kan ha plockat upp saken: anropa `ClearCursor()` i
 - Varje undersida får en knapp på huvudsidan (`CreateSettingsButtonInitializer`).
 - Använd samma ord överallt (inte "star" på ett ställe och "favorite" på ett annat). Lista alla
   texter (`grep` på `L["`) och läs dem i ett svep före ett släpp.
+
+## Lärdomar från Tidy Pack 1.2.0 (2026-11-15, 1.60.1)
+
+### Text i samma rad som pengarna
+Spelets pengar (`SmallMoneyFrameTemplate`) har större siffror än `GameFontHighlightSmall`. Med
+båda centrerade i raden slutade pengarna 3 pixlar längre ned och såg lägre ut. Mät på en
+skärmbild och flytta den mindre texten (Tidy Pack: 2 enheter ned).
+
+### Tooltips som hör ihop ser likadana ut
+Samma form för "N free" i väskorna och i banken: rubrik, totalen på en guldrad
+(`NORMAL_FONT_COLOR`), en rad per väska, och specialväskor i grått (de räknas inte i totalen).
+
+### Andra karaktärer i en tooltip
+Namn i klassfärg (`C_ClassColor.GetClassColor(klass):WrapTextInColorCode(namn)`) med
+`GameTooltip:AddDoubleLine`, den man spelar först, sedan flest överst, högst 8 rader, en rad
+"+N more characters" och en total sist. Visa inget extra när bara den egna karaktären har saken.
+

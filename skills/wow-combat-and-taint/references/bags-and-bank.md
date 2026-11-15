@@ -42,7 +42,7 @@ Spelet bygger väskans rutor i `ContainerFrame_GenerateFrame` (rad 1295) varje g
 är de tre ett addon hakar på med `hooksecurefunc` för att ordna om rutorna
 (`../../wow-new-addon/references/building-blocks.md`, Ändra spelets eget fönster).
 
-## Egna rutor som går att klicka, dra och använda [spelet för bankens rutor: byggt, väntar på prov]
+## Egna rutor som går att klicka, dra och använda [spelet 2026-11-15, Tidy Packs flik Bank]
 
 Spelets mall för rutor läser själv var saken ligger:
 
@@ -88,13 +88,18 @@ end
   Data: `C_Container.GetContainerItemInfo(bagID, slot)` och
   `C_Container.GetContainerItemQuestInfo(bagID, slot)`.
 - Rutorna skapas en gång och återanvänds. Skapa dem utanför strid.
-- Tekniken används av addonet Baganator och i Tidy Packs flik Bank (byggd 2026-11-12,
-  inte provad i spelet än).
+- **Dölj butiksmarkeringen direkt** [spelet 2026-11-15]: mallens `BattlepayItemTexture`
+  (`Interface\Store\store-item-highlight`, en blå ram) syns från början. Spelet döljer den först
+  i `UpdateNewItem` eller när muspekaren varit över rutan. Anropar addonet inte `UpdateNewItem`
+  fick varje ruta en blå ram första gången. Kör `button.BattlepayItemTexture:Hide()` och
+  `button.NewItemTexture:Hide()` när rutan skapas (det är addonets egen ruta).
+- Tekniken används av addonet Baganator och i Tidy Packs flik Bank (provad i spelet
+  2026-11-15).
 - Rutor som bara ska **visa** en sak (t.ex. bankens innehåll när man inte är där): typen
   `ItemButton` utan mall, med `SetItemButtonTexture`, `SetItemButtonCount`,
   `SetItemButtonQuality` och tooltip via `GameTooltip:SetHyperlink(link)`.
 
-## Banken (WoW Forever) [källkod]
+## Banken (WoW Forever) [källkod, delar provade i spelet 2026-11-15]
 
 - Events: `BANKFRAME_OPENED`, `BANKFRAME_CLOSED`, `PLAYERBANKSLOTS_CHANGED`,
   `BANK_TABS_CHANGED`, `BAG_CONTAINER_UPDATE`.
@@ -105,6 +110,30 @@ end
   `BankFrame:SetAlpha(0)` och `BankFrame:SetScale(0.01)`, och återställ (`SetAlpha(1)`,
   den sparade skalan) när addonets vy inte visas. Fönstret tar fortfarande en plats bland
   spelets paneler till vänster.
+- **Gör det osynligt i samma bildruta som det visas** [spelet 2026-11-15]:
+  `BankFrame:HookScript("OnShow", …)` och `HookScript("OnHide", …)`. Att vänta tills addonets
+  vy är ritad (en bildruta senare) fick det gamla fönstret att blinka till. Behåll ett
+  skyddsnät: blir det fel när vyn ritas, eller är den inte ritad inom en sekund, visas spelets
+  fönster igen. Byt vy direkt vid `BANKFRAME_OPENED` och en gång till en bildruta senare (spelet
+  kan stänga och öppna väskorna under tiden), utan övertoning.
+- **Spelet krymper väskorna vid banken** [spelet 2026-11-15]: `GetContainerScale`
+  (lokal i `ContainerFrame.lua`) räknar `leftLimit = BankFrame:GetRight() - 25` när
+  `BankFrame` visas, och minskar skalan (ned till 0,75) tills väskorna inte når in över det.
+  Det sker bara när spelet placerar väskorna, så de blev mindre när banken öppnade dem och inte
+  när de redan var öppna. Med ett osynligt bankfönster: efter `UpdateContainerFrameAnchors`
+  (`hooksecurefunc`) och när fönstret blir osynligt, räkna ut skalan utan banken – högsta
+  skalan ≤ 1 där `frame:GetHeight(true) <= (GetScreenHeight() - CONTAINER_OFFSET_Y) / skala`
+  – och sätt den, med punktens förskjutning gånger `gammal / ny`. Bevaka `GetContainerScale` i
+  `.wow-check/watch.txt`.
+- **Bankens platser** [spelet 2026-11-15]: flik 1 är själva banken (48 platser i spelet),
+  flikarna 2 till `C_Bank.FetchMaxNumBankTabs(typ)` är platser för bankväskor, köpta en i taget.
+  `C_Bank.FetchPurchasedBankTabData(typ)` tar med köpta platser utan väska (0 platser).
+  Flikens nummer = `tab.ID - Enum.BagIndex.CharacterBankTab_1 + 1`. Spelets namn och ikon är
+  platshållare ("Tab 1" och ett frågetecken) – visa "Bank" och väskans namn. Väskan själv ligger
+  i `Enum.BagIndex.Characterbanktab` på platsen = fliknumret: `ItemLocation:CreateFromBagAndSlot`,
+  `C_Container.PickupContainerItem` för att ta eller byta väska och `GameTooltip:SetBagItem` för
+  tooltipen (som spelets `BankItemButtonBagMixin`). Nästa plats kostar
+  `C_Bank.FetchNextPurchasableBankTabData(typ).tabCost` (koppar).
 - Stäng banken med `C_Bank.CloseBankFrame()`.
 - **Högerklick i väskan hos bankiren**: spelets klick skickar med vilken bank som visas,
   `C_Container.UseContainerItem(bag, slot, nil, BankFrame:GetActiveBankType(), false)`

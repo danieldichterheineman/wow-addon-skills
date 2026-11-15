@@ -182,6 +182,11 @@ Den ingår inte i själva pluginet när det installeras.
   Utvecklarinstruktioner ligger här, och `.claude/CLAUDE.md` importerar den här filen.
 
 ## Status
+- v0.14.2: lärdomar från Tidy Pack 1.2.0 (släppt och godkänd på CurseForge 2026-11-15).
+  `bags-and-bank.md`: butiksmarkeringen på egna rutor, bankfönstret osynligt i samma bildruta,
+  `GetContainerScale` som krymper väskorna vid banken, bankens platser och väskor (provat i
+  spelet). `building-blocks.md`: antal och pengar för alla karaktärer. `polish.md`: text i
+  samma rad som pengarna, tooltips med samma form, andra karaktärer i en tooltip.
 - v0.14.1: `check-game.mjs` räknar metoder som spelets egen kod anropar (`x:Namn(...)`) som
   befintliga, även när Blizzards dokumentation saknar dem, och visar dem under "ℹ BARA I
   SPELETS EGNA ANROP" (2026-11-15). Tidy Pack behöver inte längre sina `ignore`-rader för
