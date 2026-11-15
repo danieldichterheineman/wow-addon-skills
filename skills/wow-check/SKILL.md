@@ -126,7 +126,11 @@ Skriptet gör tre saker:
 1. **Finns allt?** Det räknar ut vilka av Blizzards filer spelversionen faktiskt laddar
    (TOC-filernas villkor, t.ex. `[AllowLoadGameType camelot]`) och letar där upp varje
    funktion, API, event, `Enum`, mall, ramtyp, typsnitt, hook och CVar som addonet
-   använder. Det som inte finns står under **✖ SAKNAS**.
+   använder. Det som inte finns står under **✖ SAKNAS**. En metod som Blizzards
+   dokumentation inte tar upp (t.ex. `GameTooltip:AddDoubleLine` och `:SetBagItem`) räknas
+   som befintlig om spelets egen kod anropar den med kolon (`x:Namn(...)`) i en av de
+   laddade filerna. Den står då under **ℹ BARA I SPELETS EGNA ANROP**, med var spelet
+   anropar den, och behöver ingen `ignore`-rad.
 2. **Vad har ändrats?** Varje sak får ett fingeravtryck av sin kod eller dokumentation.
    `--save` sparar dem i addonets `.wow-check/game-baseline.json`. Nästa körning jämför,
    och visar bara det som är borta eller ändrat – med raderna som skiljer:
@@ -149,8 +153,9 @@ Skriptet gör tre saker:
 
    För en bevakad fil visar rapporten vilka funktioner som är nya, borta eller ändrade.
    `ignore <namn>` tystar ett namn som inte kan finnas i spelets kod (ett annat addons
-   globala namn, eller en text som spelets Lua aldrig använder). Skriv filen på engelska
-   om repot är publikt.
+   globala namn, eller en text som spelets Lua aldrig använder, eller en metod som varken
+   står i dokumentationen eller anropas av spelet men fungerar i spelet). Skriv filen på
+   engelska om repot är publikt.
 
 Flaggor: `--list` skriver ut allt addonet använder och var i spelets kod det finns, och
 vilka anrop spelet märkt som skyddade eller begränsade. `--game forever|retail` väljer

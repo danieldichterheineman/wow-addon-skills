@@ -5,6 +5,8 @@
 // Skriptet gör tre saker:
 //   1. Finns allt? Varje funktion, event, mall, ram, enum och typsnitt som addonet använder
 //      letas upp i de filer som spelversionen faktiskt laddar (TOC-filernas villkor följs).
+//      En metod som Blizzards dokumentation inte tar upp räknas som befintlig om spelets egen
+//      kod anropar den (x:Namn(...)), och visas då på en egen rad.
 //   2. Vad har ändrats? Varje sak får ett fingeravtryck (en kontrollsumma av dess kod eller
 //      dokumentation). Fingeravtrycken sparas i addonets mapp, i .wow-check/game-baseline.json.
 //      Nästa gång jämförs de, och skriptet visar bara det som är nytt, borta eller ändrat.
@@ -411,10 +413,12 @@ function loadedFiles(addonsFolder, game) {
 
 // Alla namngivna definitioner i en Lua-fil: funktioner (function A.B:C) och tilldelningar
 // (A.B = ...). "top" är sant för satser direkt i filen, som bevakningen av hela filer delar
-// upp filen efter.
+// upp filen efter. "methodCalls" är filens anrop med kolon (x:Namn(...)), som visar vilka
+// metoder spelets egen kod använder – även widgetmetoder som dokumentationen inte tar upp.
 function luaDefinitions(text) {
   const tree = parseLua(text);
   const definitions = [];
+  const methodCalls = [];
   const topLevel = new Set(tree.body);
   const lineAt = (node) => node.loc.start.line;
   const add = (node, chain, isLocalStatement) => {
@@ -439,8 +443,12 @@ function luaDefinitions(text) {
     } else if (node.type === "LocalStatement" && topLevel.has(node)) {
       for (const variable of node.variables) add(node, { parts: [variable.name], isLocal: true }, true);
     }
+    if (/^(Call|StringCall|TableCall)Expression$/.test(node.type) &&
+        node.base.type === "MemberExpression" && node.base.indexer === ":") {
+      methodCalls.push({ name: node.base.identifier.name, line: lineAt(node) });
+    }
   });
-  return definitions;
+  return { definitions, methodCalls };
 }
 
 // Alla element med name="..." i en XML-fil, med var de börjar och slutar.
@@ -519,6 +527,7 @@ function buildIndex(files, { includeFile = () => true } = {}) {
     lua: new Map(), // "A.B.C" → [{ file, line, text, isFunction }]
     luaLocal: new Map(), // samma sak för filernas lokala tabeller och funktioner (bara för bevakning)
     methodNames: new Map(), // "C" → antal definitioner av något:C
+    calledMethods: new Map(), // "C" → { file, line, count }: spelets egna anrop x:C(...)
     xml: new Map(), // namn → [{ file, line, text, tag, inherits, mixins, virtual, intrinsic }]
     parentKeys: new Set(),
     mixinParents: new Map(), // mixin → [mixins den bygger på]
@@ -534,6 +543,11 @@ function buildIndex(files, { includeFile = () => true } = {}) {
   const push = (map, key, value) => {
     if (!map.has(key)) map.set(key, []);
     map.get(key).push(value);
+  };
+  const called = (name, file, line) => {
+    const entry = index.calledMethods.get(name);
+    if (entry) entry.count += 1;
+    else index.calledMethods.set(name, { file, line, count: 1 });
   };
   const pieces = [];
   for (const { rel, text } of files) {
@@ -557,13 +571,15 @@ function buildIndex(files, { includeFile = () => true } = {}) {
     pieces.push(text);
     if (/\.lua$/i.test(rel)) {
       let definitions;
+      let methodCalls;
       try {
-        definitions = luaDefinitions(text);
+        ({ definitions, methodCalls } = luaDefinitions(text));
       } catch {
         index.unparsed.push(rel);
         continue;
       }
       index.luaParts.set(rel, definitions);
+      for (const call of methodCalls) called(call.name, rel, call.line);
       for (const definition of definitions) {
         const last = definition.name.slice(definition.name.lastIndexOf(".") + 1);
         if (definition.name.includes(".") && definition.isFunction) {
@@ -588,6 +604,11 @@ function buildIndex(files, { includeFile = () => true } = {}) {
         });
       }
       for (const match of text.matchAll(/\sparent(?:Key|Array)\s*=\s*"([^"]+)"/g)) index.parentKeys.add(match[1]);
+      // Skripten i XML (<OnLoad> m.fl.) läses inte av tolkaren, så anropen letas upp i texten.
+      for (const match of text.matchAll(/:([A-Za-z_]\w*)\s*\(/g)) {
+        const known = index.calledMethods.has(match[1]);
+        called(match[1], rel, known ? 0 : text.slice(0, match.index).split("\n").length);
+      }
     }
   }
   index.allText = pieces.join("\n");
@@ -676,6 +697,12 @@ function resolver(index) {
   const found = (kind, level, definitions, extra = {}) => ({ status: "ok", kind, level, definitions, ...extra });
   const exists = (kind) => ({ status: "ok", kind, level: "none", definitions: [] });
   const missing = (kind, note) => ({ status: "missing", kind, level: "none", definitions: [], note });
+  // En metod som dokumentationen inte tar upp men som spelets egen kod anropar (x:Namn(...)).
+  // Den räknas som befintlig, och rapporten visar var spelet anropar den.
+  const calledOnly = (kind, name) => {
+    const call = index.calledMethods.get(name);
+    return call ? { status: "ok", kind, level: "none", definitions: [], calledOnly: call } : null;
+  };
 
   // Metoden M på det globala objektet owner: egen definition, mixin, widget-API eller fält.
   function member(owner, name, level) {
@@ -690,7 +717,8 @@ function resolver(index) {
     if (index.methodNames.has(name)) return exists("metod");
     const used = new RegExp(`(?<![\\w])${escapeRegExp(owner)}[.:]${escapeRegExp(name)}(?![\\w])`).test(index.allText) ||
       new RegExp(`\\bself[.:]${escapeRegExp(name)}(?![\\w])`).test(index.allText);
-    return used ? exists("fält") : missing("medlem", `${owner} har ingen medlem ${name} i spelets kod`);
+    if (used) return exists("fält");
+    return calledOnly("metod", name) || missing("medlem", `${owner} har ingen medlem ${name} i spelets kod`);
   }
 
   return {
@@ -734,7 +762,8 @@ function resolver(index) {
     },
     method(name) {
       if (index.widgetMethods.has(name) || index.methodNames.has(name)) return exists("metod");
-      return missing("metod", "finns varken som widgetmetod eller i någon av spelets tabeller");
+      return calledOnly("metod", name) ||
+        missing("metod", "finns varken som widgetmetod, i någon av spelets tabeller eller i spelets egna anrop");
     },
     event(name) {
       const blocks = index.events.get(name);
@@ -785,7 +814,7 @@ function resolver(index) {
       if (candidates.length > 3 || index.widgetMethods.has(method) || index.methodNames.has(method)) {
         return { ...exists("hook"), note: "metoden finns i flera tabeller – lägg rätt i watch.txt för att bevaka den" };
       }
-      return missing("hook", "ingen metod med det namnet i spelets kod");
+      return calledOnly("hook", method) || missing("hook", "ingen metod med det namnet i spelets kod");
     },
     // En rad i watch.txt som är ett namn: funktion, metod, mall, ram, event eller API.
     watched(name) {
@@ -1180,7 +1209,8 @@ function checkGame(gameKey) {
       const { result } = entry;
       const status = result.status === "ok" ? "✔" : result.status === "missing" ? "✖" : "?";
       const at = result.definitions.length > 0 ? `  → ${place(result.definitions[0])}` +
-        (result.definitions.length > 1 ? ` (+${result.definitions.length - 1})` : "") : "";
+        (result.definitions.length > 1 ? ` (+${result.definitions.length - 1})` : "")
+        : result.calledOnly ? `  → anropas i ${place(result.calledOnly)} (inte i dokumentationen)` : "";
       console.log(`  ${status} ${result.kind}  ${entry.label}${at}  [${where(entry.uses)}]`);
     }
   }
@@ -1199,6 +1229,15 @@ function checkGame(gameKey) {
   if (unknown.length > 0) {
     console.log(`\n? GÅR INTE ATT KONTROLLERA HÄR (${unknown.length}):`);
     for (const entry of unknown) console.log(`  ${entry.result.kind}  ${entry.label}  [${where(entry.uses)}]\n      ${entry.result.note}`);
+  }
+  // Metoder som bara syns i spelets egna anrop: de finns, men inte i dokumentationen.
+  const calledOnly = all.filter((entry) => entry.result.calledOnly);
+  if (calledOnly.length > 0) {
+    console.log(`\nℹ BARA I SPELETS EGNA ANROP (${calledOnly.length}) – finns inte i spelets dokumentation, men spelets kod anropar dem, så de räknas som befintliga:`);
+    for (const entry of calledOnly) {
+      const { count } = entry.result.calledOnly;
+      console.log(`  ${entry.label}  → ${place(entry.result.calledOnly)}${count > 1 ? ` (+${count - 1} anrop)` : ""}  [${where(entry.uses)}]`);
+    }
   }
 
   // Anrop som spelet begränsar – bra att känna till vid fel om blockerade handlingar.

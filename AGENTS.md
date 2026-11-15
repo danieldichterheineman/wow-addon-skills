@@ -140,6 +140,17 @@ Den ingår inte i själva pluginet när det installeras.
   12.1.5 och Forever 1.60.1, och `--fetch` från noll (ungefär 60 MB, 7 sekunder).
   Kan inte se: bilder (atlas), fält på tabeller som en funktion lämnar tillbaka, ändrat
   beteende i spelets motor.
+  Metoder utan dokumentation (2026-11-15): en metod som inte står i Blizzards genererade
+  dokumentation räknas som befintlig om spelets egen kod anropar den med kolon
+  (`x:Namn(...)`, `x:Namn"..."`, `x:Namn{...}`) i de laddade filerna – i Lua läses anropen ur
+  tolkarens träd, i XML:s skript ur texten. Gäller `:Namn` på lokala variabler, medlemmar
+  på spelets globala objekt och hooks på lokala ramar. Sådana metoder visas under
+  "ℹ BARA I SPELETS EGNA ANROP" med första stället och antalet anrop, och får inget
+  fingeravtryck. Bakgrund: `GameTooltip:SetBagItem` och `:AddDoubleLine` flaggades som
+  saknade i Tidy Pack 1.2.0. Provat: Tidy Pack utan sina två `ignore`-rader (0 saknas, båda
+  under ℹ), påhittade metoder (`:Namn`, `GameTooltip.Namn`, hook) rapporteras fortfarande,
+  och testaddonet från mallarna ger samma resultat som förut mot retail 12.1.5 (70783) och
+  Forever 1.60.1 (70938).
 - Taint-kontroller i `check-addon.mjs` (2026-11-14): varning för `OpenAllBags`,
   `ToggleAllBags`, `OpenBag`, `ToggleBag`, `OpenBackpack`, `ToggleBackpack`,
   `StaticPopup_Show`, `StaticPopupDialogs`, `HelpTip:Show`, `RegisterGameMenuEscHandler`,
@@ -171,6 +182,10 @@ Den ingår inte i själva pluginet när det installeras.
   Utvecklarinstruktioner ligger här, och `.claude/CLAUDE.md` importerar den här filen.
 
 ## Status
+- v0.14.1: `check-game.mjs` räknar metoder som spelets egen kod anropar (`x:Namn(...)`) som
+  befintliga, även när Blizzards dokumentation saknar dem, och visar dem under "ℹ BARA I
+  SPELETS EGNA ANROP" (2026-11-15). Tidy Pack behöver inte längre sina `ignore`-rader för
+  `SetBagItem` och `AddDoubleLine`.
 - v0.14.0: språk och översättning från Tidy Pack (2026-11-15). Ny guide
   `wow-maintain/references/translations.md` (spelets elva språk, hur texterna byggs, regler för
   texterna, språkval i en meny med Reload Now, typsnitt, översättning och kontroll). Nytt skript

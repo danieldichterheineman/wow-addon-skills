@@ -27,6 +27,7 @@ uppdateras inom ett dygn efter varje bygge). Skriptet och alla flaggor beskrivs 
 | ⚠ DEFINITIONEN ÄR BORTA | Namnet nämns fortfarande, men koden eller dokumentationen är borta. Ofta ett API som är på väg bort. Slå upp det med `wow-api-lookup`. |
 | ⚠ ÄNDRAT I SPELET | Läs varje ändring (raderna med `-` och `+`) och bedöm – steg 2. |
 | ℹ Ändrad kod i funktioner som addonet bara anropar | Oftast ofarligt. Läs med `--full` om funktionen är central för addonet. |
+| ℹ BARA I SPELETS EGNA ANROP | Metoden står inte i Blizzards dokumentation, men spelets kod anropar den – den finns. Inget att göra. |
 | "Spelet är version X (Interface N), men TOC-filen har M" | Interface-numret ska bytas – steg 3. |
 
 **Saknas `.wow-check/`** (ett äldre addon, eller ett som inte gjorts med pluginet): kör
