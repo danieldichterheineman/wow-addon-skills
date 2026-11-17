@@ -356,6 +356,53 @@ function checkGlobalsFromTree(path, tree, context) {
   visit(tree.body);
 }
 
+// Hittar namn som läses som globaler men deklareras med local längre ner i filen, t.ex. en
+// funktion som anropar hjälpfunktionen updateMarker innan raden "local function updateMarker".
+// Lua bestämmer vid kompileringen om ett namn är lokalt: allt ovanför deklarationen läser den
+// globala variabeln, som är nil i spelet. Felet syns först när koden körs.
+function checkEarlyLocals(path, tree) {
+  // Deklarationer på filens översta nivå: namn → rader där de deklareras.
+  const declarations = new Map();
+  const declare = (identifier) => {
+    if (!identifier || identifier.type !== "Identifier") return;
+    if (!declarations.has(identifier.name)) declarations.set(identifier.name, []);
+    declarations.get(identifier.name).push(identifier.loc.start.line);
+  };
+  for (const statement of tree.body) {
+    if (statement.type === "LocalStatement") statement.variables.forEach(declare);
+    else if (statement.type === "FunctionDeclaration" && statement.isLocal) declare(statement.identifier);
+  }
+  if (declarations.size === 0) return;
+
+  const reported = new Set();
+  const visit = (node, skip) => {
+    if (Array.isArray(node)) {
+      node.forEach((child) => visit(child, skip));
+      return;
+    }
+    if (!node || typeof node !== "object") return;
+    // Tilldelningar till globaler rapporteras redan av checkGlobalsFromTree.
+    if (node.type === "Identifier" && node.isLocal === false && !skip.has(node)) {
+      const line = node.loc.start.line;
+      const later = (declarations.get(node.name) || []).find((declared) => declared > line);
+      const key = `${node.name}:${line}`;
+      if (later && !reported.has(key)) {
+        reported.add(key);
+        report("warning", path, line,
+          `"${node.name}" används innan den lokala deklarationen på rad ${later} och är nil i spelet ` +
+          `– deklarera den högre upp eller som \`local ${node.name}\` först.`);
+      }
+    }
+    const targets = new Set();
+    if (node.type === "AssignmentStatement") node.variables.forEach((variable) => targets.add(variable));
+    if (node.type === "FunctionDeclaration" && node.identifier) targets.add(node.identifier);
+    for (const [key, value] of Object.entries(node)) {
+      if (key !== "loc" && key !== "range" && value && typeof value === "object") visit(value, targets);
+    }
+  };
+  visit(tree.body, new Set());
+}
+
 // Standardbiblioteken i Lua 5.1. De är inte WoW-API:er och listas inte av --apis.
 const LUA_BUILTINS = new Set([
   "assert", "collectgarbage", "error", "getfenv", "getmetatable", "ipairs", "load", "loadstring",
@@ -650,6 +697,7 @@ function checkLua(path, context) {
   if (tree) {
     // Bibliotek i Libs/ definierar globaler med flit (t.ex. LibStub) och kontrolleras inte.
     if (!isLibrary) checkGlobalsFromTree(path, tree, context);
+    if (!isLibrary) checkEarlyLocals(path, tree);
     if (context.apis) collectApis(path, tree, context.apis);
     if (!isLibrary) {
       collectNames(path, tree, context.ownNames);

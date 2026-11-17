@@ -151,6 +151,13 @@ Den ingår inte i själva pluginet när det installeras.
   under ℹ), påhittade metoder (`:Namn`, `GameTooltip.Namn`, hook) rapporteras fortfarande,
   och testaddonet från mallarna ger samma resultat som förut mot retail 12.1.5 (70783) och
   Forever 1.60.1 (70938).
+- Lokala namn som används för tidigt (`check-addon.mjs`, 2026-11-17): en läsning av ett globalt
+  namn som deklareras med `local`/`local function` på filens översta nivå längre ner ger en
+  varning med raden för deklarationen. Tilldelningar räknas inte (de varnas redan som globaler),
+  och bara deklarationer på översta nivån jämförs. Bakgrund: `canUseNavigation` och
+  `updateSelectionMarker` i Tidy Packs `Gamepad.lua` (2026-11-17) som bara `check-game.mjs`
+  hittade av en slump. Provat: mallarna och Tidy Pack ger 0 varningar, en kopia med felet ger
+  varningen.
 - Taint-kontroller i `check-addon.mjs` (2026-11-14): varning för `OpenAllBags`,
   `ToggleAllBags`, `OpenBag`, `ToggleBag`, `OpenBackpack`, `ToggleBackpack`,
   `StaticPopup_Show`, `StaticPopupDialogs`, `HelpTip:Show`, `RegisterGameMenuEscHandler`,
@@ -182,6 +189,8 @@ Den ingår inte i själva pluginet när det installeras.
   Utvecklarinstruktioner ligger här, och `.claude/CLAUDE.md` importerar den här filen.
 
 ## Status
+- v0.14.3: `check-addon.mjs` varnar när ett namn används innan sin `local`-deklaration längre ner
+  i samma fil (2026-11-17, felet från Tidy Packs `Gamepad.lua`).
 - v0.14.2: lärdomar från Tidy Pack 1.2.0 (släppt och godkänd på CurseForge 2026-11-15).
   `bags-and-bank.md`: butiksmarkeringen på egna rutor, bankfönstret osynligt i samma bildruta,
   `GetContainerScale` som krymper väskorna vid banken, bankens platser och väskor (provat i

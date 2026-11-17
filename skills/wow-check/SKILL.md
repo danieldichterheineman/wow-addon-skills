@@ -73,8 +73,13 @@ tips. Skälen och vad man gör i stället står i skillen `wow-combat-and-taint`
 Skriptet läser Lua-koden med tolkaren luaparse (`scripts/vendor/luaparse.cjs`), som
 följer samma grammatik som WoW (Lua 5.1). Därför hittar det syntaxfel – t.ex. ett `end`
 som saknas, ett felstavat ord eller en text utan slutcitattecken – och varje tilldelning
-till en global variabel, exakt och med radnummer. Det kör inte koden: logiska fel och
-fel användning av API:er syns först i spelet.
+till en global variabel, exakt och med radnummer. Det varnar också när ett namn används
+innan raden där det deklareras med `local` längre ner i samma fil (t.ex. en funktion som
+anropar `local function updateMarker` som står under den). Koden går att läsa, men Lua
+läser då den globala variabeln, som är nil i spelet. Rätta genom att flytta deklarationen
+högre upp, eller skriv `local updateMarker` överst och `updateMarker = function(...)`
+längre ner. Det kör inte koden: logiska fel och fel användning av API:er syns först i
+spelet.
 
 Kör skriptet igen efter rättningarna, tills det inte hittar några fel.
 
