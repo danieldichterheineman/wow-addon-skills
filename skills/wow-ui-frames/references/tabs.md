@@ -90,5 +90,87 @@ end
 - **Flikar på spelets eget fönster** (som i Tidy Pack) hänger ovanför fönstrets kant. Lägg
   dem till höger om fönstrets porträtt eller ikon, och kontrollera med en skärmbild att de
   inte täcker titeln.
-- **Handkontroll**: flikarna är vanliga knappar. Prova att markören når dem. Ge annars
-  samma val i en meny (se `menus.md`) som reserv.
+- **Handkontroll**: flikarna är vanliga knappar. Prova att markören når dem. Se nästa
+  avsnitt.
+
+## Handkontroll: flikar och D-pad (WoW Forever)
+
+Från Tidy Pack 1.3.0 (2026-11-28, bygge 1.60.1.71139). Reglerna bakom står i
+`../../wow-combat-and-taint/references/gamepad-cursor.md`.
+
+### Flikar som byter under markören
+
+Med handkontroll har addonets egna knappar inget A (spelets bindningar gäller bara spelets
+rutor), så en flik byts bäst när markören flyttas till den: haka på
+`SmartNavigation:SelectButton` och byt vy en bildruta senare, med flikens ljud.
+
+Fällan: spelets `TabSystemButtonArtMixin:SetTabSelected` stänger av den valda fliken
+(`SetEnabled(false)`) och sätter på de andra, och knappen under markören får aldrig stängas
+av eller på. Dela därför upp valet:
+
+- Medan markören står på en flik: rita bara om flikarnas utseende, utan `SetEnabled`.
+- När markören har lämnat flikarna: gör spelets vanliga val (`SetTabVisuallySelected`).
+
+```lua
+-- Ritar flikraden som om tabID vore vald – samma som spelets SetTabSelected, men utan SetEnabled.
+local function drawTabs(tabSystem, count, tabID)
+    for id = 1, count do
+        local tab = tabSystem:GetTabButton(id)
+        local selected = id == tabID
+        tab.Left:SetShown(not selected)
+        tab.Middle:SetShown(not selected)
+        tab.Right:SetShown(not selected)
+        tab.LeftActive:SetShown(selected)
+        tab.MiddleActive:SetShown(selected)
+        tab.RightActive:SetShown(selected)
+        local font = selected and tab.selectedFontObject or tab.unselectedFontObject
+        tab:SetNormalFontObject(font)
+        tab:SetDisabledFontObject(font) -- den förra fliken är fortfarande avstängd
+        tab.Text:SetPoint("CENTER", tab, "CENTER", 0, tab:GetTextYOffset(selected))
+    end
+end
+```
+
+Utan `drawTabs` stod den förra fliken kvar som gul medan den nya visades [spelet 2026-11-28].
+Rättningen är inte provad i spelet än. Fyrkantiga flikar (`squareMode`) har andra texturer –
+läs `SetTabSelected` i `TabSystemTemplates.lua`.
+
+### D-pad i rader
+
+Spelets fria styrning väljer den närmaste knappen inom 45° från riktningen
+(`DEFAULT_DIRECTION_BUFFER` i `SmartNavigation.lua`). I ett vanligt rutnät fungerar det, men
+med grupper sida vid sida och rader av olika längd hoppade markören snett, upp en rad, över
+en rad eller ingenstans [spelet, Tidy Pack 2026-11-28]. Lös det med spelets egna hopp
+(`SmartNavigation_AddJumpNavigationOverride`, som spelets questlista och brevlåda också
+använder):
+
+- Höger/vänster: nästa/föregående ruta i raden, sedan vidare till nästa/föregående rad.
+  `true` som mål betyder "gör ingenting" (spelets `SmartNavigation_AddIgnoreInputNavigationOverride`)
+  – för höger på sista rutan och vänster på första.
+- Ned/upp: raden direkt under/över, rutan närmast i sidled.
+- Upp från översta raden och ned från nedersta: `SmartNavigation_ClearJumpNavigationOverridesInDirection`,
+  så att den fria styrningen når flikar, knappar i huvudet och raden längst ned.
+- Enstaka hopp som den fria styrningen missar läggs till för hand (Tidy Pack: höger från
+  sista fliken till kugghjulet, ned från en flik till första rutan).
+
+```lua
+-- rows = { { knapp, knapp, … }, … } uppifrån och ned, efter varje utläggning. Bara utanför strid.
+local sent = setmetatable({}, { __mode = "k" }) -- det som redan skickats, per knapp
+
+local function send(button, dirKey, wanted) -- wanted: en knapp, true (ingenting) eller nil (fri styrning)
+    sent[button] = sent[button] or {}
+    if sent[button][dirKey] == wanted then
+        return -- varje ändring är ett anrop till spelet; skicka bara det som ändrats
+    end
+    local direction = SMART_NAV_INPUT_DIRECTION[dirKey:upper()]
+    if wanted == nil then
+        SmartNavigation_ClearJumpNavigationOverridesInDirection(button, direction)
+    else
+        SmartNavigation_AddJumpNavigationOverride(button, direction, wanted) -- aldrig en funktion
+    end
+    sent[button][dirKey] = wanted
+end
+```
+
+Räkna ut ned/upp med rutornas mitt (`GetCenter`). Efter en utläggning i strid gäller de gamla
+raderna tills striden är slut. Byggt efter en skiss, inte provat i spelet än.

@@ -96,6 +96,17 @@ funktioner, en per bild, och en kort rubrik på engelska till varje.
   "Screen Shot" under Esc → Options → Keybindings). Bilderna hamnar i spelmappens
   `Screenshots`, t.ex. `/Applications/World of Warcraft/_retail_/Screenshots` eller
   `_forever_/Screenshots`.
+- **På en Mac** (Tidy Pack 1.3.0, 2026-11-28):
+  - Använd inte spelets `Screenshot()` via `/run`. Spelet frågar då "Allow custom scripts?"
+    – be användaren svara **No** och ta bilden på sättet nedan.
+  - Cmd+Skift+3 tar hela skärmen och fungerar alltid. Beskär sedan med `sips`, som finns på
+    varje Mac: `sips -c <höjd> <bredd> --cropOffset <y> <x> bild.png --out <Addon>-1-bags.png`
+    (först höjd, sedan bredd). Titta på den beskurna bilden innan den visas.
+  - I fönsterläge begränsar fönstrets upplösning hur stor bilden blir (Tidy Packs bilder blev
+    ca 930 × 600). Vill användaren ha större bilder: helskärm, eller ett större fönster under
+    Esc → Options → Graphics.
+  - Spara bilderna i addonets `.design/curseforge/`, som aldrig följer med i paketet, med
+    nummer i namnet i den ordning de ska visas.
 - Beskära går bra. Bilder som ändrats med AI och kan ge fel bild av addonet ska märkas.
 - Be gärna att få se bilderna innan de laddas upp.
 

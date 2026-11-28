@@ -74,6 +74,48 @@ Settings.OpenToCategory(subcategory:GetID())
   `hooksecurefunc(ChatFrameUtil, "InsertLink", function(text) ... end)` – kontrollera
   att `ChatFrameUtil.InsertLink` finns, och gör bara något när ditt fält har fokus.
 
+## Inställningssidor som spelets egna (Tidy Pack 1.3.0, 2026-11-28)
+
+Kontrollerat i grenen `forever` (1.60.1.71139), byggt i Tidy Pack 1.3.0. Användaren har sett
+sidorna men inte provat allt med handkontroll än.
+
+- **Alla inställningar på spelets sida fungerar med handkontroll.** Markören når spelets
+  rader (rullistor, bockrutor, knappar), så en sida med spelets vanliga rader
+  (`Settings.RegisterVerticalLayoutCategory`, `Settings.RegisterAddOnSetting`) ersätter en
+  egen inställningsruta i addonets fönster. Addonet öppnar den aldrig med handkontroll (se
+  `wow-combat-and-taint`); skriv var den finns.
+- **En knapp i kontrollernas kolumn**, t.ex. Reload Now direkt under en språklista:
+  `CreateSettingsButtonInitializer(" ", L["Reload Now"], onClick, nil, false)` – namnet `" "`
+  (ett mellanslag) ger en tom etikett till vänster och knappen i mitten. Med `""` hamnar
+  knappen under etiketten (`SettingsButtonControlMixin:Init`). Koppla den till listan med
+  `reload:SetParentInitializer(list, function() return behövs end)`.
+- **Rader som bara ska synas ibland**: `initializer:AddShownPredicate(function() return … end)`.
+  Spelet frågar igen varje gång sidan visas – t.ex. rader som bara gäller musen
+  (`not InputUtil.IsGamepadUIEnabled()`), eller en rad per sparad karaktär som försvinner när
+  den glöms.
+- **Stäng aldrig inställningarna från addonets kod** (`SettingsPanel:Close`,
+  `HideUIPanel(SettingsPanel)`). `SettingsPanelMixin:Close` sparar alla ändrade inställningar
+  och tangentbindningar (`ExitWithCommit`), eller visar spelets `StaticPopup` om något inte är
+  tillämpat – i addonets namn (`Blizzard_SettingsPanel.lua` rad 256) [källkod]. Be spelaren
+  stänga själv.
+
+### Egna undersidor i spelets layout
+
+En sida från `Settings.RegisterCanvasLayoutSubcategory` är tom. Så här ser spelets egna sidor
+ut, mätt i spelets kod och på skärmbilder (Tidy Pack 2026-11-28):
+
+| Del | Värde |
+|---|---|
+| Titel | `GameFontHighlightHuge`, `SetPoint("TOPLEFT", 7, -22)` |
+| Linje under titeln | `SetAtlas("Options_HorizontalDivider", true)`, `SetPoint("TOP", 0, -50)` |
+| Rubrik för ett avsnitt | `GameFontHighlightLarge` (vit), 7 in, i en rad som är 45 hög (texten 16 ned) |
+| Etikett | `GameFontNormal` (guld), 37 in, rader 26 höga |
+| Kontroll (knapp, fält, lista) | vänsterkanten 80 till vänster om mitten: `SetPoint("LEFT", page, "TOP", -80, 0)` |
+| Knapp på egen rad | 200 bred, 22 hög |
+
+Första rubriken under linjen står 56 + 16 ned. Lägg en liten logga eller liknande på titelns
+rad, ovanför linjen, med samma högerkant som huvudsidans knapp Defaults.
+
 ## Egna sidor med flera rader och en detaljlista
 
 En sida som listar dina egna saker (t.ex. grupper) och visar innehållet i den valda raden byggs

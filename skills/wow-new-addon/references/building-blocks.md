@@ -182,6 +182,30 @@ om addonet kan ha ett eget fönster. Kontrollerat i grenen `forever` i `Gethe/wo
   väskorna man bär (`GamepadBagBar`, från `Blizzard_MainMenuBarBagButtons/Camelot/`) i
   rutnätet, och nyckelringen när inställningen `showKeyring` är på. Prova addonet med både
   mus och handkontroll.
+- **Markören i detalj** (egna fält, D-pad i rader, LB/RB, menyer): se
+  `../../wow-combat-and-taint/references/gamepad-cursor.md` och flikarna i
+  `../../wow-ui-frames/references/tabs.md`.
+- **Glöden runt fönstret följer ramens form** [spelet 2026-11-28, Tidy Pack 1.3.0]. Fönstret
+  som har markören får en glöd (`frame.FrameGlow`, `FrameGlowMixin` i
+  `Blizzard_SharedXMLBase/FocusEffects.lua`) vars bild och läge väljs efter `layoutType`.
+  Väskfönstrets (`HeldBagLayout`) har hörnet för den runda ikonen. Tar addonet bort
+  porträttet syns glödens kant ensam bredvid titeln. Byt bilden till den för ramar utan
+  porträtt och flytta den – bara bild och läge, spelet visar och döljer den själv:
+  ```lua
+  local glow = frame.FrameGlow
+  if glow and glow.GlowTexture and frame.NineSlice then
+      glow.GlowTexture:SetAtlas("gamepad-uiframemetal-focus") -- ButtonFrameTemplateNoPortrait
+      glow:ClearAllPoints()
+      glow:SetPoint("TOPLEFT", frame.NineSlice, "TOPLEFT", -10, 14)     -- flytta lika mycket som ramens hörn
+      glow:SetPoint("BOTTOMRIGHT", frame.NineSlice, "BOTTOMRIGHT", 14, -14)
+  end
+  ```
+- **Sökrutans knappbild blir kvar** [spelet 2026-11-28]. Med handkontroll visar väskfönstret
+  en bild av knappen som hoppar till sökrutan (`SearchBoxIcon` i `ContainerFrame.xml`) till
+  vänster om sökrutan. Flyttar eller döljer addonet sökrutan står bilden ensam kvar. Gör den
+  osynlig med `frame.SearchBoxIcon:SetAlpha(0)` – inte `Hide`, för spelet visar den igen; knappen
+  fungerar som förut. Leta efter fler sådana bilder när addonet flyttar delar av spelets
+  fönster, och be om en skärmbild med handkontroll.
 
 ## Föremål, väskor och handlare
 

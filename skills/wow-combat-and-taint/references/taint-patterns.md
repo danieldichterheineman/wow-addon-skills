@@ -139,6 +139,8 @@ inställningar, och ramar som blir skyddade för att en säker knapp sitter i de
   falskt. I strid: vänta på `ADDON_RESTRICTION_STATE_CHANGED` eller `PLAYER_REGEN_ENABLED`.
   Under själva eventet svarar spelet ännu att ingen spärr gäller – kontrollera en bildruta
   senare.
+- **Resten om markören** – egna fält på knappar, hopp för D-paden, menyer, LB/RB och
+  `GetBagID` – står i `gamepad-cursor.md` (Tidy Pack 1.3.0, 2026-11-28).
 
 ## 9. Anrop som kräver ett klick från spelaren
 

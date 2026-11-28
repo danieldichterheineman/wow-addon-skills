@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "wow-addon-skills",
   "displayName": "WoW Addon Skills",
-  "version": "0.14.3",
+  "version": "0.15.0",
   "description": "Regler och skills för att bygga World of Warcraft-addons med AI-agenter.",
   "author": {
     "name": "Daniel Dichter Heineman"

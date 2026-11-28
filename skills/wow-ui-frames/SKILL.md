@@ -44,7 +44,10 @@ annan spelversion.
 | En egen sida i inställningarna (t.ex. en lista) | `Settings.RegisterCanvasLayoutSubcategory` | `references/lists-and-settings.md` |
 | Tangentbindningar | `Bindings.xml` och en namngiven ram | `references/lists-and-settings.md` |
 | Renare utseende: bakgrund, tomt läge, synlig meny på varje rad, luft | `InsetFrameTemplate`, `DropdownButton`, spelets typsnitt | `references/polish.md` |
+| Flikar och D-pad med handkontroll (WoW Forever) | `SmartNavigation_AddJumpNavigationOverride`, flikar utan `SetEnabled` under markören | `references/tabs.md` |
+| En inställningssida som ser ut som spelets egna | Titel, linje, rubriker och kolumner som spelets; `AddShownPredicate` | `references/lists-and-settings.md` |
 | Ett eget flyttbart fönster | `Window.lua.template` i `wow-new-addon` | `../wow-new-addon/SKILL.md` |
+| Flytta ett av spelets fönster (t.ex. väskorna) | Handtag över titelraden, platsen sätts tillbaka efter `UpdateContainerFrameAnchors` | `references/polish.md` |
 | Ändra ett av spelets fönster | `hooksecurefunc` | `../wow-new-addon/references/building-blocks.md` |
 
 Finns önskemålet inte i tabellen: leta i Blizzards kod efter ett fönster i spelet som gör

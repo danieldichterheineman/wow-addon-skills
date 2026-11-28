@@ -29,6 +29,7 @@ Filer i den här skillen:
 | `references/taint-patterns.md` | Innan du rör något av spelets fönster, och när spelet har blockerat något |
 | `references/secure-buttons.md` | När addonet behöver en knapp som gör något skyddat (öppna väskan, använda en sak) |
 | `references/bags-and-bank.md` | När addonet rör väskor, bank, reagensväskan eller rutor för saker |
+| `references/gamepad-cursor.md` | När addonet ska fungera med handkontroll i WoW Forever (markören, LB/RB, D-pad) |
 
 ## Så fungerar det
 
@@ -68,8 +69,11 @@ Filer i den här skillen:
 6. **Egna rutor för saker** byggs av spelets mall `ContainerFrameItemButtonTemplate` med
    väskans nummer på föräldern (`SetID`) – inte med egna klickfunktioner som anropar
    `C_Container.UseContainerItem`.
-7. **Med handkontroll (WoW Forever)**: stäng inte av spelets rutor, lägg inga egna
-   knappbindningar, och anropa markörens funktioner bara utanför strid.
+7. **Med handkontroll (WoW Forever)**: stäng aldrig av eller på knappen under markören,
+   skriv inga egna fält på knappar som markören når, lägg inga egna knappbindningar, öppna
+   ingen meny från addonets kod, och sätt markörens värden bara med `SmartNavigation_*`
+   utanför strid – hopp med knappar, aldrig med funktioner
+   (`references/gamepad-cursor.md`).
 8. **Vänta in stridens slut** (`PLAYER_REGEN_ENABLED`) för allt som inte får göras i
    strid, med en enda lyssnare som registreras en gång.
 9. **Varje sådant val skrivs i addonets `AGENTS.md`** med skälet, och spelets funktioner
@@ -88,6 +92,7 @@ Filer i den här skillen:
 | Visa tips som pekar på något | Egna ramar av `HelpTipTemplate` | `../wow-ui-frames/references/dialogs.md` |
 | Stänga ett eget fönster med Esc | `tinsert(UISpecialFrames, namn)` | `../wow-ui-frames/references/dialogs.md` |
 | Reagera när spelet lägger ut ett fönster | `hooksecurefunc(ram, "Metod", funktion)` | `../wow-new-addon/references/building-blocks.md` |
+| Styra handkontrollens markör (D-pad i rader, dölja ramar, LB/RB) | `SmartNavigation_AddJumpNavigationOverride` och `SmartNavigation_MarkFrameIgnored` utanför strid | `references/gamepad-cursor.md` |
 | Radera, sälja eller använda en sak åt spelaren | Bara i ett klick från spelaren – se tabellen över föremål | `../wow-new-addon/references/building-blocks.md` |
 
 ## Verktygen

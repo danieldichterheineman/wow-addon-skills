@@ -163,3 +163,39 @@ Namn i klassfärg (`C_ClassColor.GetClassColor(klass):WrapTextInColorCode(namn)`
 `GameTooltip:AddDoubleLine`, den man spelar först, sedan flest överst, högst 8 rader, en rad
 "+N more characters" och en total sist. Visa inget extra när bara den egna karaktären har saken.
 
+
+## Lärdomar från Tidy Pack 1.3.0 (2026-11-28, 1.60.1.71139)
+
+### En rad längst ned med text, ikoner och pengar
+Ögat läser raden efter mitten på det som är störst. Ställ allt på samma höjd: räkna ut radens
+mitt, och lägg varje del så att dess egen mitt hamnar där – en ikon med ett antal under räknas
+som ikon och antal tillsammans. I Tidy Pack hamnade texten "N free", väskikonerna och pengarna
+1 enhet över radens mitt; pengarna lyftes 3 enheter, och rutorna ovanför räknades 3 enheter
+mindre från pengarna, så att de stod kvar och fönstret behöll sin höjd. Mät på en skärmbild
+efter varje ändring (användarens skärmbilder 2026-11-28: först såg väskorna låga ut, sedan
+pengarna).
+
+### Flytta ett av spelets fönster
+Spelet lägger väskfönstret på samma ställe varje gång det placerar det
+(`UpdateContainerFrameAnchors`), så det räcker inte att flytta fönstret en gång. Så gjorde
+Tidy Pack (byggt 2026-11-28; att det följer med efter `/reload` och hos bankiren är inte provat
+i spelet):
+
+- **Ett osynligt handtag över titelraden**: en egen ram med `EnableMouse(true)`,
+  `RegisterForDrag("LeftButton")`, `SetFrameStrata("HIGH")`, och `StartMoving` /
+  `StopMovingOrSizing` på fönstret. Handtaget slutar före stängknappen och andra knappar i
+  huvudet (Tidy Pack: 52 enheter från högerkanten) – över hela raden tog det stängknappens
+  klick [spelet 2026-11-28]. Sökrutan ligger högre i samma lager och fungerar. Inget
+  `OnMouseUp` på handtaget, så att handkontrollens markör inte räknar det som en knapp.
+- **Spara hörnet som fönstret växer från**: väskfönstret växer uppåt och åt vänster, så spara
+  nedre högra hörnet mätt från skärmens nedre högra hörn, i `UIParent`s enheter
+  (`frame:GetEffectiveScale() / UIParent:GetEffectiveScale()`). Då stämmer platsen även när
+  fönstret byter storlek eller skala.
+- **Sätt tillbaka platsen efter spelets**: `hooksecurefunc("UpdateContainerFrameAnchors", …)`
+  och `SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", …)`.
+- `SetClampedToScreen(true)`, och `SetUserPlaced(false)` efter flytten så att spelet inte
+  sparar platsen själv. Kontrollera `frame:IsProtected() and InCombatLockdown()` innan
+  fönstret flyttas.
+- **Återställ** med en knapp på inställningssidan ("Bag window position" → Reset), som tar
+  bort den sparade platsen; spelet lägger fönstret på sin plats nästa gång.
+- Med handkontroll går fönstret inte att dra, men det står kvar där musen lämnade det.

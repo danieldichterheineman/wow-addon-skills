@@ -171,6 +171,15 @@ Den ingår inte i själva pluginet när det installeras.
   `RegisterGameMenuEscHandler` gav blockerad Esc-meny) och granskningen 2026-11-14 (säker
   knapp på en sida i inställningarna, `HelpTip:Show`, attribut som inte återställs i
   `PostClick`, osynliga saker när en grupp saknas, reagensväskan).
+- Handkontrollens markör (`wow-combat-and-taint/references/gamepad-cursor.md`, Tidy Pack 1.3.0,
+  2026-11-28, bygge 1.60.1.71139): inga egna fält på knappar som markören når, värden bara via
+  `SmartNavigation_*` (sparas med `SecureHelper`) utanför strid, hopp med knappar och aldrig
+  funktioner, ingen `SetEnabled` på knappen under markören, en bildruta efter `SelectButton`,
+  ingen meny med handkontroll, `GetBagID = nil` på egna `ItemButton` utan väska (LB/RB).
+  Flikar under markören och D-pad i rader i `wow-ui-frames/references/tabs.md`; spelets layout
+  för inställningssidor och "Stäng aldrig inställningarna" i `lists-and-settings.md`; flytta
+  spelets fönster och raden längst ned i `polish.md`; `FrameGlow` och `SearchBoxIcon` i
+  `building-blocks.md`; skärmbilder på en Mac i `wow-release/references/curseforge.md`.
 - Licens: MIT. Repot är privat tills pluginet är provat; sedan publikt.
 
 ## Arbetssätt
@@ -189,6 +198,13 @@ Den ingår inte i själva pluginet när det installeras.
   Utvecklarinstruktioner ligger här, och `.claude/CLAUDE.md` importerar den här filen.
 
 ## Status
+- v0.15.0: lärdomar från Tidy Pack 1.3.0 (släppt på CurseForge 2026-11-28). Ny fil
+  `wow-combat-and-taint/references/gamepad-cursor.md` (markören, LB/RB, menyer). `wow-ui-frames`:
+  flikar som byter under markören och D-pad i rader (`tabs.md`), inställningssidor i spelets
+  layout (`lists-and-settings.md`), att flytta spelets fönster och att rada upp raden längst ned
+  (`polish.md`). `building-blocks.md`: glöden runt fönstret och sökrutans knappbild med
+  handkontroll. `wow-release`: skärmbilder på en Mac. Mycket är byggt men inte provat i spelet
+  än (märkt i texterna).
 - v0.14.3: `check-addon.mjs` varnar när ett namn används innan sin `local`-deklaration längre ner
   i samma fil (2026-11-17, felet från Tidy Packs `Gamepad.lua`).
 - v0.14.2: lärdomar från Tidy Pack 1.2.0 (släppt och godkänd på CurseForge 2026-11-15).
