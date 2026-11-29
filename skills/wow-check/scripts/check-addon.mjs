@@ -1,23 +1,23 @@
 #!/usr/bin/env node
-// Granskar ett World of Warcraft-addon: TOC-filen, filerna den listar, syntaxfel i Lua 5.1,
-// oavsiktliga globala variabler, borttagna API:er, sådant som Midnight spärrar och kod som
-// gör spelets egna knappar och fönster till addonets ("taint").
-// Lua-koden läses med tolkaren luaparse (vendor/luaparse.cjs, MIT) utan att köras.
-// Skriptet hittar vanliga misstag men ersätter inte ett test i spelet: logiska fel och
-// fel användning av API:er syns först där.
+// Reviews a World of Warcraft addon: the TOC file, the files it lists, syntax errors in Lua 5.1,
+// accidental global variables, removed APIs, what Midnight blocks and code that
+// makes the game's own buttons and windows the addon's ("taint").
+// The Lua code is read with the parser luaparse (vendor/luaparse.cjs, MIT) without running it.
+// The script finds common mistakes but does not replace a test in the game: logic errors and
+// wrong use of APIs only show there.
 //
-// Användning: node check-addon.mjs <addonmapp> [--release] [--apis] [--names]
-// Med --release kontrolleras också det som behövs för att publicera, t.ex. på CurseForge.
-// Med --apis listas alla API:er, Blizzard-tabeller, metoder och events som addonet använder.
-// Med --names listas alla namn som addonet gör globala – det som måste döpas om i en
-// egen kopia av någon annans addon.
-// Slutkod 0 = inga fel, 1 = fel hittades, 2 = mappen gick inte att läsa.
+// Usage: node check-addon.mjs <addon folder> [--release] [--apis] [--names]
+// With --release it also checks what is needed to publish, e.g. on CurseForge.
+// With --apis it lists all APIs, Blizzard tables, methods and events the addon uses.
+// With --names it lists all names the addon makes global – what must be renamed in an
+// own copy of someone else's addon.
+// Exit code 0 = no errors, 1 = errors found, 2 = the folder could not be read.
 
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join, basename, dirname, relative, resolve, sep } from "node:path";
 import { createRequire } from "node:module";
 
-// Lua-tolkaren. Saknas filen faller skriptet tillbaka på en enklare tumregel.
+// The Lua parser. If the file is missing the script falls back on a simpler rule of thumb.
 let luaparse = null;
 try {
   luaparse = createRequire(import.meta.url)("./vendor/luaparse.cjs");
@@ -30,7 +30,7 @@ const TOC_SUFFIXES = [
   "TBC", "Vanilla", "Plunderstorm", "WoWLabs", "WoWHack",
 ];
 const CLASSIC_SUFFIXES = ["Classic", "Mists", "Cata", "Wrath", "TBC", "Vanilla"];
-// WoW Forever heter Camelot i Blizzards kod och hör till familjen _Mainline, som retail.
+// WoW Forever is called Camelot in Blizzard's code and belongs to the family _Mainline, like retail.
 const FOREVER_SUFFIXES = ["Forever", "Camelot"];
 const CATEGORIES = [
   "Action Bars", "Auctions", "Buffs & Debuffs", "Chat", "Collections", "Combat",
@@ -40,11 +40,11 @@ const CATEGORIES = [
   "UI Overhaul", "Unit Frames", "User Interface",
 ];
 const TOC_VARIABLES = /\[(Family|Game|TextLocale|RegionalTextLocale)\]/i;
-// Globala funktioner som finns i Classic men är borttagna i retail sedan 11.0.2. De finns
-// inte heller i WoW Forever, som körs på retail-klienten (kontrollerat i 1.60.1).
+// Global functions that exist in Classic but were removed in retail in 11.0.2. They do not
+// exist in WoW Forever either, which runs on the retail client (checked in 1.60.1).
 const REMOVED_IN_RETAIL = {
   GetAddOnMetadata: "C_AddOns.GetAddOnMetadata",
-  GetSpellInfo: "C_Spell.GetSpellInfo (returnerar en tabell)",
+  GetSpellInfo: "C_Spell.GetSpellInfo (returns a table)",
   UnitAura: "C_UnitAuras.GetAuraDataByIndex",
   InterfaceOptions_AddCategory: "Settings.RegisterAddOnCategory (Settings-API:t)",
   InterfaceOptionsFrame_OpenToCategory: "Settings.OpenToCategory(category:GetID())",
@@ -57,7 +57,7 @@ function report(level, file, line, message) {
 }
 
 // ---------------------------------------------------------------------------
-// Hjälpfunktioner
+// Helper functions
 // ---------------------------------------------------------------------------
 
 function listFiles(folder) {
@@ -71,14 +71,14 @@ function listFiles(folder) {
   return result;
 }
 
-// Jämför sökvägar utan hänsyn till skiftläge och snedstreck, som spelet gör i Windows.
+// Compares paths ignoring case and slashes, as the game does on Windows.
 function normalizePath(path) {
   return path.replace(/\\/g, "/").replace(/^\.\//, "").toLowerCase();
 }
 
-// Byter ut kommentarer (och strängarnas innehåll, om keepStrings är falskt) mot
-// blanksteg, men behåller radbrytningar så att radnumren stämmer. Då kan resten av
-// granskningen titta på ren kod.
+// Replaces comments (and the strings' content, if keepStrings is false) with
+// spaces, but keeps line breaks so that the line numbers hold. Then the rest of
+// the review can look at plain code.
 function stripLua(source, keepStrings = false) {
   let out = "";
   let i = 0;
@@ -127,13 +127,13 @@ function lineOf(text, index) {
   return text.slice(0, index).split("\n").length;
 }
 
-// Vilken spelversion ett Interface-nummer gäller. Källa: sidan "TOC format" på
+// Which game version an Interface number applies to. Source: the page "TOC format" on
 // warcraft.wiki.gg (november 2026).
-// - retail: 110000 och uppåt (The War Within och Midnight)
-// - WoW Forever: version 1.60 och uppåt, alltså 16000–19999 (1.60.1 = 16001). Classic Era
-//   ligger på 1.15 (115xx), så de blandas inte ihop.
-// - Classic: resten, t.ex. 11509 (Vanilla) och 50504 (Mists), men också gamla
-//   retail-nummer som 100207.
+// - retail: 110000 and up (The War Within and Midnight)
+// - WoW Forever: version 1.60 and up, that is 16000–19999 (1.60.1 = 16001). Classic Era
+//   is on 1.15 (115xx), so they are not mixed up.
+// - Classic: the rest, e.g. 11509 (Vanilla) and 50504 (Mists), but also old
+//   retail numbers such as 100207.
 function clientOf(value) {
   const number = Number(value);
   if (number >= 110000) return "retail";
@@ -141,15 +141,15 @@ function clientOf(value) {
   return "classic";
 }
 
-// Spelversionerna i klartext för rubriken, t.ex. "retail och WoW Forever".
+// The game versions in plain text for the heading, e.g. "retail and WoW Forever".
 function describeClients(clients) {
   const labels = [];
   if (clients.has("retail")) labels.push("retail");
   if (clients.has("forever")) labels.push("WoW Forever");
-  if (clients.has("classic")) labels.push(labels.length > 0 ? "Classic" : "Classic eller okänd version");
-  if (labels.length === 0) return "okänd version";
+  if (clients.has("classic")) labels.push(labels.length > 0 ? "Classic" : "Classic or an unknown version");
+  if (labels.length === 0) return "unknown version";
   if (labels.length === 1) return labels[0];
-  return `${labels.slice(0, -1).join(", ")} och ${labels[labels.length - 1]}`;
+  return `${labels.slice(0, -1).join(", ")} and ${labels[labels.length - 1]}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -169,7 +169,7 @@ function parseToc(path) {
   lines.forEach((text, index) => {
     const lineNumber = index + 1;
     if (text.length > 1024) {
-      report("warning", path, lineNumber, "Raden är längre än 1024 tecken – resten ignoreras av spelet.");
+      report("warning", path, lineNumber, "The line is longer than 1024 characters – the game ignores the rest.");
     }
     const trimmed = text.trim();
     if (trimmed === "") return;
@@ -177,7 +177,7 @@ function parseToc(path) {
     if (text.startsWith("##")) {
       const match = text.match(/^##\s*([^:]+?)\s*:\s*(.*)$/);
       if (!match) {
-        report("warning", path, lineNumber, "Raden börjar med ## men saknar kolon – den läses inte som direktiv.");
+        report("warning", path, lineNumber, "The line starts with ## but has no colon – it is not read as a directive.");
         return;
       }
       const key = match[1].replace(/\s*\[[^\]]*\]\s*$/, "");
@@ -192,10 +192,10 @@ function parseToc(path) {
   });
   if (firstContentLine && firstContentLine.text.startsWith("#") && !firstContentLine.text.startsWith("##")) {
     report("warning", path, firstContentLine.lineNumber,
-      "Första raden är en kommentar. I 12.0.7 fick det spelet att hoppa över alla direktiv – börja med ## Interface:.");
+      "The first line is a comment. In 12.0.7 that made the game skip all directives – start with ## Interface:.");
   }
   if (result.hasBom) {
-    report("info", path, 1, "Filen börjar med en BOM. Spara helst som UTF-8 utan BOM.");
+    report("info", path, 1, "The file starts with a BOM. Preferably save as UTF-8 without BOM.");
   }
   return result;
 }
@@ -215,18 +215,18 @@ function checkToc(toc, addonFolder, addonName, existing) {
   const interfaceEntry = directive(toc, "Interface");
   const clients = new Set();
   if (!interfaceEntry) {
-    report("error", path, 1, "## Interface: saknas – spelet vet inte vilken version addonet är byggt för.");
+    report("error", path, 1, "## Interface: is missing – the game does not know which version the addon is built for.");
   } else {
     const values = interfaceEntry.value.split(",").map((value) => value.trim());
     for (const value of values) {
       if (!/^\d{5,6}$/.test(value)) {
-        report("error", path, interfaceEntry.lineNumber, `Interface-värdet "${value}" är inte ett tal som 120105.`);
+        report("error", path, interfaceEntry.lineNumber, `The Interface value "${value}" is not a number like 120105.`);
       } else {
         clients.add(clientOf(value));
       }
     }
   }
-  // En TOC-fil med en spelversion i namnet läses bara av den spelversionen.
+  // A TOC file with a game version in its name is read only by that game version.
   const suffix = basename(path, ".toc").slice(addonName.length + 1).toLowerCase();
   const hasSuffix = (names) => names.some((name) => name.toLowerCase() === suffix);
   if (hasSuffix(CLASSIC_SUFFIXES)) {
@@ -235,49 +235,49 @@ function checkToc(toc, addonFolder, addonName, existing) {
   } else if (hasSuffix(FOREVER_SUFFIXES)) {
     if (clients.size > 0 && !clients.has("forever")) {
       report("warning", path, interfaceEntry.lineNumber,
-        `Bara WoW Forever läser den här TOC-filen, men ## Interface: ${interfaceEntry.value} är inget Forever-nummer (som 16001). Spelet visar då addonet som inaktuellt.`);
+        `Only WoW Forever reads this TOC file, but ## Interface: ${interfaceEntry.value} is not a Forever number (such as 16001). The game then shows the addon as out of date.`);
     }
     clients.clear();
     clients.add("forever");
   } else if (clients.size === 0) {
-    clients.add("retail"); // okänd version: granska som retail, det vanligaste
+    clients.add("retail"); // unknown version: review as retail, the most common
   }
 
-  if (!directive(toc, "Title")) report("error", path, 1, "## Title: saknas – addonet får inget namn i addonlistan.");
-  if (!directive(toc, "Notes")) report("warning", path, 1, "## Notes: saknas – ingen beskrivning i addonlistan.");
-  if (!directive(toc, "Version")) report("warning", path, 1, "## Version: saknas.");
-  if (!directive(toc, "Author")) report("info", path, 1, "## Author: saknas.");
+  if (!directive(toc, "Title")) report("error", path, 1, "## Title: is missing – the addon gets no name in the addon list.");
+  if (!directive(toc, "Notes")) report("warning", path, 1, "## Notes: is missing – no description in the addon list.");
+  if (!directive(toc, "Version")) report("warning", path, 1, "## Version: is missing.");
+  if (!directive(toc, "Author")) report("info", path, 1, "## Author: is missing.");
 
   const category = directive(toc, "Category");
   if (!category) {
-    report("info", path, 1, "## Category: saknas – addonet hamnar utan kategori i addonlistan.");
+    report("info", path, 1, "## Category: is missing – the addon ends up without a category in the addon list.");
   } else if (!CATEGORIES.includes(category.value)) {
     report("warning", path, category.lineNumber,
-      `Kategorin "${category.value}" finns inte bland de rekommenderade (se sidan Addon Categories på warcraft.wiki.gg).`);
+      `The category "${category.value}" is not among the recommended ones (see the page Addon Categories on warcraft.wiki.gg).`);
   }
 
-  if (toc.files.length === 0) report("error", path, 1, "TOC-filen listar inga filer – addonet gör ingenting.");
+  if (toc.files.length === 0) report("error", path, 1, "The TOC file lists no files – the addon does nothing.");
   for (const { file, lineNumber } of toc.files) {
     if (TOC_VARIABLES.test(file)) {
-      report("info", path, lineNumber, `"${file}" innehåller en variabel – kontrollera själv att filerna finns.`);
+      report("info", path, lineNumber, `"${file}" contains a variable – check yourself that the files exist.`);
       continue;
     }
     if (!/\.(lua|xml)$/i.test(file)) {
-      report("warning", path, lineNumber, `"${file}" är varken .lua eller .xml – bara sådana filer ska listas.`);
+      report("warning", path, lineNumber, `"${file}" is neither .lua nor .xml – only such files should be listed.`);
     }
     const match = existing.get(normalizePath(file));
     if (!match) {
-      report("error", path, lineNumber, `Filen "${file}" finns inte i addonmappen.`);
+      report("error", path, lineNumber, `The file "${file}" does not exist in the addon folder.`);
     } else if (match.relative !== file.replace(/\\/g, "/")) {
       report("warning", path, lineNumber,
-        `"${file}" skrivs "${match.relative}" på disken. Använd exakt samma stavning.`);
+        `"${file}" is spelled "${match.relative}" on disk. Use exactly the same spelling.`);
     }
   }
 
   return { clients };
 }
 
-// Filer som en XML-fil laddar via <Script file="..."/> och <Include file="..."/>.
+// Files an XML file loads through <Script file="..."/> and <Include file="..."/>.
 function xmlIncludes(xmlPath, addonFolder) {
   const included = [];
   let text;
@@ -298,27 +298,27 @@ function xmlIncludes(xmlPath, addonFolder) {
 // Lua-filer
 // ---------------------------------------------------------------------------
 
-// Gör tolkarens felmeddelanden begripligare. Originalet står kvar inom parentes.
+// Makes the parser's error messages easier to understand. The original stays in parentheses.
 const SYNTAX_HINTS = [
-  [/'end' expected/, "ett end saknas – en function, if, for eller while avslutas inte"],
-  [/'then' expected/, "then saknas efter if eller elseif"],
-  [/'do' expected/, "do saknas efter for eller while"],
-  [/'\)' expected/, "en högerparentes ) saknas"],
-  [/'\}' expected/, "en högerklammer } saknas"],
-  [/'\]' expected/, "en hakparentes ] saknas"],
-  [/'=' expected/, "Lua väntade sig ett = här – ofta ett felstavat ord eller något som inte finns i Lua 5.1"],
-  [/unfinished string/, "en text saknar sitt avslutande citattecken"],
-  [/unfinished long (string|comment)/, "en lång text eller kommentar avslutas inte med ]]"],
-  [/<expression> expected/, "ett värde saknas, eller här står ett tecken som inte finns i Lua 5.1"],
-  [/unexpected symbol/, "ett tecken på fel ställe"],
-  [/<name> expected/, "ett namn saknas"],
+  [/'end' expected/, "an end is missing – a function, if, for or while is not closed"],
+  [/'then' expected/, "then is missing after if or elseif"],
+  [/'do' expected/, "do is missing after for or while"],
+  [/'\)' expected/, "a closing parenthesis ) is missing"],
+  [/'\}' expected/, "a closing brace } is missing"],
+  [/'\]' expected/, "a closing bracket ] is missing"],
+  [/'=' expected/, "Lua expected an = here – often a misspelled word or something that does not exist in Lua 5.1"],
+  [/unfinished string/, "a string lacks its closing quote"],
+  [/unfinished long (string|comment)/, "a long string or comment is not closed with ]]"],
+  [/<expression> expected/, "a value is missing, or here is a character that does not exist in Lua 5.1"],
+  [/unexpected symbol/, "a character in the wrong place"],
+  [/<name> expected/, "a name is missing"],
 ];
 
 function describeSyntaxError(error) {
   const original = String(error.message || error).replace(/^\[\d+:\d+\]\s*/, "");
   const hint = SYNTAX_HINTS.find(([pattern]) => pattern.test(original));
   const column = error.column !== undefined ? ` (tecken ${error.column + 1})` : "";
-  return `Syntaxfel${column}: ${hint ? hint[1] : "koden går inte att läsa"}. (${original})`;
+  return `Syntax error${column}: ${hint ? hint[1] : "the code cannot be read"}. (${original})`;
 }
 
 function isAllowedGlobal(name, context) {
@@ -327,8 +327,8 @@ function isAllowedGlobal(name, context) {
     /^BINDING_(HEADER|NAME|CATEGORY)_\w+$/.test(name);
 }
 
-// Går igenom tolkarens träd och hittar varje tilldelning till en global variabel och
-// varje global funktion. Läsningar av globaler (t.ex. print) är tillåtna och räknas inte.
+// Walks the parser's tree and finds every assignment to a global variable and
+// every global function. Reads of globals (e.g. print) are allowed and do not count.
 function checkGlobalsFromTree(path, tree, context) {
   const visit = (node) => {
     if (Array.isArray(node)) {
@@ -340,14 +340,14 @@ function checkGlobalsFromTree(path, tree, context) {
       for (const variable of node.variables) {
         if (variable.type === "Identifier" && !variable.isLocal && !isAllowedGlobal(variable.name, context)) {
           report("warning", path, variable.loc.start.line,
-            `"${variable.name}" blir en global variabel. Skriv local framför, eller lägg den i ns.`);
+            `"${variable.name}" becomes a global variable. Write local in front, or put it in ns.`);
         }
       }
     } else if (node.type === "FunctionDeclaration" && !node.isLocal && node.identifier &&
         node.identifier.type === "Identifier" && !node.identifier.isLocal &&
         !isAllowedGlobal(node.identifier.name, context)) {
       report("warning", path, node.identifier.loc.start.line,
-        `Funktionen "${node.identifier.name}" blir global. Skriv local function, eller lägg den i ns.`);
+        `The function "${node.identifier.name}" becomes global. Write local function, or put it in ns.`);
     }
     for (const [key, value] of Object.entries(node)) {
       if (key !== "loc" && key !== "range" && value && typeof value === "object") visit(value);
@@ -356,12 +356,12 @@ function checkGlobalsFromTree(path, tree, context) {
   visit(tree.body);
 }
 
-// Hittar namn som läses som globaler men deklareras med local längre ner i filen, t.ex. en
-// funktion som anropar hjälpfunktionen updateMarker innan raden "local function updateMarker".
-// Lua bestämmer vid kompileringen om ett namn är lokalt: allt ovanför deklarationen läser den
-// globala variabeln, som är nil i spelet. Felet syns först när koden körs.
+// Finds names read as globals but declared with local further down in the file, e.g. a
+// function that calls the helper updateMarker before the line "local function updateMarker".
+// Lua decides at compile time whether a name is local: everything above the declaration reads the
+// global variable, which is nil in the game. The error only shows when the code runs.
 function checkEarlyLocals(path, tree) {
-  // Deklarationer på filens översta nivå: namn → rader där de deklareras.
+  // Declarations at the file's top level: name → lines where they are declared.
   const declarations = new Map();
   const declare = (identifier) => {
     if (!identifier || identifier.type !== "Identifier") return;
@@ -381,7 +381,7 @@ function checkEarlyLocals(path, tree) {
       return;
     }
     if (!node || typeof node !== "object") return;
-    // Tilldelningar till globaler rapporteras redan av checkGlobalsFromTree.
+    // Assignments to globals are already reported by checkGlobalsFromTree.
     if (node.type === "Identifier" && node.isLocal === false && !skip.has(node)) {
       const line = node.loc.start.line;
       const later = (declarations.get(node.name) || []).find((declared) => declared > line);
@@ -389,8 +389,8 @@ function checkEarlyLocals(path, tree) {
       if (later && !reported.has(key)) {
         reported.add(key);
         report("warning", path, line,
-          `"${node.name}" används innan den lokala deklarationen på rad ${later} och är nil i spelet ` +
-          `– deklarera den högre upp eller som \`local ${node.name}\` först.`);
+          `"${node.name}" is used before the local declaration on line ${later} and is nil in the game ` +
+          `– declare it higher up or as \`local ${node.name}\` first.`);
       }
     }
     const targets = new Set();
@@ -403,7 +403,7 @@ function checkEarlyLocals(path, tree) {
   visit(tree.body, new Set());
 }
 
-// Standardbiblioteken i Lua 5.1. De är inte WoW-API:er och listas inte av --apis.
+// The standard libraries in Lua 5.1. They are not WoW APIs and are not listed by --apis.
 const LUA_BUILTINS = new Set([
   "assert", "collectgarbage", "error", "getfenv", "getmetatable", "ipairs", "load", "loadstring",
   "next", "pairs", "pcall", "rawequal", "rawget", "rawset", "select", "setfenv", "setmetatable",
@@ -411,13 +411,13 @@ const LUA_BUILTINS = new Set([
   "string", "table", "math", "coroutine", "bit", "os", "debug",
 ]);
 const EVENT_FUNCTIONS = new Set(["RegisterEvent", "RegisterUnitEvent", "UnregisterEvent"]);
-// Strängmetoder som ("text"):format() – Lua, inte WoW.
+// String methods such as ("text"):format() – Lua, not WoW.
 const STRING_METHODS = new Set([
   "byte", "char", "find", "format", "gmatch", "gsub", "len", "lower", "match", "rep", "reverse",
   "sub", "upper",
 ]);
 
-// Namnet på en kedja som C_Timer.After, om den börjar med en global variabel.
+// The name of a chain such as C_Timer.After, if it starts with a global variable.
 function globalChain(node) {
   if (node.type === "Identifier") return node.isLocal ? null : node.name;
   if (node.type === "MemberExpression" && node.indexer === ".") {
@@ -433,9 +433,9 @@ function remember(map, name, path, line) {
   else map.set(name, { count: 1, path, line });
 }
 
-// Samlar anrop, metoder, Blizzard-tabeller och events för --apis.
-// Samlar namn som addonet gör globala: för --names, och för att --apis inte ska visa
-// addonets egna funktioner som om de vore Blizzards.
+// Collects calls, methods, Blizzard tables and events for --apis.
+// Collects names the addon makes global: for --names, and so that --apis does not show
+// the addon's own functions as if they were Blizzard's.
 function collectNames(path, tree, names) {
   const literal = (node) => (node && node.type === "StringLiteral" ? node.raw.replace(/^["']|["']$/g, "") : null);
   const visit = (node) => {
@@ -484,7 +484,7 @@ function collectNames(path, tree, names) {
   visit(tree.body);
 }
 
-// Namngivna ramar och tangentbindningar i XML-filer.
+// Named frames and key bindings in XML files.
 function collectXmlNames(path, names) {
   let text;
   try {
@@ -540,27 +540,27 @@ function collectApis(path, tree, apis) {
 }
 
 // ---------------------------------------------------------------------------
-// Taint: kod som gör spelets egna delar till addonets
+// Taint: code that makes the game's own parts the addon's
 // ---------------------------------------------------------------------------
-// När addonets kod skapar eller ändrar något som spelets egen kod sedan använder, räknar
-// spelet det som addonets ("tainted"). Spelet vägrar då göra skyddade saker med det, t.ex.
-// använda en sak eller öppna ett fönster i strid, och visar "blocked from an action".
-// Varje regel här bygger på ett fel som setts i spelet eller i Blizzards källkod – se
-// skillen wow-combat-and-taint.
+// When the addon's code creates or changes something the game's own code later uses, the
+// game counts it as the addon's ("tainted"). The game then refuses to do protected things with it, e.g.
+// use an item or open a window in combat, and shows "blocked from an action".
+// Every rule here builds on an error seen in the game or in Blizzard's source code – see
+// the skill wow-combat-and-taint.
 
-// Funktioner som öppnar spelets väskor. Spelet bygger väskans rutor när den öppnas, och gör
-// addonet det blir rutorna addonets.
+// Functions that open the game's bags. The game builds the bag's slots when it opens, and if the
+// addon does it the slots become the addon's.
 const BAG_OPENERS = new Set([
   "OpenAllBags", "ToggleAllBags", "OpenBag", "ToggleBag", "OpenBackpack", "ToggleBackpack",
   "OpenAllBagsMatchingContext",
 ]);
-// Spelets tabeller som addons får skriva i.
+// The game's tables that addons may write into.
 const WRITABLE_GAME_TABLES = new Set(["SlashCmdList", "UISpecialFrames", "_G"]);
 
 function checkTaint(path, tree, ownGlobals) {
   const isOwn = (name) => ownGlobals.has(name) || LUA_BUILTINS.has(name) ||
     /^(SLASH_|BINDING_)/.test(name);
-  // Roten i en kedja som Ram.Fält.Annat, om den är en global variabel.
+  // The root of a chain such as Frame.Field.Other, if it is a global variable.
   const globalRoot = (node) => {
     let current = node;
     while (current && (current.type === "MemberExpression" || current.type === "IndexExpression")) current = current.base;
@@ -588,27 +588,27 @@ function checkTaint(path, tree, ownGlobals) {
       if (callee.type === "Identifier" && !callee.isLocal) {
         if (BAG_OPENERS.has(callee.name)) {
           report("warning", path, line,
-            `${callee.name} öppnar spelets väska från addonets kod. Spelet bygger då väskans rutor i addonets namn och kan sedan blockera klick på saker (t.ex. disenchant). Låt en säker knapp klicka på spelets egen väskknapp – se skillen wow-combat-and-taint.`);
+            `${callee.name} opens the game's bag from the addon's code. The game then builds the bag's slots in the addon's name and can later block clicks on items (e.g. disenchant). Let a secure button click the game's own bag button – see the skill wow-combat-and-taint.`);
         } else if (callee.name === "StaticPopup_Show") {
           report("warning", path, line,
-            "StaticPopup delas med spelets egna frågor, och ett addon som visar sin fråga där kan få spelets frågor blockerade. Bygg en egen ruta – se wow-ui-frames/references/dialogs.md.");
+            "StaticPopup is shared with the game's own questions, and an addon that shows its question there can get the game's questions blocked. Build an own box – see wow-ui-frames/references/dialogs.md.");
         } else if (callee.name === "RegisterGameMenuEscHandler") {
           report("warning", path, line,
-            "RegisterGameMenuEscHandler lägger addonets funktion i en lista som spelets skyddade kod läser när Esc trycks, och spelet kan då blockera sin egen meny. Stäng fönster med UISpecialFrames i stället.");
+            "RegisterGameMenuEscHandler puts the addon's function in a list the game's protected code reads when Esc is pressed, and the game can then block its own menu. Close windows with UISpecialFrames instead.");
         } else if (callee.name === "CreateFrame" && !secureButtonNoted && /Secure\w*Template/.test(text(3) || "")) {
           secureButtonNoted = true;
           report("info", path, line,
-            "En säker ram: ändra dess attribut, plats och synlighet bara utanför strid, och lägg den inte i ett fönster som spelet flyttar eller visar – se skillen wow-combat-and-taint.");
+            "A secure frame: change its attributes, position and visibility only outside combat, and do not put it in a window the game moves or shows – see the skill wow-combat-and-taint.");
         }
       } else if (callee.type === "MemberExpression" && callee.indexer === ":") {
         const owner = globalRoot(callee.base);
         const method = callee.identifier.name;
         if (owner === "HelpTip" && method === "Show") {
           report("warning", path, line,
-            "HelpTip:Show lånar spelets delade tipsrutor, som spelets egen kod också visar och döljer. Skapa egna rutor av mallen HelpTipTemplate – se skillen wow-combat-and-taint.");
+            "HelpTip:Show borrows the game's shared tip boxes, which the game's own code also shows and hides. Create own boxes from the template HelpTipTemplate – see the skill wow-combat-and-taint.");
         } else if (method === "SetScript" && owner && !isOwn(owner) && callee.base.type !== "CallExpression") {
           report("warning", path, line,
-            `SetScript på spelets ram ${describe(callee.base)} ersätter spelets egen kod${text(0) ? ` för ${text(0)}` : ""}. Använd HookScript, som kör addonets kod efter spelets.`);
+            `SetScript on the game's frame ${describe(callee.base)} replaces the game's own code${text(0) ? ` for ${text(0)}` : ""}. Use HookScript, which runs the addon's code after the game's.`);
         }
       }
     } else if (node.type === "AssignmentStatement") {
@@ -619,13 +619,13 @@ function checkTaint(path, tree, ownGlobals) {
         const value = node.init[index];
         if (root === "StaticPopupDialogs") {
           report("warning", path, line,
-            "StaticPopupDialogs delas med spelets egna frågor, och ett addon som lägger sin fråga där kan få spelets frågor blockerade. Bygg en egen ruta – se wow-ui-frames/references/dialogs.md.");
+            "StaticPopupDialogs is shared with the game's own questions, and an addon that puts its question there can get the game's questions blocked. Build an own box – see wow-ui-frames/references/dialogs.md.");
         } else if (value && value.type === "FunctionDeclaration") {
           report("warning", path, line,
-            `${describe(variable)} skrivs över med en egen funktion. Skriv aldrig över spelets funktioner – använd hooksecurefunc eller HookScript.`);
+            `${describe(variable)} is overwritten with an own function. Never overwrite the game's functions – use hooksecurefunc or HookScript.`);
         } else {
           report("info", path, line,
-            `${describe(variable)} är ett fält i spelets egen tabell. Värdet blir addonets, och spelets kod som läser det kan bli blockerad (taint). Spara det i addonets egen tabell om det går.`);
+            `${describe(variable)} is a field in the game's own table. The value becomes the addon's, and the game's code that reads it can be blocked (taint). Keep it in the addon's own table if possible.`);
         }
       });
     }
@@ -641,25 +641,25 @@ function checkLua(path, context) {
   const code = stripLua(source);
   const codeWithStrings = stripLua(source, true);
 
-  // Syntaxen, med samma grammatik som WoW (Lua 5.1).
+  // The syntax, with the same grammar as WoW (Lua 5.1).
   let tree = null;
   if (luaparse) {
     try {
       tree = luaparse.parse(source.replace(/^\uFEFF/, ""), { luaVersion: "5.1", scope: true, locations: true });
     } catch (error) {
       report("error", path, error.line || 0, describeSyntaxError(error));
-      report("info", path, 0, "Globala variabler i filen kontrolleras när syntaxfelet är rättat.");
+      report("info", path, 0, "Global variables in the file are checked once the syntax error is fixed.");
     }
   }
 
   const syntax = [
-    [/\bgoto\b/g, "goto finns inte i Lua 5.1."],
-    [/::[A-Za-z_]\w*::/g, "Etiketter (::namn::) finns inte i Lua 5.1."],
-    [/\/\//g, "Heltalsdivision (//) finns inte i Lua 5.1 – använd math.floor(a / b)."],
-    [/<<|>>/g, "Bitskift finns inte i Lua 5.1 – använd bit.lshift/bit.rshift."],
-    [/&/g, "& finns inte i Lua 5.1 – använd bit.band."],
-    [/\|/g, "| finns inte i Lua 5.1 – använd bit.bor (i strängar är | en färgkod och okej)."],
-    [/~(?!=)/g, "~ finns inte i Lua 5.1 – använd bit.bxor eller bit.bnot."],
+    [/\bgoto\b/g, "goto does not exist in Lua 5.1."],
+    [/::[A-Za-z_]\w*::/g, "Labels (::name::) do not exist in Lua 5.1."],
+    [/\/\//g, "Integer division (//) does not exist in Lua 5.1 – use math.floor(a / b)."],
+    [/<<|>>/g, "Bit shifts do not exist in Lua 5.1 – use bit.lshift/bit.rshift."],
+    [/&/g, "& does not exist in Lua 5.1 – use bit.band."],
+    [/\|/g, "| does not exist in Lua 5.1 – use bit.bor (in strings | is a color code and fine)."],
+    [/~(?!=)/g, "~ does not exist in Lua 5.1 – use bit.bxor or bit.bnot."],
   ];
   for (const [pattern, message] of syntax) {
     for (const match of code.matchAll(pattern)) {
@@ -667,35 +667,35 @@ function checkLua(path, context) {
     }
   }
   for (const match of code.matchAll(/\btable\.unpack\b/g)) {
-    report("warning", path, lineOf(code, match.index), "Använd unpack i stället för table.unpack (Lua 5.1).");
+    report("warning", path, lineOf(code, match.index), "Use unpack instead of table.unpack (Lua 5.1).");
   }
 
   if (context.isRetail) {
     for (const match of codeWithStrings.matchAll(/RegisterEvent\s*\(\s*["']COMBAT_LOG_EVENT(_UNFILTERED)?["']/g)) {
       report("error", path, lineOf(codeWithStrings, match.index),
-        "Stridsloggen är spärrad för addons sedan Midnight, även i WoW Forever – att registrera eventet ger ett fel.");
+        "The combat log is blocked for addons since Midnight, also in WoW Forever – registering the event gives an error.");
     }
     for (const [name, replacement] of Object.entries(REMOVED_IN_RETAIL)) {
       const pattern = new RegExp(`(^|[^.:\\w])${name}\\s*\\(`, "g");
       for (const match of code.matchAll(pattern)) {
         report("error", path, lineOf(code, match.index + match[1].length),
-          `${name} finns inte i retail eller WoW Forever – använd ${replacement}.`);
+          `${name} does not exist in retail or WoW Forever – use ${replacement}.`);
       }
     }
   }
 
   for (const match of code.matchAll(/\bSendChatMessage\s*\(/g)) {
     report("info", path, lineOf(code, match.index),
-      "SendChatMessage skickar text till andra spelare. Se till att det aldrig sker automatiskt eller ofta.");
+      "SendChatMessage sends text to other players. Make sure it never happens automatically or often.");
   }
   for (const match of codeWithStrings.matchAll(/["']OnUpdate["']/g)) {
     report("info", path, lineOf(codeWithStrings, match.index),
-      "OnUpdate körs varje bildruta. Begränsa hur ofta koden gör något, eller använd C_Timer.");
+      "OnUpdate runs every frame. Limit how often the code does something, or use C_Timer.");
   }
 
   const isLibrary = context.isLibraryFile(path);
   if (tree) {
-    // Bibliotek i Libs/ definierar globaler med flit (t.ex. LibStub) och kontrolleras inte.
+    // Libraries in Libs/ define globals on purpose (e.g. LibStub) and are not checked.
     if (!isLibrary) checkGlobalsFromTree(path, tree, context);
     if (!isLibrary) checkEarlyLocals(path, tree);
     if (context.apis) collectApis(path, tree, context.apis);
@@ -706,12 +706,12 @@ function checkLua(path, context) {
     if (context.names && !context.isLibraryFile(path)) collectNames(path, tree, context.names);
   }
   else if (!luaparse && !isLibrary) checkGlobalsByRule(path, code, context);
-  // Vid syntaxfel hoppas kontrollen av globaler över – rätta syntaxen först.
+  // On a syntax error the check of globals is skipped – fix the syntax first.
   return code;
 }
 
-// Reserv om tolkaren saknas: letar efter tilldelningar till namn som aldrig deklareras
-// lokalt i filen. En tumregel – den ser bara tilldelningar först på en rad.
+// Fallback if the parser is missing: looks for assignments to names that are never declared
+// local in the file. A rule of thumb – it only sees assignments at the start of a line.
 function checkGlobalsByRule(path, code, context) {
   const declared = new Set(["_G", "self"]);
   const addNames = (list) => list.split(",").map((name) => name.trim())
@@ -725,7 +725,7 @@ function checkGlobalsByRule(path, code, context) {
 
   const isAllowed = (name) => declared.has(name) || isAllowedGlobal(name, context);
 
-  // Rader inuti en tabell ({ namn = värde }) är fält, inte variabler, och hoppas över.
+  // Lines inside a table ({ name = value }) are fields, not variables, and are skipped.
   let braceDepth = 0;
   const lines = code.split("\n");
   lines.forEach((text, index) => {
@@ -737,14 +737,14 @@ function checkGlobalsByRule(path, code, context) {
       for (const name of assignment[1].split(",").map((part) => part.trim())) {
         if (!isAllowed(name)) {
           report("warning", path, index + 1,
-            `"${name}" blir troligen en global variabel. Lägg till local, eller lägg den i ns.`);
+            `"${name}" probably becomes a global variable. Add local, or put it in ns.`);
         }
       }
     }
     const globalFunction = text.match(/^\s*function\s+([A-Za-z_]\w*)\s*\(/);
     if (globalFunction && !isAllowed(globalFunction[1])) {
       report("warning", path, index + 1,
-        `Funktionen "${globalFunction[1]}" blir global. Skriv local function, eller lägg den i ns.`);
+        `The function "${globalFunction[1]}" becomes global. Write local function, or put it in ns.`);
     }
   });
 }
@@ -759,12 +759,12 @@ const apisMode = args.includes("--apis");
 const namesMode = args.includes("--names");
 const target = args.find((arg) => !arg.startsWith("--"));
 if (!target) {
-  console.error("Användning: node check-addon.mjs <addonmapp> [--release]");
+  console.error("Usage: node check-addon.mjs <addon folder> [--release] [--apis] [--names]");
   process.exit(2);
 }
 const addonFolder = resolve(target);
 if (!existsSync(addonFolder) || !statSync(addonFolder).isDirectory()) {
-  console.error(`Hittar ingen mapp: ${addonFolder}`);
+  console.error(`Cannot find a folder: ${addonFolder}`);
   process.exit(2);
 }
 const addonName = basename(addonFolder);
@@ -783,25 +783,25 @@ for (const tocPath of tocPaths) {
     TOC_SUFFIXES.some((suffix) => name === `${addonName}_${suffix}`);
   if (valid) validTocs.push(tocPath);
   else report("warning", tocPath, 1,
-    `TOC-filen heter inte "${addonName}.toc" eller "${addonName}_<Spelversion>.toc" – spelet läser den inte. Mappen och TOC-filen måste ha samma namn.`);
+    `The TOC file is not named "${addonName}.toc" or "${addonName}_<GameVersion>.toc" – the game does not read it. The folder and the TOC file must have the same name.`);
 }
 if (validTocs.length === 0) {
-  report("error", addonFolder, 0, `Ingen TOC-fil med namnet "${addonName}.toc" – spelet hittar inte addonet.`);
+  report("error", addonFolder, 0, `No TOC file named "${addonName}.toc" – the game does not find the addon.`);
 }
 
 const tocs = validTocs.map(parseToc);
 const context = {
-  clients: new Set(), // "retail", "forever" och "classic", enligt TOC-filerna
-  isRetail: false, // retail-kontrollerna gäller (retail eller WoW Forever)
+  clients: new Set(), // "retail", "forever" and "classic", according to the TOC files
+  isRetail: false, // the retail checks apply (retail or WoW Forever)
   allowedGlobals: new Set(),
   apis: apisMode ? { calls: new Map(), methods: new Map(), tables: new Map(), events: new Map() } : null,
   names: apisMode || namesMode
     ? { globals: new Map(), slash: new Map(), frames: new Map(), prefixes: new Map(), bindings: new Map() }
     : null,
-  // Addonets egna globala namn och inlästa filer, för taint-kontrollen efter att alla filer lästs.
+  // The addon's own global names and read files, for the taint check after all files have been read.
   ownNames: { globals: new Map(), slash: new Map(), frames: new Map(), prefixes: new Map(), bindings: new Map() },
   trees: [],
-  // Bibliotek (t.ex. LibStub och Ace3 i Libs/) är byggda för att delas och döps inte om.
+  // Libraries (e.g. LibStub and Ace3 in Libs/) are built to be shared and are not renamed.
   isLibraryFile: (path) => /(^|\/)libs?\//i.test(relative(addonFolder, path).split(sep).join("/")),
 };
 const listed = new Set();
@@ -821,7 +821,7 @@ for (const toc of tocs) {
     if (match && /\.xml$/i.test(file)) xmlIncludes(match.full, addonFolder).forEach((name) => listed.add(name));
   }
 }
-// WoW Forever körs på retail-klienten, så retail-kontrollerna gäller där också.
+// WoW Forever runs on the retail client, so the retail checks apply there too.
 context.isRetail = context.clients.has("retail") || context.clients.has("forever");
 
 // Lua-filerna
@@ -834,27 +834,27 @@ for (const xmlFile of allFiles.filter((full) => full.toLowerCase().endsWith(".xm
   if (context.names) collectXmlNames(xmlFile, context.names);
 }
 
-// Taint: kräver addonets alla egna namn, så den körs när alla filer är lästa.
+// Taint: needs all of the addon's own names, so it runs when all files have been read.
 const ownGlobals = new Set([...context.allowedGlobals, ...context.ownNames.globals.keys(),
   ...context.ownNames.frames.keys()]);
 for (const { path, tree } of context.trees) checkTaint(path, tree, ownGlobals);
 
-// Filer som finns men inte laddas
+// Files that exist but are not loaded
 for (const [normalized, { full, relative: rel }] of existing) {
   if (!/\.(lua|xml)$/i.test(rel)) continue;
   if (normalized === "bindings.xml") continue; // laddas automatiskt
   if (!listed.has(normalized)) {
-    report("warning", full, 0, `"${rel}" står inte i TOC-filen (eller i en XML-fil som TOC-filen laddar) – den laddas aldrig.`);
+    report("warning", full, 0, `"${rel}" is not in the TOC file (or in an XML file the TOC file loads) – it is never loaded.`);
   }
 }
 
-// SavedVariables och addonfacket
+// SavedVariables and the addon compartment
 for (const toc of tocs) {
   for (const key of ["SavedVariables", "SavedVariablesPerCharacter"]) {
     for (const name of listDirective(toc, key)) {
       if (!new RegExp(`\\b${name}\\b`).test(allCode)) {
         report("warning", toc.path, toc.directives[key][0].lineNumber,
-          `${key} "${name}" används inte i någon Lua-fil.`);
+          `${key} "${name}" is not used in any Lua file.`);
       }
     }
   }
@@ -863,21 +863,21 @@ for (const toc of tocs) {
       const defined = new RegExp(`(^|\\n)\\s*function\\s+${name}\\s*\\(|(^|\\n)\\s*${name}\\s*=\\s*function`).test(allCode);
       if (!defined) {
         report("error", toc.path, toc.directives[key][0].lineNumber,
-          `${key} pekar på "${name}", men ingen global funktion med det namnet finns.`);
+          `${key} points to "${name}", but no global function with that name exists.`);
       }
     }
   }
 }
 
-// Mallplatshållare som blivit kvar
+// Template placeholders left behind
 for (const full of allFiles) {
   if (!/\.(lua|xml|toc|md)$/i.test(full)) continue;
   readFileSync(full, "utf8").split("\n").forEach((text, index) => {
-    if (/\{\{[A-Z_]+\}\}/.test(text)) report("error", full, index + 1, "En mallplatshållare ({{...}}) är kvar.");
+    if (/\{\{[A-Z_]+\}\}/.test(text)) report("error", full, index + 1, "A template placeholder ({{...}}) is left.");
   });
 }
 
-// Publiceringsläge: det som CurseForge och spelarna behöver
+// Release mode: what CurseForge and the players need
 if (releaseMode) {
   const rootFiles = new Set(readdirSync(addonFolder));
   const findRoot = (names) => names.find((name) => rootFiles.has(name));
@@ -885,28 +885,28 @@ if (releaseMode) {
 
   if (!findRoot(["LICENSE", "LICENSE.md", "LICENSE.txt"])) {
     report("warning", addonFolder, 0,
-      "LICENSE saknas. Välj licens på CurseForge och lägg samma licens i mappen, t.ex. MIT.");
+      "LICENSE is missing. Choose a license on CurseForge and put the same license in the folder, e.g. MIT.");
   }
 
   const changelogName = findRoot(["CHANGELOG.md", "CHANGELOG.txt", "CHANGELOG"]);
   const changelog = changelogName ? readFileSync(join(addonFolder, changelogName), "utf8") : null;
   if (!changelog) {
-    report("error", addonFolder, 0, "CHANGELOG.md saknas. CurseForge kräver en ändringslogg för varje fil.");
+    report("error", addonFolder, 0, "CHANGELOG.md is missing. CurseForge requires a changelog for every file.");
   } else if (/^#+\s*Unreleased\b/im.test(changelog)) {
     report("warning", join(addonFolder, changelogName), 0,
-      "Ändringsloggen har kvar rubriken Unreleased. Byt den mot versionsnumret innan versionen släpps.");
+      "The changelog still has the heading Unreleased. Replace it with the version number before the version is released.");
   }
 
   if (mainToc) {
     const versionEntry = directive(mainToc, "Version");
     if (!versionEntry) {
-      report("error", mainToc.path, 1, "## Version: saknas – varje release behöver ett versionsnummer.");
+      report("error", mainToc.path, 1, "## Version: is missing – every release needs a version number.");
     } else if (versionEntry.value.includes("@project-version@")) {
       report("info", mainToc.path, versionEntry.lineNumber,
-        "Versionen sätts av BigWigs packager utifrån taggen. Bygg inte zip-filen för hand.");
+        "The version is set by the BigWigs packager from the tag. Do not build the zip file by hand.");
     } else if (changelog && !changelog.includes(versionEntry.value)) {
       report("error", join(addonFolder, changelogName), 0,
-        `Ändringsloggen nämner inte version ${versionEntry.value} från TOC-filen.`);
+        `The changelog does not mention version ${versionEntry.value} from the TOC file.`);
     }
 
     const title = directive(mainToc, "Title");
@@ -914,23 +914,23 @@ if (releaseMode) {
       const plain = title.value.replace(/\|c[0-9a-fA-F]{8}|\|r/g, "");
       if (/\b(wow|warcraft|addons?)\b/i.test(plain) || /\d+\.\d+/.test(plain)) {
         report("warning", mainToc.path, title.lineNumber,
-          `Titeln "${plain}" innehåller spelets namn, ordet addon eller ett versionsnummer. CurseForge godkänner inte sådana projektnamn.`);
+          `The title "${plain}" contains the game's name, the word addon or a version number. CurseForge does not approve such project names.`);
       }
     }
 
     const projectId = directive(mainToc, "X-Curse-Project-ID");
     if (projectId && !/^\d+$/.test(projectId.value)) {
       report("error", mainToc.path, projectId.lineNumber,
-        `X-Curse-Project-ID "${projectId.value}" ska vara projektets id från CurseForge – bara siffror.`);
+        `X-Curse-Project-ID "${projectId.value}" should be the project's id from CurseForge – digits only.`);
     }
   }
 
   for (const full of allFiles) {
     const rel = relative(addonFolder, full).split(sep).join("/");
     if (/^WTF\//i.test(rel) || /(^|\/)SavedVariables\//i.test(rel)) {
-      report("error", full, 0, "Sparad speldata (WTF, SavedVariables) ligger i addonmappen och får inte publiceras.");
+      report("error", full, 0, "Saved game data (WTF, SavedVariables) is in the addon folder and must not be published.");
     } else if (/\.zip$/i.test(rel)) {
-      report("warning", full, 0, "En zip-fil ligger i addonmappen. Lägg byggda filer i .release/ i stället.");
+      report("warning", full, 0, "A zip file is in the addon folder. Put built files in .release/ instead.");
     }
   }
 
@@ -940,7 +940,7 @@ if (releaseMode) {
       const escaped = name.replace(".", "\\.");
       if (!new RegExp(`^\\s*-\\s*["']?${escaped}["']?\\s*$`, "m").test(pkgmeta)) {
         report("warning", join(addonFolder, ".pkgmeta"), 0,
-          `${name} står inte under ignore: i .pkgmeta och skulle följa med till spelarna.`);
+          `${name} is not under ignore: in .pkgmeta and would go to the players.`);
       }
     }
   }
@@ -948,37 +948,37 @@ if (releaseMode) {
 
 if (!luaparse) {
   report("info", addonFolder, 0,
-    "Lua-tolkaren (vendor/luaparse.cjs) saknas, så syntaxen är inte kontrollerad och globaler kontrolleras bara med en tumregel.");
+    "The Lua parser (vendor/luaparse.cjs) is missing, so the syntax is not checked and globals are only checked with a rule of thumb.");
 }
 
-// Utskrift
-const symbols = { error: "✖ FEL", warning: "⚠ VARNING", info: "ℹ TIPS" };
+// Output
+const symbols = { error: "✖ ERROR", warning: "⚠ WARNING", info: "ℹ TIP" };
 const order = { error: 0, warning: 1, info: 2 };
 findings.sort((a, b) => order[a.level] - order[b.level] || a.file.localeCompare(b.file) || a.line - b.line);
-console.log(`Granskar ${addonName} (${describeClients(context.clients)}` +
-  `${releaseMode ? ", publiceringsläge" : ""})\n`);
+console.log(`Reviewing ${addonName} (${describeClients(context.clients)}` +
+  `${releaseMode ? ", release mode" : ""})\n`);
 for (const { level, file, line, message } of findings) {
   const where = relative(addonFolder, file) || addonName;
   console.log(`${symbols[level]}  ${where}${line ? `:${line}` : ""}  ${message}`);
 }
 const count = (level) => findings.filter((finding) => finding.level === level).length;
 if (context.apis) {
-  // Addonets egna globala funktioner och variabler är inga Blizzard-API:er.
+  // The addon's own global functions and variables are not Blizzard APIs.
   for (const name of context.allowedGlobals) context.apis.calls.delete(name);
   for (const name of context.names.globals.keys()) context.apis.calls.delete(name);
   const sections = [
-    ["Funktioner och namnrymder", context.apis.calls],
-    ["Metoder (på ramar och andra objekt)", context.apis.methods],
-    ["Enum och Constants", context.apis.tables],
+    ["Functions and namespaces", context.apis.calls],
+    ["Methods (on frames and other objects)", context.apis.methods],
+    ["Enum and Constants", context.apis.tables],
     ["Events", context.apis.events],
   ];
-  console.log("\nAPI:er och events som addonet använder – verifiera dem med wow-api-lookup:");
-  if (!luaparse) console.log("  (kräver Lua-tolkaren i vendor/luaparse.cjs)");
+  console.log("\nAPIs and events the addon uses – verify them with wow-api-lookup:");
+  if (!luaparse) console.log("  (needs the Lua parser in vendor/luaparse.cjs)");
   for (const [title, map] of sections) {
     if (map.size === 0) continue;
     console.log(`\n  ${title} (${map.size}):`);
     for (const [name, { count: uses, path, line }] of [...map].sort(([a], [b]) => a.localeCompare(b))) {
-      console.log(`    ${name}  ×${uses}  (först i ${relative(addonFolder, path)}:${line})`);
+      console.log(`    ${name}  ×${uses}  (first in ${relative(addonFolder, path)}:${line})`);
     }
   }
 }
@@ -986,33 +986,33 @@ if (namesMode) {
   const savedVariables = new Set();
   const tocLines = [];
   for (const toc of tocs) {
-    for (const [key, label] of [["SavedVariables", "per konto"], ["SavedVariablesPerCharacter", "per karaktär"]]) {
+    for (const [key, label] of [["SavedVariables", "per account"], ["SavedVariablesPerCharacter", "per character"]]) {
       for (const name of listDirective(toc, key)) {
         savedVariables.add(name);
-        tocLines.push(`Sparade inställningar: ${name} (${label})`);
+        tocLines.push(`Saved settings: ${name} (${label})`);
       }
     }
     for (const key of ["X-Curse-Project-ID", "X-Wago-ID", "X-WoWI-ID"]) {
       const entry = directive(toc, key);
-      if (entry) tocLines.push(`Projekt-id – ta bort i en egen kopia: ## ${key}: ${entry.value}`);
+      if (entry) tocLines.push(`Project id – remove in an own copy: ## ${key}: ${entry.value}`);
     }
   }
   const mainToc = tocs.find((toc) => basename(toc.path) === `${addonName}.toc`) || tocs[0];
   const title = mainToc && directive(mainToc, "Title");
   for (const name of savedVariables) context.names.globals.delete(name);
 
-  console.log("\nNamn som addonet gör globala – döp om dem i en egen kopia (bibliotek i Libs/ räknas inte):\n");
-  console.log(`  Mapp och TOC-fil: ${addonName} (${tocs.map((toc) => basename(toc.path)).join(", ") || "saknas"})`);
-  if (title) console.log(`  Titel: ${title.value}`);
+  console.log("\nNames the addon makes global – rename them in an own copy (libraries in Libs/ do not count):\n");
+  console.log(`  Folder and TOC file: ${addonName} (${tocs.map((toc) => basename(toc.path)).join(", ") || "missing"})`);
+  if (title) console.log(`  Title: ${title.value}`);
   for (const line of [...new Set(tocLines)]) console.log(`  ${line}`);
   const sections = [
-    ["Slash-kommandon", context.names.slash],
-    ["Globala funktioner och variabler", context.names.globals],
-    ["Namngivna ramar", context.names.frames],
-    ["Addonmeddelanden (prefix)", context.names.prefixes],
-    ["Tangentbindningar", context.names.bindings],
+    ["Slash commands", context.names.slash],
+    ["Global functions and variables", context.names.globals],
+    ["Named frames", context.names.frames],
+    ["Addon messages (prefix)", context.names.prefixes],
+    ["Key bindings", context.names.bindings],
   ];
-  if (!luaparse) console.log("  (Lua-delen kräver tolkaren i vendor/luaparse.cjs)");
+  if (!luaparse) console.log("  (the Lua part needs the parser in vendor/luaparse.cjs)");
   for (const [heading, map] of sections) {
     if (map.size === 0) continue;
     console.log(`\n  ${heading} (${map.size}):`);
@@ -1021,5 +1021,5 @@ if (namesMode) {
     }
   }
 }
-console.log(`\nKlart: ${count("error")} fel, ${count("warning")} varningar, ${count("info")} tips.`);
+console.log(`\nDone: ${count("error")} errors, ${count("warning")} warnings, ${count("info")} tips.`);
 process.exit(count("error") > 0 ? 1 : 0);

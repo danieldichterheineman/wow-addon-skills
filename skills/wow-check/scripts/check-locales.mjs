@@ -1,25 +1,25 @@
 #!/usr/bin/env node
-// Kontrollerar ett World of Warcraft-addons översättningar mot de engelska texterna i koden.
-// Läser Lua med samma tolk som check-addon.mjs (luaparse, Lua 5.1) och kör ingenting.
+// Checks a World of Warcraft addon's translations against the English texts in the code.
+// Reads Lua with the same parser as check-addon.mjs (luaparse, Lua 5.1) and runs nothing.
 //
-// Förutsätter mönstret i wow-maintain/references/translations.md: koden skriver L["Engelsk
-// text"], och varje språk är en fil i mappen Locales (t.ex. Locales/deDE.lua) med en tabell
-// { ["Engelsk text"] = "översättning", ... }. En fil som bara byter några texter ovanpå ett
-// annat språk (t.ex. esMX ovanpå esES, med CopyTable) kontrolleras bara för de texter den har.
+// Assumes the pattern in wow-maintain/references/translations.md: the code writes L["English
+// text"], and every language is a file in the folder Locales (e.g. Locales/deDE.lua) with a table
+// { ["English text"] = "translation", ... }. A file that only changes some texts on top of another
+// language (e.g. esMX on top of esES, with CopyTable) is checked only for the texts it has.
 //
-// Skriptet rapporterar:
-//   ✖ fel:       syntaxfel, och %s/%d som inte står i samma ordning som i engelskan
-//                (string.format ger då fel text eller ett felmeddelande i spelet)
-//   ⚠ varningar: texter som saknas (de visas på engelska; addonets namn ur TOC-filen räknas
-//                inte) och översättningar av texter som inte längre finns i koden (engelskan
-//                har ändrats – översätt igen)
-//   ℹ tips:      "Alt-click" översatt utan "Alt-" (ns.KeyText byter "Alt-" mot "Option-" på Mac)
+// The script reports:
+//   ✖ errors:   syntax errors, and %s/%d that are not in the same order as in the English
+//               (string.format then gives the wrong text or an error message in the game)
+//   ⚠ warnings: missing texts (they show in English; the addon's name from the TOC file does
+//               not count) and translations of texts no longer in the code (the English has
+//               changed – translate again)
+//   ℹ tips:     "Alt-click" translated without "Alt-" (ns.KeyText replaces "Alt-" with "Option-" on a Mac)
 //
-// Användning:
-//   node check-locales.mjs <addonmapp>          kontrollerar alla språk
-//   node check-locales.mjs <addonmapp> --keys   skriver ut de engelska texterna, en per rad,
-//                                               t.ex. som underlag för en ny översättning
-// Slutkod 1 om något fel hittades, annars 0.
+// Usage:
+//   node check-locales.mjs <addon folder>          checks all languages
+//   node check-locales.mjs <addon folder> --keys   prints the English texts, one per line,
+//                                                  e.g. as the basis for a new translation
+// Exit code 1 if an error was found, otherwise 0.
 
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
@@ -31,13 +31,13 @@ const luaparse = require("./vendor/luaparse.cjs");
 const args = process.argv.slice(2);
 const target = args.find((arg) => !arg.startsWith("--"));
 if (!target || !existsSync(resolve(target)) || !statSync(resolve(target)).isDirectory()) {
-  console.error("Användning: node check-locales.mjs <addonmapp> [--keys]");
+  console.error("Usage: node check-locales.mjs <addon folder> [--keys]");
   process.exit(1);
 }
 const root = resolve(target);
 const localesDir = join(root, "Locales");
 
-// Alla .lua-filer utom bibliotek (Libs), dolda mappar och översättningarna.
+// All .lua files except libraries (Libs), hidden folders and the translations.
 function codeFiles(folder) {
   const result = [];
   for (const entry of readdirSync(folder, { withFileTypes: true })) {
@@ -56,7 +56,7 @@ function parse(path) {
   return luaparse.parse(readFileSync(path, "utf8"), { luaVersion: "5.1", locations: true });
 }
 
-// Går igenom ett syntaxträd och anropar visit för varje nod.
+// Walks a syntax tree and calls visit for every node.
 function walk(node, visit) {
   if (!node || typeof node !== "object") return;
   if (Array.isArray(node)) return node.forEach((child) => walk(child, visit));
@@ -64,21 +64,21 @@ function walk(node, visit) {
   for (const key of Object.keys(node)) if (key !== "loc") walk(node[key], visit);
 }
 
-// Strängens text som den står i källkoden, utan citattecken (t.ex. med \" kvar).
+// The string's text as it stands in the source code, without quotes (e.g. with \" kept).
 const rawText = (literal) => literal.raw.slice(1, -1);
 
-// 1. De engelska texterna: varje L["..."] i koden.
-const keys = new Map(); // text → första platsen
+// 1. The English texts: every L["..."] in the code.
+const keys = new Map(); // text → the first place
 for (const path of codeFiles(root)) {
   let ast;
   try {
     ast = parse(path);
   } catch (error) {
-    console.error(`Kunde inte läsa ${relative(root, path)}: ${error.message} (kör check-addon.mjs)`);
+    console.error(`Could not read ${relative(root, path)}: ${error.message} (run check-addon.mjs)`);
     continue;
   }
   walk(ast, (node) => {
-    // L["..."] eller ns.L["..."]
+    // L["..."] or ns.L["..."]
     const isL = (node.base?.type === "Identifier" && node.base.name === "L")
       || (node.base?.type === "MemberExpression" && node.base.identifier.name === "L");
     if (node.type === "IndexExpression" && isL && node.index.type === "StringLiteral") {
@@ -93,7 +93,7 @@ if (args.includes("--keys")) {
   process.exit(0);
 }
 
-// Addonets namn (## Title i TOC-filen) översätts inte, så det räknas inte som saknat.
+// The addon's name (## Title in the TOC file) is not translated, so it does not count as missing.
 let title = null;
 for (const name of readdirSync(root)) {
   if (!name.endsWith(".toc")) continue;
@@ -101,10 +101,10 @@ for (const name of readdirSync(root)) {
   if (match) title = match[1].replace(/\|c[0-9a-fA-F]{8}|\|r/g, "");
 }
 
-// 2. Översättningarna.
+// 2. The translations.
 if (!existsSync(localesDir)) {
-  console.log(`Ingen mapp Locales i ${relative(process.cwd(), root) || "."} – addonet har inga översättningar än.`);
-  console.log(`Engelska texter i koden: ${keys.size}.`);
+  console.log(`No Locales folder in ${relative(process.cwd(), root) || "."} – the addon has no translations yet.`);
+  console.log(`English texts in the code: ${keys.size}.`);
   process.exit(0);
 }
 
@@ -113,10 +113,10 @@ let errors = 0;
 let warnings = 0;
 let tips = 0;
 const report = (kind, where, message) => {
-  const mark = { fel: "✖ FEL     ", varning: "⚠ VARNING ", tips: "ℹ TIPS    " }[kind];
+  const mark = { error: "✖ ERROR  ", warning: "⚠ WARNING", tip: "ℹ TIP    " }[kind];
   console.log(`${mark} ${where}  ${message}`);
-  if (kind === "fel") errors++;
-  else if (kind === "varning") warnings++;
+  if (kind === "error") errors++;
+  else if (kind === "warning") warnings++;
   else tips++;
 };
 
@@ -129,26 +129,26 @@ for (const name of files) {
   try {
     ast = luaparse.parse(source, { luaVersion: "5.1", locations: true });
   } catch (error) {
-    report("fel", file, `syntaxfel: ${error.message}`);
+    report("error", file, `syntax error: ${error.message}`);
     continue;
   }
-  const found = new Map(); // engelsk text → { value, line }
+  const found = new Map(); // English text → { value, line }
   walk(ast, (node) => {
     if (node.type === "TableKey" && node.key.type === "StringLiteral" && node.value.type === "StringLiteral") {
       found.set(rawText(node.key), { value: rawText(node.value), line: node.loc.start.line });
     }
   });
-  const partial = /CopyTable/.test(source); // ändringar ovanpå ett annat språk
+  const partial = /CopyTable/.test(source); // changes on top of another language
   for (const [text, { value, line }] of found) {
     const where = `${file}:${line}`;
     if (!keys.has(text)) {
-      report("varning", where, `texten finns inte längre i koden: "${text}"`);
+      report("warning", where, `the text is no longer in the code: "${text}"`);
     }
     if (placeholders(text) !== placeholders(value)) {
-      report("fel", where, `%s/%d skiljer sig: "${text}" (${placeholders(text) || "inga"}) → "${value}" (${placeholders(value) || "inga"})`);
+      report("error", where, `%s/%d differ: "${text}" (${placeholders(text) || "none"}) → "${value}" (${placeholders(value) || "none"})`);
     }
     if (/Alt-click/.test(text) && !/Alt-/.test(value)) {
-      report("tips", where, `"Alt-" saknas, så Mac kan inte visa "Option-": "${value}"`);
+      report("tip", where, `"Alt-" is missing, so a Mac cannot show "Option-": "${value}"`);
     }
   }
   let missing = 0;
@@ -156,14 +156,14 @@ for (const name of files) {
     for (const [text, place] of keys) {
       if (!found.has(text) && text !== title) {
         missing++;
-        report("varning", file, `saknas (visas på engelska): "${text}" (${place})`);
+        report("warning", file, `missing (shown in English): "${text}" (${place})`);
       }
     }
   }
-  summary.push(`${name}: ${found.size} texter${partial ? " (ändringar ovanpå ett annat språk)" : `, ${missing} saknas`}`);
+  summary.push(`${name}: ${found.size} texts${partial ? " (changes on top of another language)" : `, ${missing} missing`}`);
 }
 
 console.log("");
 for (const line of summary) console.log(line);
-console.log(`\nEngelska texter i koden: ${keys.size}. Klart: ${errors} fel, ${warnings} varningar, ${tips} tips.`);
+console.log(`\nEnglish texts in the code: ${keys.size}. Done: ${errors} errors, ${warnings} warnings, ${tips} tips.`);
 process.exit(errors > 0 ? 1 : 0);

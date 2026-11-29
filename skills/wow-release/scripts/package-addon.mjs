@@ -1,15 +1,15 @@
 #!/usr/bin/env node
-// Bygger en zip-fil av ett World of Warcraft-addon för uppladdning för hand, t.ex. till
-// CurseForge. Addonmappen läggs direkt i zip-filen (BagCounter-1.0.0.zip → BagCounter/…),
-// och utvecklingsfiler följer inte med: dolda filer och mappar, AGENTS.md, CLAUDE.md,
-// zip-filer och det som .pkgmeta säger åt packagern att utesluta.
+// Builds a zip file of a World of Warcraft addon for uploading by hand, e.g. to CurseForge.
+// The addon folder lies directly in the zip file (BagCounter-1.0.0.zip → BagCounter/…), and
+// development files are left out: hidden files and folders, AGENTS.md, CLAUDE.md, zip files
+// and what .pkgmeta tells the packager to leave out.
 //
-// Användning: node package-addon.mjs <addonmapp> [--downloads]
-// Resultat:   <addonmapp>/.release/<AddonName>-<version>.zip
-// --downloads kopierar också zip-filen (och loggan .design/logo.png, om den finns) till
-// mappen Hämtade filer (~/Downloads). Mappar som börjar med en punkt syns inte i Finder
-// eller i webbläsarens filväljare, så där är filerna lätta att hitta vid uppladdningen.
-// Slutkod 0 = klart, 1 = något stoppade bygget.
+// Usage:  node package-addon.mjs <addon folder> [--downloads]
+// Result: <addon folder>/.release/<AddonName>-<version>.zip
+// --downloads also copies the zip file (and the logo .design/logo.png, if it exists) to the
+// Downloads folder (~/Downloads). Folders starting with a dot do not show in Finder or in the
+// browser's file picker, so there the files are easy to find when uploading.
+// Exit code 0 = done, 1 = something stopped the build.
 
 import {
   readFileSync, readdirSync, existsSync, statSync, mkdirSync, mkdtempSync, copyFileSync, rmSync,
@@ -25,7 +25,7 @@ function fail(message) {
   process.exit(1);
 }
 
-// Läser listan under "ignore:" i .pkgmeta (samma enkla format som packagern förstår).
+// Reads the list under "ignore:" in .pkgmeta (the same simple format the packager understands).
 function readPkgmetaIgnores(addonFolder) {
   const path = join(addonFolder, ".pkgmeta");
   if (!existsSync(path)) return [];
@@ -43,7 +43,7 @@ function readPkgmetaIgnores(addonFolder) {
   return ignores;
 }
 
-// Gör om ett mönster som "Libs/*.lua" eller "docs/**" till ett reguljärt uttryck.
+// Turns a pattern such as "Libs/*.lua" or "docs/**" into a regular expression.
 function globToRegExp(pattern) {
   const normalized = pattern.replace(/\\/g, "/").replace(/^\.\//, "").replace(/\/$/, "");
   let source = "";
@@ -60,14 +60,14 @@ function globToRegExp(pattern) {
       source += char.replace(/[.+^${}()|[\]]/g, "\\$&");
     }
   }
-  // Ett mönster som pekar på en mapp utesluter också allt i mappen.
+  // A pattern pointing to a folder also leaves out everything in the folder.
   return new RegExp(`^${source}(/.*)?$`, "i");
 }
 
 function listFiles(folder, base = folder) {
   const result = [];
   for (const entry of readdirSync(folder, { withFileTypes: true })) {
-    if (entry.name.startsWith(".")) continue; // dolda filer och mappar följer aldrig med
+    if (entry.name.startsWith(".")) continue; // hidden files and folders never go along
     const full = join(folder, entry.name);
     if (entry.isDirectory()) result.push(...listFiles(full, base));
     else if (entry.isFile()) result.push(relative(base, full).split(sep).join("/"));
@@ -85,27 +85,27 @@ function commandExists(command, args) {
 const args = process.argv.slice(2);
 const toDownloads = args.includes("--downloads");
 const target = args.find((arg) => !arg.startsWith("--"));
-if (!target) fail("Användning: node package-addon.mjs <addonmapp> [--downloads]");
+if (!target) fail("Usage: node package-addon.mjs <addon folder> [--downloads]");
 const addonFolder = resolve(target);
-if (!existsSync(addonFolder) || !statSync(addonFolder).isDirectory()) fail(`Hittar ingen mapp: ${addonFolder}`);
+if (!existsSync(addonFolder) || !statSync(addonFolder).isDirectory()) fail(`Cannot find a folder: ${addonFolder}`);
 const addonName = basename(addonFolder);
 
-// Versionen läses från TOC-filen.
+// The version is read from the TOC file.
 const tocCandidates = readdirSync(addonFolder).filter((name) =>
   name === `${addonName}.toc` || (name.startsWith(`${addonName}_`) && name.endsWith(".toc")));
-if (tocCandidates.length === 0) fail(`Ingen TOC-fil med namnet ${addonName}.toc – mappen och TOC-filen måste heta likadant.`);
+if (tocCandidates.length === 0) fail(`No TOC file named ${addonName}.toc – the folder and the TOC file must have the same name.`);
 const mainToc = tocCandidates.includes(`${addonName}.toc`) ? `${addonName}.toc` : tocCandidates[0];
 const versionLine = readFileSync(join(addonFolder, mainToc), "utf8").replace(/^﻿/, "")
   .split(/\r?\n/).find((line) => /^##\s*Version\s*:/.test(line));
 const version = versionLine ? versionLine.replace(/^##\s*Version\s*:\s*/, "").trim() : "";
-if (!version) fail(`${mainToc} saknar ## Version: – lägg till versionen som ska släppas.`);
+if (!version) fail(`${mainToc} has no ## Version: – add the version to be released.`);
 if (version.includes("@")) {
-  fail(`${mainToc} har "## Version: ${version}". Den ersätts bara när BigWigs packager bygger paketet. ` +
-    "Släpp versionen med en tagg (se automation.md), eller skriv in versionen för hand.");
+  fail(`${mainToc} has "## Version: ${version}". It is only replaced when the BigWigs packager builds the package. ` +
+    "Release the version with a tag (see automation.md), or write the version in by hand.");
 }
-if (!/^[\w.\-+]+$/.test(version)) fail(`Versionen "${version}" kan inte användas i ett filnamn.`);
+if (!/^[\w.\-+]+$/.test(version)) fail(`The version "${version}" cannot be used in a file name.`);
 
-// Vilka filer följer med?
+// Which files go along?
 const patterns = [...ALWAYS_EXCLUDED, ...readPkgmetaIgnores(addonFolder)].map(globToRegExp);
 const allFiles = listFiles(addonFolder);
 const included = [];
@@ -114,13 +114,13 @@ for (const file of allFiles) {
   if (/\.zip$/i.test(file) || patterns.some((pattern) => pattern.test(file))) excluded.push(file);
   else included.push(file);
 }
-if (!included.some((file) => file.toLowerCase().endsWith(".toc"))) fail("Ingen TOC-fil skulle följa med i paketet.");
+if (!included.some((file) => file.toLowerCase().endsWith(".toc"))) fail("No TOC file would go into the package.");
 const savedData = included.filter((file) => /^WTF\//i.test(file) || /(^|\/)SavedVariables\//i.test(file));
 if (savedData.length > 0) {
-  fail(`Sparad speldata får inte publiceras – flytta bort den ur addonmappen: ${savedData.join(", ")}`);
+  fail(`Saved game data must not be published – move it out of the addon folder: ${savedData.join(", ")}`);
 }
 
-// Kopiera till en tillfällig mapp med addonets namn och packa den.
+// Copy to a temporary folder with the addon's name and pack it.
 const staging = mkdtempSync(join(tmpdir(), "wow-package-"));
 const outputDir = join(addonFolder, ".release");
 const zipName = `${addonName}-${version}.zip`;
@@ -138,42 +138,42 @@ try {
   if (process.platform !== "win32" && commandExists("zip", ["-v"])) {
     result = spawnSync("zip", ["-r", "-X", "-q", zipPath, addonName], { cwd: staging, encoding: "utf8" });
   } else if (commandExists("tar", ["--version"])) {
-    // Windows 10 och senare har bsdtar, som skapar zip-filer med -a.
+    // Windows 10 and later have bsdtar, which creates zip files with -a.
     result = spawnSync("tar", ["-a", "-c", "-f", zipPath, addonName], { cwd: staging, encoding: "utf8" });
   } else {
-    fail("Hittar varken zip eller tar på datorn, så zip-filen kan inte skapas.");
+    fail("Found neither zip nor tar on the computer, so the zip file cannot be created.");
   }
   if (result.status !== 0 || !existsSync(zipPath)) {
-    fail(`Zip-filen kunde inte skapas: ${(result.stderr || result.stdout || "").trim()}`);
+    fail(`The zip file could not be created: ${(result.stderr || result.stdout || "").trim()}`);
   }
 } finally {
   rmSync(staging, { recursive: true, force: true });
 }
 
-// Rapport
+// Report
 const size = statSync(zipPath).size;
 console.log(`✔ ${zipName} (${(size / 1024).toFixed(1)} kB)`);
 console.log(`  ${zipPath}\n`);
-console.log(`Med i paketet (${included.length} filer, under mappen ${addonName}/):`);
+console.log(`In the package (${included.length} files, under the folder ${addonName}/):`);
 for (const file of included) console.log(`  ${addonName}/${file}`);
 if (excluded.length > 0) {
-  console.log(`\nUtelämnat (${excluded.length}):`);
+  console.log(`\nLeft out (${excluded.length}):`);
   for (const file of excluded) console.log(`  ${file}`);
 }
 
-// Kopior i Hämtade filer, så att användaren hittar dem i filväljaren.
+// Copies in Downloads, so that the user finds them in the file picker.
 const downloads = join(homedir(), "Downloads");
 if (toDownloads) {
-  if (!existsSync(downloads)) fail(`Hittar ingen mapp ${downloads}.`);
+  if (!existsSync(downloads)) fail(`Cannot find the folder ${downloads}.`);
   const copies = [[zipPath, join(downloads, zipName)]];
   const logo = join(addonFolder, ".design", "logo.png");
   if (existsSync(logo)) copies.push([logo, join(downloads, `${addonName}-logo.png`)]);
-  console.log("\nKopierat till Hämtade filer:");
+  console.log("\nCopied to Downloads:");
   for (const [from, to] of copies) {
     copyFileSync(from, to);
     console.log(`  ${to}`);
   }
 } else if (process.platform === "darwin") {
-  console.log("\nTips: mappen .release syns inte i Finder. Kör igen med --downloads för en kopia i " +
-    "Hämtade filer, eller tryck ⌘ + Shift + G i filväljaren och klistra in sökvägen.");
+  console.log("\nTip: the folder .release does not show in Finder. Run again with --downloads for a copy in " +
+    "Downloads, or press ⌘ + Shift + G in the file picker and paste the path.");
 }

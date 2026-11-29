@@ -1,15 +1,15 @@
 #!/usr/bin/env node
-// Hittar oanvänd kod i ett World of Warcraft-addon, för städning. Läser Lua med samma tolk som
-// check-addon.mjs (luaparse, Lua 5.1) och rapporterar:
-//   1. medlemmar i addonets delade tabell (ns) som definieras men aldrig används
-//   2. medlemmar som används men aldrig definieras (kan vara ett fel)
-//   3. lokala variabler och funktioner som bara förekommer en gång (alltså oanvända)
-// Skriptet kör inte koden och ändrar ingenting. Ett fynd är en fråga, inte ett facit: en
-// funktion kan anropas av ett annat addon, och en variabel kan vara en mall för framtida
-// bruk. Läs fynden innan något tas bort.
+// Finds unused code in a World of Warcraft addon, for cleaning up. Reads Lua with the same parser as
+// check-addon.mjs (luaparse, Lua 5.1) and reports:
+//   1. members of the addon's shared table (ns) that are defined but never used
+//   2. members that are used but never defined (may be an error)
+//   3. local variables and functions that occur only once (that is, unused)
+// The script does not run the code and changes nothing. A finding is a question, not a verdict: a
+// function may be called by another addon, and a variable may be a template for future use. Read
+// the findings before anything is removed.
 //
-// Användning: node find-unused.mjs <addonmapp>
-// Slutkod 0 (skriptet rapporterar bara).
+// Usage: node find-unused.mjs <addon folder>
+// Exit code 0 (the script only reports).
 
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
@@ -20,12 +20,12 @@ const luaparse = require("./vendor/luaparse.cjs");
 
 const target = process.argv[2];
 if (!target || !existsSync(resolve(target)) || !statSync(resolve(target)).isDirectory()) {
-  console.error("Användning: node find-unused.mjs <addonmapp>");
+  console.error("Usage: node find-unused.mjs <addon folder>");
   process.exit(1);
 }
 const root = resolve(target);
 
-// Alla .lua-filer utom bibliotek (Libs) och dolda mappar.
+// All .lua files except libraries (Libs) and hidden folders.
 function luaFiles(folder) {
   const result = [];
   for (const entry of readdirSync(folder, { withFileTypes: true })) {
@@ -37,10 +37,10 @@ function luaFiles(folder) {
   return result.sort();
 }
 
-const defs = {};      // namn → [fil:rad]
-const refs = {};      // namn → [fil:rad]
-const locals = [];    // [fil, namn, rad]
-const counts = {};    // fil → { namn → antal }
+const defs = {};      // name → [file:line]
+const refs = {};      // name → [file:line]
+const locals = [];    // [file, name, line]
+const counts = {};    // file → { name → count }
 
 function analyze(path) {
   const file = relative(root, path);
@@ -48,13 +48,13 @@ function analyze(path) {
   try {
     ast = luaparse.parse(readFileSync(path, "utf8"), { luaVersion: "5.1", locations: true });
   } catch (error) {
-    console.error(`Kunde inte läsa ${file}: ${error.message}`);
+    console.error(`Could not read ${file}: ${error.message}`);
     return;
   }
   counts[file] = {};
   const count = (name) => { counts[file][name] = (counts[file][name] || 0) + 1; };
 
-  // Namnet på addonets delade tabell: andra värdet i "local addonName, ns = ...".
+  // The name of the addon's shared table: the second value in "local addonName, ns = ...".
   let shared = "ns";
   for (const statement of ast.body) {
     if (statement.type === "LocalStatement" && statement.init.length > 0 && statement.init[0].type === "VarargLiteral"
@@ -75,7 +75,7 @@ function analyze(path) {
         count(node.name);
         return;
       case "MemberExpression":
-        // Egenskapsnamnet (efter punkten) är ingen variabel.
+        // The property name (after the dot) is not a variable.
         if (isShared(node)) (refs[node.identifier.name] ||= []).push(`${file}:${line(node)}`);
         walk(node.base);
         return;
@@ -83,7 +83,7 @@ function analyze(path) {
         node.variables.forEach((v) => {
           if (isShared(v)) {
             (defs[v.identifier.name] ||= []).push(`${file}:${line(v)}`);
-            count(shared); // själva tabellen används
+            count(shared); // the table itself is used
           } else {
             walk(v);
           }
@@ -118,7 +118,7 @@ function analyze(path) {
 
 const files = luaFiles(root);
 if (files.length === 0) {
-  console.error("Hittade inga .lua-filer.");
+  console.error("Found no .lua files.");
   process.exit(1);
 }
 files.forEach(analyze);
@@ -131,14 +131,14 @@ const section = (title, lines) => {
   lines.forEach((l) => console.log("  " + l));
 };
 
-section("Medlemmar i den delade tabellen som definieras men aldrig används:",
+section("Members of the shared table that are defined but never used:",
   Object.entries(defs).sort().filter(([name]) => !refs[name])
     .map(([name, where]) => `${name.padEnd(30)} ${where.join(", ")}`));
-section("Medlemmar som används men aldrig definieras (kontrollera att de finns, t.ex. i ett annat addon):",
+section("Members that are used but never defined (check that they exist, e.g. in another addon):",
   Object.entries(refs).sort().filter(([name]) => !defs[name])
     .map(([name, where]) => `${name.padEnd(30)} ${where.slice(0, 3).join(", ")}`));
-section("Lokala variabler och funktioner som bara förekommer en gång (oanvända):",
+section("Local variables and functions that occur only once (unused):",
   locals.filter(([file, name]) => counts[file][name] === 1 && !name.startsWith("_"))
     .map(([file, name, row]) => `${file}:${row}  ${name}`));
 
-console.log(found === 0 ? "\nInget oanvänt hittades." : "\nLäs fynden innan något tas bort: ett fynd är en fråga, inte ett facit.");
+console.log(found === 0 ? "\nNothing unused was found." : "\nRead the findings before anything is removed: a finding is a question, not a verdict.");
