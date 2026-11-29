@@ -132,7 +132,7 @@ end
 ```
 
 Utan `drawTabs` stod den förra fliken kvar som gul medan den nya visades [spelet 2026-11-28].
-Rättningen är inte provad i spelet än. Fyrkantiga flikar (`squareMode`) har andra texturer –
+Med `drawTabs` byter färgen direkt [spelet 2026-11-28, efter `/reload`]. Fyrkantiga flikar (`squareMode`) har andra texturer –
 läs `SetTabSelected` i `TabSystemTemplates.lua`.
 
 ### D-pad i rader
@@ -173,4 +173,4 @@ end
 ```
 
 Räkna ut ned/upp med rutornas mitt (`GetCenter`). Efter en utläggning i strid gäller de gamla
-raderna tills striden är slut. Byggt efter en skiss, inte provat i spelet än.
+raderna tills striden är slut. Provat med handkontroll i Tidy Pack 1.3.0 [spelet 2026-11-28].

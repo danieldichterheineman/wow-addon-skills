@@ -6,9 +6,6 @@ beskriver *hur* man bygger addons.
 
 ## Så använder du det
 
-Mer än addons: skillen `wow-web-api` bygger saker utanför spelet med Blizzards Web API, t.ex.
-en Discord-bot som visar karaktärer, Mythic+-betyg eller WoW Tokens pris.
-
 Säg till agenten vad du vill ha, t.ex. *"Skapa ett addon som visar hur många lediga
 platser jag har i väskorna"*. Skillen `wow-new-addon` tar över:
 
@@ -37,7 +34,10 @@ platser jag har i väskorna"*. Skillen `wow-new-addon` tar över:
    översätta ett addon till spelets elva språk, med ett språkval i addonet och ett skript som
    kontrollerar översättningarna.
 
-## Innehåll (v0.13.0)
+Mer än addons: skillen `wow-web-api` bygger saker utanför spelet med Blizzards Web API, t.ex.
+en Discord-bot som visar karaktärer, Mythic+-betyg eller WoW Tokens pris.
+
+## Innehåll (v0.16.0)
 
 | Del | Sökväg | Vad den gör |
 |---|---|---|
@@ -98,7 +98,7 @@ agy plugin install https://github.com/danieldichterheineman/wow-addon-skills
 ### Utveckla lokalt
 
 ```bash
-claude plugin validate .                 # Claude Code
+claude plugin validate --strict .        # Claude Code
 claude --plugin-dir .                    # testa utan att installera
 agy plugin validate .antigravity-plugin  # Antigravity
 ```
@@ -114,7 +114,8 @@ Skillen `wow-api-lookup` använder dem när de finns och faller annars tillbaka 
 
 ## Planerade skills
 
-`wow-comms-and-locale`, `wow-performance`
+`wow-comms` (addonmeddelanden och chatt) och `wow-performance`. Översättning finns redan i
+`wow-maintain`.
 
 ## Licens
 

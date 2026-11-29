@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- WoW Addon Skills – icon. Same style as Tidy Pack's logo (gold frame, dark blue background,
+       leather and colored slots). Motif: an open book of knowledge – code lines on the left
+       page, an addon's sorted slots on the right. An own drawing, no images from the game. -->
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="70%">
+      <stop offset="0" stop-color="#2b4a5c"/>
+      <stop offset="0.6" stop-color="#16293a"/>
+      <stop offset="1" stop-color="#0b1520"/>
+    </radialGradient>
+    <linearGradient id="frame" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f3d27a"/>
+      <stop offset="0.5" stop-color="#b8862f"/>
+      <stop offset="1" stop-color="#7a5418"/>
+    </linearGradient>
+    <linearGradient id="leather" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a8683a"/>
+      <stop offset="1" stop-color="#6e3f1f"/>
+    </linearGradient>
+    <linearGradient id="pageL" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f1e2bf"/>
+      <stop offset="0.85" stop-color="#e6d2a4"/>
+      <stop offset="1" stop-color="#bfa577"/>
+    </linearGradient>
+    <linearGradient id="pageR" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#f1e2bf"/>
+      <stop offset="0.85" stop-color="#e6d2a4"/>
+      <stop offset="1" stop-color="#bfa577"/>
+    </linearGradient>
+    <linearGradient id="slotShade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.35"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0.25"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#000" flood-opacity="0.55"/>
+    </filter>
+  </defs>
+
+  <!-- Background and frame -->
+  <rect x="0" y="0" width="1024" height="1024" rx="150" fill="url(#frame)"/>
+  <rect x="34" y="34" width="956" height="956" rx="122" fill="url(#bg)"/>
+  <rect x="34" y="34" width="956" height="956" rx="122" fill="none" stroke="#000" stroke-opacity="0.45" stroke-width="6"/>
+
+  <g filter="url(#shadow)">
+    <!-- Leather cover behind the pages -->
+    <path d="M130 300 Q130 270 160 268 L500 290 L524 290 L864 268 Q894 270 894 300 L894 770 Q894 800 864 800 L524 822 L500 822 L160 800 Q130 800 130 770 Z"
+          fill="url(#leather)" stroke="#3e2210" stroke-width="10"/>
+    <!-- Seam on the cover -->
+    <path d="M152 300 L152 772 L500 798 M872 300 L872 772 L524 798" fill="none" stroke="#e7b77d"
+          stroke-opacity="0.55" stroke-width="5" stroke-dasharray="16 12"/>
+
+    <!-- Pages -->
+    <path d="M176 250 Q340 228 506 262 L506 772 Q340 742 176 762 Z" fill="url(#pageL)" stroke="#8a6a3a" stroke-width="6"/>
+    <path d="M848 250 Q684 228 518 262 L518 772 Q684 742 848 762 Z" fill="url(#pageR)" stroke="#8a6a3a" stroke-width="6"/>
+    <!-- Spine -->
+    <rect x="500" y="258" width="24" height="520" rx="10" fill="#5a3218"/>
+
+    <!-- Left page: lines of code, indented like Lua -->
+    <g stroke-linecap="round" stroke-width="26">
+      <line x1="226" y1="330" x2="380" y2="330" stroke="#3d86e0"/>
+      <line x1="266" y1="390" x2="456" y2="390" stroke="#6b5a48"/>
+      <line x1="266" y1="450" x2="410" y2="450" stroke="#e8b33a"/>
+      <line x1="306" y1="510" x2="456" y2="510" stroke="#6b5a48"/>
+      <line x1="266" y1="570" x2="390" y2="570" stroke="#3fb24f"/>
+      <line x1="226" y1="630" x2="300" y2="630" stroke="#3d86e0"/>
+      <line x1="226" y1="690" x2="420" y2="690" stroke="#6b5a48"/>
+    </g>
+
+    <!-- Right page: an addon's sorted slots -->
+    <rect x="566" y="318" width="236" height="236" rx="20" fill="#1a1410" stroke="#3e2210" stroke-width="8"/>
+    <rect x="582" y="334" width="96" height="96" rx="14" fill="#e8b33a"/>
+    <rect x="690" y="334" width="96" height="96" rx="14" fill="#3d86e0"/>
+    <rect x="582" y="442" width="96" height="96" rx="14" fill="#3fb24f"/>
+    <rect x="690" y="442" width="96" height="96" rx="14" fill="none" stroke="#6b5a48" stroke-width="6" stroke-dasharray="14 10"/>
+    <g fill="url(#slotShade)">
+      <rect x="582" y="334" width="96" height="96" rx="14"/>
+      <rect x="690" y="334" width="96" height="96" rx="14"/>
+      <rect x="582" y="442" width="96" height="96" rx="14"/>
+    </g>
+    <!-- A check mark under the slots: the plugin's review -->
+    <path d="M610 650 L660 700 L760 600" fill="none" stroke="#3fb24f" stroke-width="34"
+          stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

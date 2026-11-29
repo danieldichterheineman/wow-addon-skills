@@ -201,6 +201,9 @@ upp det igen.
 Gör så här för varje ny version, även när det bara gäller en ny patch:
 
 1. **Ändringarna är provade i spelet** och `wow-check --release` ger inga fel.
+   Har addonet `.wow-check/`: kör `check-game.mjs --save` och checka in
+   `game-baseline.json` med versionen, så att nästa patchkontroll jämför mot det som släpptes.
+   (Tidy Pack 1.3.0 släpptes utan det, och nästa körning visade 17 namn som "nytt i addonet".)
 2. **Ny patch?** Följ `../wow-maintain/references/patch-update.md`: nytt Interface-nummer,
    kontroll av ändrade API:er och test i spelet.
 3. **Ändringsloggen**: byt rubriken `## Unreleased` i `CHANGELOG.md` mot versionsnumret

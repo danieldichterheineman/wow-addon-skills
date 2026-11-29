@@ -3,7 +3,7 @@
 -- om fönstret visas sparas i ns.db.window. Inställningssidan ändrar dem direkt, utan
 -- /reload. Måtten här ska stämma med skissen i .design/sketch.html.
 
-local addonName, ns = ...
+local _, ns = ...
 local L = ns.L
 
 local window

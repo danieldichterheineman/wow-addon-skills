@@ -198,6 +198,12 @@ Den ingår inte i själva pluginet när det installeras.
   Utvecklarinstruktioner ligger här, och `.claude/CLAUDE.md` importerar den här filen.
 
 ## Status
+- v0.16.0: granskning av hela pluginet (2026-11-29). `wow-release` steg 9 sparar
+  `check-game.mjs --save` före ett släpp, märkningar för det som nu är provat i spelet (flikarnas
+  färg, D-pad i rader, LB/RB-blinkningen), README och Nästa steg uppdaterade, `.gitignore` för
+  `.DS_Store`, oanvänd variabel i `Window.lua`-mallen borttagen.
+  Ikon i samma stil som Tidy Packs logga (öppen bok: kodrader och sorterade rutor), ritad som
+  SVG i `.design/icon.svg` och gjord till PNG med Chrome utan fönster.
 - v0.15.2: skärmbilder som Claude tar utan den orange ramen (användaren trycker själv, eller
   marginal mot skärmkanten och kontroll av kanterna) i `curseforge.md` (2026-11-29).
 - v0.15.1: bilder i CurseForge-beskrivningen (ladda upp under Media, kopiera bildadressen,
@@ -327,17 +333,18 @@ Den ingår inte i själva pluginet när det installeras.
    testpunkter för det) och ändra märkningen till [spelet].
 1. Prova `wow-new-addon` på riktigt i en ny session i en tom mapp: "Skapa ett addon som
    ...". Kontrollera intervjun, designförslaget och att addonet fungerar i spelet.
-   Första provet var Tidy Pack för WoW Forever (2026-11-08–09). Det är inte provat i
-   spelet än, och inte heller byggstenarna för spelets eget fönster och handkontrollen.
-   Mallarna (särskilt `Options.lua`) är inte provade i spelet än.
+   Första provet var Tidy Pack för WoW Forever (2026-11-08–09), som nu används i spelet och är
+   släppt i fyra versioner (1.0.1–1.3.0). Byggstenarna för spelets eget fönster och
+   handkontrollen är provade där. Mallarna (särskilt `Options.lua` och `Window.lua`) är inte
+   provade i spelet, eftersom Tidy Pack har egna filer.
 2. Installera i Antigravity: `agy plugin install https://github.com/danieldichterheineman/wow-addon-skills`
    och kontrollera att skills och regeln syns.
-3. Lägg till en kvadratisk ikon (512–2048 px PNG) i `.claude-plugin/icon.png`.
-4. `wow-release` är provad till slut: Tidy Pack godkändes och 1.0.1 släpptes via GitHub
-   Actions (2026-11-10). Kvar att se: att filen blir godkänd, och att nästa version får
-   namnet `TidyPack-<version>` av arbetsflödet.
-5. Prova `wow-maintain` på riktigt: en ny funktion, en migrering med gamla sparade data
-   och en patchuppdatering.
-6. Nästa skills att skriva: resten av listan i README. Flikarna, menyerna och
-   ikonväljaren i `wow-ui-frames` är inte provade i spelet än (Tidy Pack alpha5 väntar på
-   återkoppling).
+3. Klart: ikonen `.claude-plugin/icon.png` (källa `.design/icon.svg`, 2026-11-29).
+4. `wow-release` är provad till slut: Tidy Pack 1.0.1–1.3.0 släpptes via GitHub Actions
+   (senast 2026-11-28) och godkändes. Kvar: Wago och WoWInterface är inte provade.
+5. `wow-maintain` är använd för nya funktioner, rättningar, översättning och patchkontroller i
+   Tidy Pack. Kvar att prova: en migrering med gamla sparade data, och att ta över någon
+   annans addon (`existing-addons.md`).
+6. Nästa skills att skriva: resten av listan i README. Flikarna och menyerna i
+   `wow-ui-frames` är provade i Tidy Pack; ikonväljaren och `Bindings.xml` är inte provade i
+   spelet.

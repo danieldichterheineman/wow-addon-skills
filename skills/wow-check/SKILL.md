@@ -226,7 +226,7 @@ Gå igenom varje punkt mot koden. Skriv kort vad du kontrollerade.
       standardvärden skriver inte över sparad data.
 - [ ] All text som visas i spelet går via `ns.L`.
 
-**Blizzards policy** (`wow-new-addon/references/blizzard-policy.md`)
+**Blizzards policy** (`../wow-new-addon/references/blizzard-policy.md`)
 - [ ] Ingen betalfunktion, reklam eller donationsförfrågan i spelet.
 - [ ] Koden är läsbar – inget dolt, packat eller obfuskerat.
 - [ ] Inga automatiska meddelanden till andra spelare, och inget som belastar servrarna.

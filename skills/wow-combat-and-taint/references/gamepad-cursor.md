@@ -67,7 +67,7 @@ i `GamepadBagBar`.
   handkontrollen får inte läggas till. Döljer addonet väskknapparna: flytta tillbaka markören
   en bildruta senare (från `SelectButton`, se regel 5) till knappen den kom från. I en
   bildruta står markören på den dolda knappen och lyser upp väskans saker – en blinkning
-  som inte går att undvika [källkod; Tidy Pack 1.3.0, inte provat i spelet].
+  som inte går att undvika. Användaren såg blinkningen och godtog den [spelet 2026-11-28].
 - **Låt aldrig markören stanna på en dold knapp.** Då slutar D-paden fungera tills fönstret
   stängs [spelet 2026-11-28]. Flytta den till närmaste synliga knapp efter varje
   utläggning.
