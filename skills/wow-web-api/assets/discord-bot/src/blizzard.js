@@ -1,18 +1,18 @@
-// Hämtar data från Blizzards Web API: skaffar en nyckel (giltig i 24 timmar) och
-// återanvänder den, sätter rätt adress, namnrymd och språk, och sparar svar en stund så
-// att samma fråga inte skickas om och om igen. Används av boten men fungerar i alla
-// Node-program.
+// Fetches data from Blizzard's Web API: gets a key (valid for 24 hours) and reuses it,
+// sets the right address, namespace and language, and keeps answers for a while so that
+// the same question is not sent again and again. Used by the bot but works in any
+// Node program.
 
 const TOKEN_URLS = {
   cn: "https://oauth.battlenet.com.cn/token",
   default: "https://oauth.battle.net/token",
 };
 
-// Gör om ett realmnamn till den form API:t vill ha: "Kel'Thuzad" → "kelthuzad",
-// "Argent Dawn" → "argent-dawn". Säkrast är att slå upp slugen i /data/wow/realm/index.
+// Turns a realm name into the form the API wants: "Kel'Thuzad" → "kelthuzad",
+// "Argent Dawn" → "argent-dawn". The safest is to look up the slug in /data/wow/realm/index.
 export function realmSlug(realmName) {
   return realmName
-    .normalize("NFD").replace(/[̀-ͯ]/g, "") // ta bort accenter
+    .normalize("NFD").replace(/[̀-ͯ]/g, "") // remove accents
     .toLowerCase()
     .replace(/['’()]/g, "")
     .trim()
@@ -27,7 +27,7 @@ export function createBlizzardClient({
   fetchImpl = fetch,
 }) {
   if (!clientId || !clientSecret) {
-    throw new Error("BLIZZARD_CLIENT_ID och BLIZZARD_CLIENT_SECRET saknas i .env.");
+    throw new Error("BLIZZARD_CLIENT_ID and BLIZZARD_CLIENT_SECRET are missing in .env.");
   }
   const host = region === "cn" ? "https://gateway.battlenet.com.cn" : `https://${region}.api.blizzard.com`;
   const tokenUrl = TOKEN_URLS[region] || TOKEN_URLS.default;
@@ -35,7 +35,7 @@ export function createBlizzardClient({
   let tokenExpiresAt = 0;
   const cache = new Map();
 
-  // Hämtar en ny nyckel när den gamla saknas eller snart går ut.
+  // Fetches a new key when the old one is missing or about to expire.
   async function getToken() {
     if (token && Date.now() < tokenExpiresAt - 60_000) return token;
     const response = await fetchImpl(tokenUrl, {
@@ -47,7 +47,7 @@ export function createBlizzardClient({
       body: "grant_type=client_credentials",
     });
     if (!response.ok) {
-      throw new Error(`Blizzard gav ingen nyckel (${response.status}). Kontrollera klientens id och hemlighet.`);
+      throw new Error(`Blizzard gave no key (${response.status}). Check the client's id and secret.`);
     }
     const data = await response.json();
     token = data.access_token;
@@ -55,9 +55,9 @@ export function createBlizzardClient({
     return token;
   }
 
-  // Hämtar en sökväg, t.ex. "/data/wow/token/index", med namnrymden "static", "dynamic"
-  // eller "profile" (regionen läggs till automatiskt). Svarar null om något inte finns.
-  // cacheSeconds styr hur länge svaret sparas – aldrig längre än 30 dagar enligt villkoren.
+  // Fetches a path, e.g. "/data/wow/token/index", with the namespace "static", "dynamic"
+  // or "profile" (the region is added automatically). Answers null if something does not exist.
+  // cacheSeconds decides how long the answer is kept – never longer than 30 days by the terms.
   async function get(path, namespace, { cacheSeconds = 300, retried = false } = {}) {
     const url = new URL(path, host);
     url.searchParams.set("namespace", `${namespace}-${region}`);
@@ -68,15 +68,15 @@ export function createBlizzardClient({
 
     const response = await fetchImpl(url, { headers: { Authorization: `Bearer ${await getToken()}` } });
     if (response.status === 401 && !retried) {
-      token = null; // nyckeln har gått ut – hämta en ny och försök igen
+      token = null; // the key has expired – fetch a new one and try again
       return get(path, namespace, { cacheSeconds, retried: true });
     }
     if (response.status === 429 && !retried) {
-      await new Promise((resolve) => setTimeout(resolve, 1000)); // för många anrop i sekunden
+      await new Promise((resolve) => setTimeout(resolve, 1000)); // too many calls per second
       return get(path, namespace, { cacheSeconds, retried: true });
     }
     if (response.status === 404) return null;
-    if (!response.ok) throw new Error(`Blizzards API svarade ${response.status} för ${path}.`);
+    if (!response.ok) throw new Error(`Blizzard's API answered ${response.status} for ${path}.`);
 
     const value = await response.json();
     cache.set(key, { value, expiresAt: Date.now() + Math.min(cacheSeconds, 30 * 24 * 3600) * 1000 });
@@ -85,7 +85,7 @@ export function createBlizzardClient({
 
   return {
     get,
-    // WoW Tokens pris. price är i koppar: 10 000 koppar = 1 guld.
+    // The WoW Token price. price is in copper: 10,000 copper = 1 gold.
     getWowToken: () => get("/data/wow/token/index", "dynamic", { cacheSeconds: 300 }),
     getCharacter: (realmName, characterName) =>
       get(`/profile/wow/character/${realmSlug(realmName)}/${encodeURIComponent(characterName.toLowerCase())}`,

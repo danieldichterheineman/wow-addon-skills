@@ -1,4 +1,4 @@
-// Botens slash-kommandon: namn (gemener, inga mellanslag), beskrivning och fält.
+// The bot's slash commands: name (lower case, no spaces), description and fields.
 import { SlashCommandBuilder } from "discord.js";
 
 export const commands = [

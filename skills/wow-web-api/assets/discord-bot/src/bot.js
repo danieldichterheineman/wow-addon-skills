@@ -1,5 +1,5 @@
-// Själva boten: loggar in hos Discord, tar emot slash-kommandon och svarar med data från
-// Blizzards Web API. Starta med npm start.
+// The bot itself: logs in to Discord, receives slash commands and answers with data from
+// Blizzard's Web API. Start with npm start.
 import { Client, EmbedBuilder, Events, GatewayIntentBits } from "discord.js";
 import { createBlizzardClient } from "./blizzard.js";
 
@@ -10,14 +10,14 @@ const blizzard = createBlizzardClient({
   locale: process.env.BLIZZARD_LOCALE || "en_GB",
 });
 
-// Blizzards villkor kräver att källan anges där datan visas.
+// Blizzard's terms require the source to be named where the data is shown.
 const SOURCE = "Data: Blizzard Entertainment";
 
 function formatGold(copper) {
   return `${Math.round(copper / 10000).toLocaleString("en-US")} gold`;
 }
 
-// Svaren på varje kommando. Lägg till nya här, och i commands.js.
+// The answers to each command. Add new ones here, and in commands.js.
 const handlers = {
   async wowtoken() {
     const data = await blizzard.getWowToken();
@@ -53,14 +53,14 @@ const handlers = {
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 
 client.once(Events.ClientReady, (readyClient) => {
-  console.log(`Inloggad som ${readyClient.user.tag}.`);
+  console.log(`Logged in as ${readyClient.user.tag}.`);
 });
 
 client.on(Events.InteractionCreate, async (interaction) => {
   if (!interaction.isChatInputCommand()) return;
   const handler = handlers[interaction.commandName];
   if (!handler) return;
-  // Discord kräver ett svar inom 3 sekunder: visa "tänker" först, svara sedan.
+  // Discord requires an answer within 3 seconds: show "thinking" first, then answer.
   await interaction.deferReply();
   try {
     const reply = await handler(interaction);

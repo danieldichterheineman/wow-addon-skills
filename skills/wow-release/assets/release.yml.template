@@ -1,10 +1,10 @@
-# Bygger addonet och laddar upp det till CurseForge när en versionstagg pushas,
-# t.ex. v1.1.0. Använder BigWigs packager: https://github.com/BigWigsMods/packager
+# Builds the addon and uploads it to CurseForge when a version tag is pushed,
+# e.g. v1.1.0. Uses the BigWigs packager: https://github.com/BigWigsMods/packager
 #
-# Bara "rena" versionstaggar (vN.N.N) startar arbetsflödet. Testversioner som
-# v1.1.0-alpha1 läggs för hand som förhandsversioner på GitHub och laddas inte upp till
-# CurseForge. Vill du att taggar med alpha eller beta också ska laddas upp (som Alpha- och
-# Beta-filer), byt filtret nedan mot '**'.
+# Only "clean" version tags (vN.N.N) start the workflow. Test versions such as
+# v1.1.0-alpha1 are added by hand as pre-releases on GitHub and are not uploaded to
+# CurseForge. If tags with alpha or beta should also be uploaded (as Alpha and Beta
+# files), change the filter below to '**'.
 name: Package and release
 
 on:
@@ -12,7 +12,7 @@ on:
     tags:
       - 'v[0-9]+.[0-9]+.[0-9]+'
 
-# Låter arbetsflödet skapa en release med zip-filen på GitHub.
+# Lets the workflow create a release with the zip file on GitHub.
 permissions:
   contents: write
 
@@ -21,20 +21,20 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      # CurseForge-nyckeln, som användaren själv har lagt in som hemlighet i repot.
+      # The CurseForge key, which the user has added as a secret in the repository.
       CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
-      # Skapas automatiskt av GitHub – behöver inte läggas in.
+      # Created automatically by GitHub – does not need to be added.
       GH_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
     steps:
       - name: Clone project
         uses: actions/checkout@v7
         with:
-          fetch-depth: 0 # hela historiken, så att packagern hittar föregående tagg
+          fetch-depth: 0 # the whole history, so that the packager finds the previous tag
 
-      # Versionen i {{ADDON_NAME}}.toc är ett fast nummer. Stämmer den inte med taggen stoppas
-      # körningen innan något laddas upp, så att spelare aldrig får fel versionsnummer.
-      # Använder du `## Version: @project-version@` i stället: ta bort det här steget.
+      # The version in {{ADDON_NAME}}.toc is a fixed number. If it does not match the tag, the run
+      # stops before anything is uploaded, so that players never get a wrong version number.
+      # If you use `## Version: @project-version@` instead: remove this step.
       - name: Check that the tag matches the version in the TOC file
         id: version
         run: |
@@ -45,11 +45,11 @@ jobs:
           fi
           echo "version=${toc_version}" >> "$GITHUB_OUTPUT"
 
-      # -u: Unix-radslut (LF), samma som filerna du provar i spelet. Packagern skriver annars
-      # Windows-radslut (CRLF), vilket spelet också läser men som gör filerna annorlunda.
+      # -u: Unix line endings (LF), the same as the files you try in the game. Otherwise the packager
+      # writes Windows line endings (CRLF), which the game also reads but which makes the files differ.
       - name: Package and release
         uses: BigWigsMods/packager@v2
         with:
-          # -n "filnamn:visningsnamn". Utan -n heter filen på CurseForge taggen och speltypen,
-          # t.ex. "v1.0.1-forever". Mellanslag i namnet blir understreck, så använd bindestreck.
+          # -n "file name:display name". Without -n the file on CurseForge is named after the tag and
+          # the game type, e.g. "v1.0.1-forever". Spaces in the name become underscores, so use hyphens.
           args: -u -n "{{ADDON_NAME}}-${{ steps.version.outputs.version }}:{{ADDON_NAME}}-${{ steps.version.outputs.version }}"

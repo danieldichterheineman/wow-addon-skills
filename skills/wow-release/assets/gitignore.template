@@ -1,4 +1,4 @@
-# Byggda zip-filer och hemligheter ska aldrig in i git.
+# Built zip files and secrets must never go into git.
 .release/
 *.zip
 .env

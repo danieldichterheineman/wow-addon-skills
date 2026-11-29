@@ -1,17 +1,17 @@
-// Registrerar kommandona hos Discord. Utan flagga: bara på testservern (syns direkt).
-// Med --global: på alla servrar där boten finns (kan ta en stund att synas).
+// Registers the commands with Discord. Without a flag: only on the test server (shows at once).
+// With --global: on all servers where the bot is (can take a while to show).
 import { REST, Routes } from "discord.js";
 import { commands } from "./commands.js";
 
 const { DISCORD_TOKEN, DISCORD_APP_ID, DISCORD_GUILD_ID } = process.env;
 if (!DISCORD_TOKEN || !DISCORD_APP_ID) {
-  console.error("DISCORD_TOKEN och DISCORD_APP_ID saknas i .env.");
+  console.error("DISCORD_TOKEN and DISCORD_APP_ID are missing in .env.");
   process.exit(1);
 }
 
 const everywhere = process.argv.includes("--global");
 if (!everywhere && !DISCORD_GUILD_ID) {
-  console.error("DISCORD_GUILD_ID saknas i .env (testserverns id), eller kör med --global.");
+  console.error("DISCORD_GUILD_ID is missing in .env (the test server's id), or run with --global.");
   process.exit(1);
 }
 
@@ -21,4 +21,4 @@ const route = everywhere
   : Routes.applicationGuildCommands(DISCORD_APP_ID, DISCORD_GUILD_ID);
 
 await rest.put(route, { body: commands.map((command) => command.toJSON()) });
-console.log(`${commands.length} kommandon registrerade ${everywhere ? "på alla servrar" : "på testservern"}.`);
+console.log(`${commands.length} commands registered ${everywhere ? "on all servers" : "on the test server"}.`);

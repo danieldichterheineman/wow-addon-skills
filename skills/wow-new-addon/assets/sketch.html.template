@@ -1,23 +1,24 @@
 <!doctype html>
-<html lang="sv">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{TITLE}} – skiss</title>
+<title>{{TITLE}} – sketch</title>
 <!--
-  Skiss av hur {{TITLE}} ungefär ser ut i spelet. Ingen kod körs och inget laddas från nätet.
-  Skärmen är 1366 × 768 enheter, som spelets gränssnitt vid skala 1 (UI Scale 1) på en
-  bred skärm. Fönstrets mått i enheter är därför samma som i SetSize och SetPoint i koden.
-  Typsnitt, bilder och exakt storlek blir annorlunda i spelet – finjustera där.
+  A sketch of roughly how {{TITLE}} looks in the game. No code runs and nothing loads from the net.
+  The screen is 1366 × 768 units, like the game's interface at scale 1 (UI Scale 1) on a
+  wide screen. So the window's sizes in units are the same as in SetSize and SetPoint in the code.
+  Fonts, images and exact size turn out differently in the game – fine-tune there.
+  Write the visible texts in the user's language.
 -->
 <style>
   :root {
-    --wow-gold: #ffd100;       /* NORMAL_FONT_COLOR: rubriker och vanlig text */
-    --wow-white: #ffffff;      /* HIGHLIGHT_FONT_COLOR: framhävd text */
-    --wow-gray: #808080;       /* GRAY_FONT_COLOR: avstängt */
+    --wow-gold: #ffd100;       /* NORMAL_FONT_COLOR: headings and ordinary text */
+    --wow-white: #ffffff;      /* HIGHLIGHT_FONT_COLOR: highlighted text */
+    --wow-gray: #808080;       /* GRAY_FONT_COLOR: disabled */
     --wow-red: #ff1a1a;        /* RED_FONT_COLOR */
     --wow-green: #1aff1a;      /* GREEN_FONT_COLOR */
-    --wow-addon: #33ff99;      /* addonets färg i chatten (samma som ns.Print) */
+    --wow-addon: #33ff99;      /* the addon's color in the chat (the same as ns.Print) */
     --title-font: "Friz Quadrata", "Friz Quadrata TT", Georgia, "Times New Roman", serif;
     --text-font: "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
   }
@@ -29,18 +30,18 @@
   h1 { font-size: 20px; margin: 0 0 4px; color: #fff; }
   .note { margin: 0 0 12px; color: #a8a8a8; max-width: 900px; }
 
-  /* Skärmen: 1366 × 768 enheter, skalas ned för att få plats i webbläsaren. */
+  /* The screen: 1366 × 768 units, scaled down to fit in the browser. */
   .viewport { width: 100%; max-width: 1366px; aspect-ratio: 1366 / 768; position: relative; overflow: hidden;
     border-radius: 6px; box-shadow: 0 0 0 1px #2a2f3a; }
   .screen { position: absolute; left: 0; top: 0; width: 1366px; height: 768px; transform-origin: 0 0;
     background: radial-gradient(ellipse at 50% 35%, #3d4a3a 0%, #222a22 45%, #111511 100%); }
 
-  /* Spelets standardgränssnitt, ungefär där det ligger från början. Spelaren kan flytta det i Edit Mode. */
+  /* The game's default interface, roughly where it is from the start. The player can move it in Edit Mode. */
   .blizz { position: absolute; border: 1px dashed rgba(255,255,255,.28); border-radius: 4px;
     color: rgba(255,255,255,.45); font: 12px var(--text-font); display: flex; align-items: center;
     justify-content: center; text-align: center; background: rgba(0,0,0,.18); }
 
-  /* Ett fönster som BasicFrameTemplateWithInset: titelrad, stängknapp och en inre yta. */
+  /* A window like BasicFrameTemplateWithInset: title bar, close button and an inner surface. */
   .wow-window { position: absolute; background: #1b1a18;
     background-image: linear-gradient(160deg, #2b2925 0%, #191816 60%, #121110 100%);
     border: 2px solid #8c8c8c; border-radius: 4px; box-shadow: 0 0 0 1px #000, 0 6px 18px rgba(0,0,0,.6); }
@@ -54,7 +55,7 @@
     background: #0f0f0f; border: 1px solid #000; box-shadow: inset 0 0 0 1px #3c3c3c;
     font: 13px var(--text-font); color: var(--wow-white); text-shadow: 1px 1px 0 #000; }
 
-  /* Byggstenar för innehållet. */
+  /* Building blocks for the content. */
   .normal { color: var(--wow-gold); }
   .highlight { color: var(--wow-white); }
   .disabled { color: var(--wow-gray); }
@@ -73,51 +74,51 @@
   .wow-chat { position: absolute; font: 14px var(--text-font); color: var(--wow-white); text-shadow: 1px 1px 0 #000; }
   .addon-name { color: var(--wow-addon); }
 
-  /* Förklaringar till skissen. */
+  /* Explanations for the sketch. */
   .callout { position: absolute; font: 12px -apple-system, "Segoe UI", sans-serif; color: #fff;
     background: #2563eb; padding: 2px 6px; border-radius: 4px; white-space: nowrap; }
   ul { max-width: 900px; padding-left: 20px; }
 </style>
 </head>
 <body>
-  <h1>{{TITLE}} – skiss</h1>
-  <p class="note">Ungefär så här ser addonet ut i spelet med standardskalan. Typsnitt och bilder blir
-    lite annorlunda, och storleken beror på spelarens gränssnittsskala. Streckade rutor är spelets egna
-    delar där de brukar ligga.</p>
+  <h1>{{TITLE}} – sketch</h1>
+  <p class="note">Roughly how the addon looks in the game at the default scale. Fonts and images turn out
+    a little different, and the size depends on the player's interface scale. Dashed boxes are the game's own
+    parts where they usually are.</p>
 
   <div class="viewport" id="viewport">
     <div class="screen" id="screen">
-      <!-- Spelets standardgränssnitt (ungefärligt) -->
-      <div class="blizz" style="left:20px; top:20px; width:230px; height:80px;">Spelarram</div>
-      <div class="blizz" style="left:270px; top:20px; width:230px; height:80px;">Målram</div>
-      <div class="blizz" style="right:16px; top:16px; width:180px; height:180px; border-radius:50%;">Minikarta</div>
-      <div class="blizz" style="right:16px; top:240px; width:250px; height:250px;">Uppdragsspårare</div>
-      <div class="blizz" style="left:16px; bottom:16px; width:430px; height:180px;">Chatt</div>
-      <div class="blizz" style="left:458px; bottom:16px; width:450px; height:90px;">Aktionsfält</div>
-      <div class="blizz" style="right:16px; bottom:16px; width:240px; height:40px;">Väskor och menyer</div>
+      <!-- The game's default interface (approximate) -->
+      <div class="blizz" style="left:20px; top:20px; width:230px; height:80px;">Player frame</div>
+      <div class="blizz" style="left:270px; top:20px; width:230px; height:80px;">Target frame</div>
+      <div class="blizz" style="right:16px; top:16px; width:180px; height:180px; border-radius:50%;">Minimap</div>
+      <div class="blizz" style="right:16px; top:240px; width:250px; height:250px;">Quest tracker</div>
+      <div class="blizz" style="left:16px; bottom:16px; width:430px; height:180px;">Chat</div>
+      <div class="blizz" style="left:458px; bottom:16px; width:450px; height:90px;">Action bars</div>
+      <div class="blizz" style="right:16px; bottom:16px; width:240px; height:40px;">Bags and menus</div>
 
-      <!-- {{ADDON_NAME}}: ändra mått och position så att de stämmer med koden.
-           Fönstret nedan motsvarar SetSize(260, 140) och SetPoint("CENTER", 0, 0). -->
+      <!-- {{ADDON_NAME}}: change size and position so that they match the code.
+           The window below matches SetSize(260, 140) and SetPoint("CENTER", 0, 0). -->
       <div class="wow-window" style="width:260px; height:140px; left:calc(683px - 130px); top:calc(384px - 70px);">
         <div class="wow-title">{{TITLE}}</div>
         <div class="wow-close">×</div>
         <div class="wow-inset">
-          <!-- Innehållet, med realistiska exempelvärden -->
-          <div class="row"><span class="normal">Exempel</span><span class="highlight big">42</span></div>
+          <!-- The content, with realistic example values -->
+          <div class="row"><span class="normal">Example</span><span class="highlight big">42</span></div>
           <div class="wow-bar"><span style="width:65%"></span></div>
-          <div class="disabled">Dra i titelraden för att flytta</div>
+          <div class="disabled">Drag the title bar to move</div>
         </div>
       </div>
-      <div class="callout" style="left:830px; top:330px;">← Går att flytta och ändra storlek på</div>
+      <div class="callout" style="left:830px; top:330px;">← Can be moved and resized</div>
     </div>
   </div>
 
   <ul>
-    <li>Det här visar skissen: …</li>
+    <li>What the sketch shows: …</li>
   </ul>
 
 <script>
-  // Skalar ned skärmen så att hela den syns i webbläsarfönstret.
+  // Scales the screen down so that all of it shows in the browser window.
   function fit() {
     const viewport = document.getElementById("viewport");
     document.getElementById("screen").style.transform = `scale(${viewport.clientWidth / 1366})`;

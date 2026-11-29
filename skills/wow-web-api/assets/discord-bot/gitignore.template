@@ -1,4 +1,4 @@
-# Nycklar och installerade paket ska aldrig in i git.
+# Keys and installed packages must never go into git.
 .env
 node_modules/
 .DS_Store

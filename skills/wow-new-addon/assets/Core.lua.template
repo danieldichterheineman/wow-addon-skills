@@ -1,18 +1,18 @@
 -- {{ADDON_NAME}} – Core.lua
--- Addonets kärna: sparade inställningar, events och slash-kommandot.
--- Spelet kör filen när den står i tur i TOC-filen.
+-- The addon's core: saved settings, events and the slash command.
+-- The game runs the file when its turn comes in the TOC file.
 
--- Spelet ger varje fil två värden: addonets namn och en privat tabell (ns)
--- som alla addonets filer delar.
+-- The game gives every file two values: the addon's name and a private table (ns)
+-- that all of the addon's files share.
 local addonName, ns = ...
 local L = ns.L
 
--- Standardvärden för sparade inställningar. Lägg till nya nycklar här.
+-- Defaults for saved settings. Add new keys here.
 ns.defaults = {
     enabled = true,
-    -- Språket: "auto" följer spelets språk, annars en språkkod som "deDE" (Locales.lua).
+    -- The language: "auto" follows the game's language, otherwise a language code such as "deDE" (Locales.lua).
     language = "auto",
-    -- VALFRITT: fönstret i Window.lua. Ta bort om addonet inte har något fönster.
+    -- OPTIONAL: the window in Window.lua. Remove if the addon has no window.
     window = {
         shown = true,
         locked = false,
@@ -24,13 +24,13 @@ ns.defaults = {
     },
 }
 
--- Skriver ett meddelande i användarens eget chattfönster, med addonets namn först.
+-- Prints a message in the user's own chat window, with the addon's name first.
 function ns.Print(message)
     print(("|cff33ff99%s|r: %s"):format("{{TITLE}}", message))
 end
 
--- Fyller i nycklar som saknas, utan att skriva över det användaren redan sparat.
--- Tabeller i tabeller (som window) fylls i på samma sätt.
+-- Fills in missing keys, without overwriting what the user has already saved.
+-- Tables in tables (such as window) are filled in the same way.
 local function applyDefaults(database, source)
     for key, value in pairs(source) do
         if type(value) == "table" then
@@ -47,22 +47,22 @@ local function applyDefaults(database, source)
 end
 
 ---------------------------------------------------------------------------
--- Sparad data: version och migreringar
+-- Saved data: version and migrations
 ---------------------------------------------------------------------------
 
--- Versionen av hur de sparade inställningarna är uppbyggda. Höj den och lägg till ett
--- steg i migrations när en sparad nyckel byter namn, typ eller betydelse, så att
--- spelarnas gamla inställningar följer med (se skillen wow-maintain).
+-- The version of how the saved settings are structured. Raise it and add a step to
+-- migrations when a saved key changes name, type or meaning, so that the players'
+-- old settings come along (see the skill wow-maintain).
 local DATA_VERSION = 1
 
--- migrations[2] uppgraderar sparad data från version 1 till 2, och så vidare.
+-- migrations[2] upgrades saved data from version 1 to 2, and so on.
 local migrations = {
 }
 
--- Uppgraderar sparad data ett steg i taget till DATA_VERSION.
+-- Upgrades saved data one step at a time to DATA_VERSION.
 local function migrate(database)
     if next(database) == nil then
-        database.dataVersion = DATA_VERSION -- ny installation: inget att uppgradera
+        database.dataVersion = DATA_VERSION -- a new installation: nothing to upgrade
         return
     end
     local version = database.dataVersion or 1
@@ -79,11 +79,11 @@ end
 -- Events
 ---------------------------------------------------------------------------
 
--- En osynlig ram som tar emot events åt hela addonet.
+-- An invisible frame that receives events for the whole addon.
 local eventFrame = CreateFrame("Frame")
 local eventHandlers = {}
 
--- Låter addonets alla filer lyssna på events, t.ex.
+-- Lets all of the addon's files listen to events, e.g.
 -- ns.RegisterEvent("PLAYER_REGEN_ENABLED", function() ... end)
 function ns.RegisterEvent(event, handler)
     if not eventHandlers[event] then
@@ -99,30 +99,30 @@ eventFrame:SetScript("OnEvent", function(_, event, ...)
     end
 end)
 
--- Funktioner som ska köras när de sparade inställningarna är inlästa.
+-- Functions to run when the saved settings have been loaded.
 local loadCallbacks = {}
 
--- Andra filer (t.ex. Options.lua) registrerar sin uppstart här.
+-- Other files (e.g. Options.lua) register their start-up here.
 function ns.OnLoad(callback)
     table.insert(loadCallbacks, callback)
 end
 
 ns.RegisterEvent("ADDON_LOADED", function(loadedName)
     if loadedName ~= addonName then
-        return -- ett annat addon laddades, inte vårt
+        return -- another addon was loaded, not ours
     end
-    -- Först nu är SavedVariables inlästa från disk.
+    -- Only now have the SavedVariables been read from disk.
     {{DB_NAME}} = {{DB_NAME}} or {}
-    migrate({{DB_NAME}}) -- före standardvärdena, så att gamla värden följer med
+    migrate({{DB_NAME}}) -- before the defaults, so that old values come along
     applyDefaults({{DB_NAME}}, ns.defaults)
     ns.db = {{DB_NAME}}
 
-    -- VALFRITT: per-karaktärsdata. Ta bort raderna om TOC-filen saknar
+    -- OPTIONAL: per-character data. Remove the lines if the TOC file has no
     -- ## SavedVariablesPerCharacter.
     {{DB_NAME}}Char = {{DB_NAME}}Char or {}
     ns.charDb = {{DB_NAME}}Char
 
-    -- Språket först, så att allt som startar nedan får rätt texter (Locales.lua).
+    -- The language first, so that everything started below gets the right texts (Locales.lua).
     ns.SetLanguage(ns.db.language)
 
     for _, callback in ipairs(loadCallbacks) do
@@ -131,10 +131,10 @@ ns.RegisterEvent("ADDON_LOADED", function(loadedName)
 end)
 
 ---------------------------------------------------------------------------
--- Slash-kommando
+-- Slash command
 ---------------------------------------------------------------------------
 
--- /{{SLASH}}. SLASH_-variabeln och posten i SlashCmdList måste vara globala.
+-- /{{SLASH}}. The SLASH_ variable and the entry in SlashCmdList must be global.
 SLASH_{{SLASH_KEY}}1 = "/{{SLASH}}"
 SlashCmdList["{{SLASH_KEY}}"] = function(message)
     local command = strtrim(message or ""):lower()
@@ -163,13 +163,13 @@ SlashCmdList["{{SLASH_KEY}}"] = function(message)
 end
 
 ---------------------------------------------------------------------------
--- VALFRITT: addonfacket vid minikartan
+-- OPTIONAL: the addon compartment by the minimap
 ---------------------------------------------------------------------------
 
--- Körs när användaren klickar på addonets rad i addonfacket. Funktionen måste vara
--- global, eftersom spelet hittar den via raden ## AddonCompartmentFunc i TOC-filen.
--- Vänsterklick visar eller döljer fönstret (om det finns), högerklick öppnar
--- inställningarna. Ta bort funktionen och TOC-raden om addonet inte ska synas där.
+-- Runs when the user clicks the addon's row in the addon compartment. The function must
+-- be global, since the game finds it through the line ## AddonCompartmentFunc in the TOC
+-- file. Left-click shows or hides the window (if there is one), right-click opens the
+-- settings. Remove the function and the TOC line if the addon should not show there.
 function {{ADDON_NAME}}_OnAddonCompartmentClick(_, mouseButton)
     if mouseButton ~= "RightButton" and ns.ToggleWindow then
         ns.ToggleWindow()

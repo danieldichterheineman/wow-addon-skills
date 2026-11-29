@@ -1,63 +1,63 @@
 # {{TITLE}}
 
-{{NOTES_SV}}
+{{NOTES_DOC}}
 
-## Fakta
-- Addonnamn och mapp: `{{ADDON_NAME}}` (måste matcha `{{ADDON_NAME}}.toc`)
-- Målklient: {{CLIENT}}, Interface {{INTERFACE}} (källa: {{INTERFACE_SOURCE}})
-- SavedVariables: `{{DB_NAME}}` (per konto), `{{DB_NAME}}Char` (per karaktär)
-- Slash-kommando: `/{{SLASH}}`
-- Inställningar: Esc → Options → AddOns → {{TITLE}}
+## Facts
+- Addon name and folder: `{{ADDON_NAME}}` (must match `{{ADDON_NAME}}.toc`)
+- Target client: {{CLIENT}}, Interface {{INTERFACE}} (source: {{INTERFACE_SOURCE}})
+- SavedVariables: `{{DB_NAME}}` (per account), `{{DB_NAME}}Char` (per character)
+- Slash command: `/{{SLASH}}`
+- Settings: Esc → Options → AddOns → {{TITLE}}
 
-## Funktioner
-<!-- En rad per funktion: ✅ fungerar, ⚠️ fungerar med begränsningar (skriv vilka). -->
+## Features
+<!-- One line per feature: ✅ works, ⚠️ works with limits (write which). -->
 - ✅ ...
 
-## Sparad data
-- `{{DB_NAME}}` (per konto): `enabled`, `window` (position, skala, låsning, visas) och `dataVersion`
-- `{{DB_NAME}}Char` (per karaktär): –
-- Version 1: första versionen.
-<!-- En rad per ny version av datan, med vad som ändrades och datum (se wow-maintain). -->
+## Saved data
+- `{{DB_NAME}}` (per account): `enabled`, `language`, `window` (position, scale, locking, shown) and `dataVersion`
+- `{{DB_NAME}}Char` (per character): –
+- Version 1: the first version.
+<!-- One line per new version of the data, with what changed and the date (see wow-maintain). -->
 
-## Idéer och önskemål
-<!-- Önskemål från användaren och spelare som inte är gjorda än. -->
+## Ideas and wishes
+<!-- Wishes from the user and players that are not done yet. -->
 
-## Filer
-- `{{ADDON_NAME}}.toc` – manifest och laddordning
-- `Locales.lua` – all text som visas i spelet
-- `Core.lua` – sparade inställningar, events och slash-kommando
-- `Window.lua` – fönstret, som går att flytta och ändra storlek på
-- `Options.lua` – inställningssidan
-- `.design/sketch.html` – skissen av hur addonet ser ut (följer inte med till spelarna)
+## Files
+- `{{ADDON_NAME}}.toc` – manifest and load order
+- `Locales.lua` – all text shown in the game
+- `Core.lua` – saved settings, events and slash command
+- `Window.lua` – the window, which can be moved and resized
+- `Options.lua` – the options page
+- `.design/sketch.html` – the sketch of how the addon looks (does not go to the players)
 
-## Testlista
-<!-- Det användaren ska prova i spelet efter varje större ändring. -->
-1. Addonet syns och är aktiverat i addonlistan.
-2. `/{{SLASH}}` visar hjälpen.
-3. `/{{SLASH}} options` öppnar inställningssidan.
-4. Inställningarna finns kvar efter `/reload`.
-5. Fönstret går att flytta, ändra storlek på (inställningssidan) och stänga, och ligger
-   kvar på samma ställe efter `/reload`. `/{{SLASH}} reset` lägger det i mitten.
+## Test list
+<!-- What the user should try in the game after every larger change. -->
+1. The addon shows and is enabled in the addon list.
+2. `/{{SLASH}}` shows the help.
+3. `/{{SLASH}} options` opens the options page.
+4. The settings remain after `/reload`.
+5. The window can be moved, resized (the options page) and closed, and stays in the same
+   place after `/reload`. `/{{SLASH}} reset` puts it in the middle.
 
-## Arbetssätt
-- Kärnreglerna i pluginet wow-addon-skills gäller.
-- Kör skillen `wow-check` efter varje större ändring.
-- Testa i spelet med `/reload` efter varje ändring och `/console scriptErrors 1` påslaget.
+## Way of working
+- The core rules in the plugin wow-addon-skills apply.
+- Run the skill `wow-check` after every larger change.
+- Test in the game with `/reload` after every change and `/console scriptErrors 1` turned on.
 
-## Efter en uppdatering av spelet
-- Kör `check-game.mjs "<den här mappen>" --fetch` (skillen `wow-check`). Den jämför spelets
-  källkod med läget i `.wow-check/game-baseline.json` och visar bara det som ändrats.
-- `.wow-check/watch.txt` listar det i spelets kod som addonet bygger på utan att anropa
-  det. Lägg till en rad, med skälet, varje gång addonet börjar förlita sig på något nytt.
-- När ändringarna är genomgångna och addonet provat i spelet: kör igen med `--save` och
-  checka in. Hela rutinen: `wow-maintain/references/patch-update.md`.
-<!-- Skriv här vilket bygge läget senast sparades för, och vad som ändrades då. -->
+## After a game update
+- Run `check-game.mjs "<this folder>" --fetch` (skill `wow-check`). It compares the game's
+  source code with the state in `.wow-check/game-baseline.json` and shows only what changed.
+- `.wow-check/watch.txt` lists what in the game's code the addon relies on without calling
+  it. Add a line, with the reason, every time the addon starts relying on something new.
+- When the changes have been gone through and the addon tried in the game: run again with
+  `--save` and commit. The whole routine: `wow-maintain/references/patch-update.md`.
+<!-- Write here which build the state was last saved for, and what changed then. -->
 
-## Publicering
-- Status: inte publicerat
-<!-- Fylls i av skillen wow-release: CurseForge-adress och projekt-id, datum för första
-     versionen och hur nya versioner släpps (för hand eller med GitHub Actions). -->
+## Publishing
+- Status: not published
+<!-- Filled in by the skill wow-release: CurseForge address and project id, the date of the
+     first version and how new versions are released (by hand or with GitHub Actions). -->
 
-## Beslut
-<!-- Svaren från intervjun och viktiga beslut, med datum. -->
+## Decisions
+<!-- The answers from the interview and important decisions, with dates. -->
 - ...

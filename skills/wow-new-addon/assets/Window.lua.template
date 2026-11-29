@@ -1,14 +1,14 @@
 -- {{ADDON_NAME}} – Window.lua
--- Ett fönster som spelaren kan flytta med musen. Position, storlek (skala), låsning och
--- om fönstret visas sparas i ns.db.window. Inställningssidan ändrar dem direkt, utan
--- /reload. Måtten här ska stämma med skissen i .design/sketch.html.
+-- A window the player can move with the mouse. Position, size (scale), locking and whether
+-- the window is shown are saved in ns.db.window. The options page changes them at once,
+-- without /reload. The sizes here should match the sketch in .design/sketch.html.
 
 local _, ns = ...
 local L = ns.L
 
 local window
 
--- Lägger fönstret där det sparades och sätter storlek och synlighet.
+-- Puts the window where it was saved and sets size and visibility.
 local function applySettings()
     local saved = ns.db.window
     window:ClearAllPoints()
@@ -17,16 +17,16 @@ local function applySettings()
     window:SetShown(saved.shown)
 end
 
--- Skapar fönstret och dess innehåll. Körs en gång, när inställningarna är inlästa.
+-- Creates the window and its content. Runs once, when the settings have been loaded.
 local function createWindow()
-    -- Namnet gör fönstret lätt att hitta med /fstack och att prova ändringar på med /run.
-    -- Namnet blir globalt, därför börjar det med addonets namn.
+    -- The name makes the window easy to find with /fstack and to try changes on with /run.
+    -- The name becomes global, so it starts with the addon's name.
     window = CreateFrame("Frame", "{{ADDON_NAME}}Window", UIParent, "BasicFrameTemplateWithInset")
     window:SetSize(260, 140)
-    window:SetClampedToScreen(true) -- kan inte dras utanför skärmen
+    window:SetClampedToScreen(true) -- cannot be dragged off the screen
     window.TitleText:SetText("{{TITLE}}")
 
-    -- Flytta med vänster musknapp, om fönstret inte är låst.
+    -- Move with the left mouse button, unless the window is locked.
     window:SetMovable(true)
     window:EnableMouse(true)
     window:RegisterForDrag("LeftButton")
@@ -37,18 +37,18 @@ local function createWindow()
     end)
     window:SetScript("OnDragStop", function(self)
         self:StopMovingOrSizing()
-        self:SetUserPlaced(false) -- addonet sparar positionen själv
+        self:SetUserPlaced(false) -- the addon saves the position itself
         local point, _, relativePoint, x, y = self:GetPoint()
         local saved = ns.db.window
         saved.point, saved.relativePoint, saved.x, saved.y = point, relativePoint, x, y
     end)
 
-    -- Stängknappen i hörnet döljer fönstret. Kom ihåg det till nästa inloggning.
+    -- The close button in the corner hides the window. Remember it until the next login.
     window.CloseButton:HookScript("OnClick", function()
         ns.db.window.shown = false
     end)
 
-    -- Innehållet. Byt mot det addonet ska visa.
+    -- The content. Replace with what the addon should show.
     local label = window:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     label:SetPoint("TOPLEFT", 16, -38)
     label:SetText(L["Example"])
@@ -56,12 +56,12 @@ local function createWindow()
     local value = window:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
     value:SetPoint("TOPRIGHT", -16, -36)
     value:SetText("0")
-    ns.windowValue = value -- andra filer kan uppdatera siffran med ns.windowValue:SetText()
+    ns.windowValue = value -- other files can update the number with ns.windowValue:SetText()
 
     applySettings()
 end
 
--- Visar eller döljer fönstret. Används av slash-kommandot och addonfacket.
+-- Shows or hides the window. Used by the slash command and the addon compartment.
 function ns.ToggleWindow()
     if not window then
         return
@@ -70,7 +70,7 @@ function ns.ToggleWindow()
     window:SetShown(ns.db.window.shown)
 end
 
--- Lägger tillbaka fönstret mitt på skärmen i normal storlek.
+-- Puts the window back in the middle of the screen at normal size.
 function ns.ResetWindow()
     if not window then
         return
@@ -82,7 +82,7 @@ function ns.ResetWindow()
     applySettings()
 end
 
--- Används av inställningssidan när en inställning för fönstret ändras.
+-- Used by the options page when a setting for the window changes.
 function ns.ApplyWindowSettings()
     if window then
         applySettings()

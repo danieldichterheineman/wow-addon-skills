@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Discord-bot som visar World of Warcraft-data från Blizzards Web API.",
+  "description": "A Discord bot that shows World of Warcraft data from Blizzard's Web API.",
   "scripts": {
     "start": "node --env-file=.env src/bot.js",
     "register": "node --env-file=.env src/register-commands.js"
