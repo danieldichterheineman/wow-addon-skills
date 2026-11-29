@@ -1,10 +1,10 @@
-# Fel och felrapporter
+# Bugs and bug reports
 
-## 1. Samla information
+## 1. Gather information
 
-Ett fel går nästan alltid att rätta om man vet exakt vad som hände. Behöver du mer
-information från en spelare, skriv ett svar som användaren själv lägger upp, t.ex. som
-kommentar på CurseForge eller i GitHub Issues. Skicka aldrig något själv.
+An error can almost always be fixed if you know exactly what happened. If you need more
+information from a player, write an answer the user posts themselves, e.g. as a comment on
+CurseForge or in GitHub Issues. Never send anything yourself.
 
 ```
 Thanks for the report! To track this down, could you tell me:
@@ -16,102 +16,103 @@ Thanks for the report! To track this down, could you tell me:
 5. Whether it still happens with only this addon enabled.
 ```
 
-## 2. Läsa ett felmeddelande
+## 2. Reading an error message
 
-Ett Lua-fel ser ut ungefär så här:
+A Lua error looks roughly like this:
 
 ```
 Interface/AddOns/BagCounter/Core.lua:42: attempt to index field 'db' (a nil value)
 ```
 
-Det betyder: i filen `Core.lua`, på rad 42, hände det som står efter kolonet. Under
-meddelandet visar BugSack och spelets felruta en *stack*, alltså vilka funktioner som
-anropade varandra fram till felet. Den översta raden i addonets egna filer är oftast
-platsen att börja på.
+It means: in the file `Core.lua`, on line 42, what is written after the colon happened.
+Under the message BugSack and the game's error box show a *stack*, that is which functions
+called each other up to the error. The top line in the addon's own files is usually the
+place to start.
 
-| Meddelandet innehåller | Betyder oftast | Titta efter |
+| The message contains | Usually means | Look for |
 |---|---|---|
-| `attempt to index ... (a nil value)` | Koden läser något inuti en tabell som inte finns, eller inte finns än | SavedVariables som används före `ADDON_LOADED`, en ram som inte har skapats, ett API som returnerade `nil` |
-| `attempt to ... upvalue 'x' (a nil value)` | En lokal variabel på filens nivå har inget värde än | Variabeln sätts först av en annan funktion som inte hunnit köras, t.ex. före första utläggningen efter inloggning eller `/reload`. Räkna ut värdet innan det används, eller ge variabeln ett startvärde. Prova direkt efter `/reload` |
-| `attempt to call ... (a nil value)` | Funktionen finns inte | Felstavat namn, ett API som tagits bort eller bytt namn i en patch, en fil som laddas i fel ordning i TOC-filen |
-| `attempt to perform arithmetic on`, `attempt to compare` eller `attempt to concatenate` med `nil` | Ett värde saknas | Ett API som returnerade `nil`, fel ordning på argument eller returvärden |
-| `bad argument #N to '...'` | Fel typ eller värde till en funktion | Funktionens signatur, med skillen `wow-api-lookup` |
-| Felet nämner `secret` | Koden räknar, jämför eller testar ett secret value | Skillen `wow-midnight-restrictions` – visa värdet i stället för att räkna på det |
-| `ADDON_ACTION_BLOCKED`, `ADDON_ACTION_FORBIDDEN` eller att ett addon försökt anropa en skyddad funktion | Addonkod har rört en skyddad funktion eller en säker ram, ofta i strid | `InCombatLockdown()`, skjut upp till `PLAYER_REGEN_ENABLED`, taint från addonets kod. Se avsnitt 4 om rutan "blocked from an action" |
-| `stack overflow` | En funktion anropar sig själv utan slut | Rekursion, eller två funktioner som anropar varandra |
-| `script ran too long` | Koden tar för lång tid i en och samma bildruta | Stora loopar – dela upp arbetet med `C_Timer` |
+| `attempt to index ... (a nil value)` | The code reads something inside a table that does not exist, or not yet | SavedVariables used before `ADDON_LOADED`, a frame not yet created, an API that returned `nil` |
+| `attempt to ... upvalue 'x' (a nil value)` | A local variable at file level has no value yet | The variable is set only by another function that has not run yet, e.g. before the first layout after login or `/reload`. Work out the value before it is used, or give the variable a start value. Try right after `/reload` |
+| `attempt to call ... (a nil value)` | The function does not exist | A misspelled name, an API removed or renamed in a patch, a file loaded in the wrong order in the TOC file |
+| `attempt to perform arithmetic on`, `attempt to compare` or `attempt to concatenate` with `nil` | A value is missing | An API that returned `nil`, the wrong order of arguments or return values |
+| `bad argument #N to '...'` | The wrong type or value to a function | The function's signature, with the skill `wow-api-lookup` |
+| The error mentions `secret` | The code calculates with, compares or tests a secret value | The skill `wow-midnight-restrictions` – show the value instead of calculating with it |
+| `ADDON_ACTION_BLOCKED`, `ADDON_ACTION_FORBIDDEN` or that an addon tried to call a protected function | Addon code has touched a protected function or a secure frame, often in combat | `InCombatLockdown()`, defer to `PLAYER_REGEN_ENABLED`, taint from the addon's code. See section 4 about the box "blocked from an action" |
+| `stack overflow` | A function calls itself without end | Recursion, or two functions calling each other |
+| `script ran too long` | The code takes too long in one and the same frame | Big loops – split the work with `C_Timer` |
 
-## 3. Verktyg i spelet
+## 3. Tools in the game
 
-| Verktyg | Vad det gör |
+| Tool | What it does |
 |---|---|
-| `/console scriptErrors 1` | Visar Lua-fel i en ruta på skärmen (`0` stänger av) |
-| BugSack och BugGrabber | Två addons på CurseForge som fångar alla fel med kopierbar text. Rekommendera dem både till användaren och till spelare som rapporterar fel. |
-| `/dump <uttryck>` | Skriver ut ett värde, t.ex. `/dump BagCounterDB` |
-| `/tinspect <tabell>` | Öppnar en tabell i ett fönster att bläddra i |
-| `/etrace` | Visar events medan de inträffar, med argument |
-| `/fstack` | Visar vilka ramar som ligger under muspekaren |
-| `/reload` | Läser in alla addons på nytt |
+| `/console scriptErrors 1` | Shows Lua errors in a box on the screen (`0` turns it off) |
+| BugSack and BugGrabber | Two addons on CurseForge that catch all errors with copyable text. Recommend them both to the user and to players who report errors. |
+| `/dump <expression>` | Prints a value, e.g. `/dump BagCounterDB` |
+| `/tinspect <table>` | Opens a table in a window to browse |
+| `/etrace` | Shows events as they happen, with arguments |
+| `/fstack` | Shows which frames are under the mouse pointer |
+| `/reload` | Reloads all addons |
 
-## 4. Läs spelets egna filer
+## 4. Read the game's own files
 
-Finns spelet på den här datorn kan du läsa vad som hänt utan att be användaren kopiera
-något ur spelet – bra för användare som inte har felrutorna påslagna. `<spel>` är mappen
-för spelversionen (`_retail_`, `_classic_era_`, `_forever_`). Kontrollerat i WoW Forever
-1.60.1 på en Mac.
+If the game is on this computer you can read what happened without asking the user to copy
+anything out of the game – good for users who do not have the error boxes turned on.
+`<game>` is the folder for the game version (`_retail_`, `_classic_era_`, `_forever_`).
+Checked in WoW Forever 1.60.1 on a Mac.
 
-| Fil | Vad den har |
+| File | What it has |
 |---|---|
-| `<spel>/WTF/SavedVariables/Blizzard_Console.lua` | Spelets konsollogg (`messageHistory`) med alla Lua-fel, t.ex. `Lua Error: Interface/AddOns/X/Layout.lua:280: attempt to perform arithmetic on upvalue 'contentHeight' (a nil value)` och stacken under. Filen skrivs när spelet laddar om eller loggar ut, så be användaren göra `/reload` först. |
-| `<spel>/WTF/Account/<konto>/<server-karaktär>/AddOns.txt` | Vilka addons som är på, t.ex. `TidyPack: disabled`. Visar om användaren tryckt Disable i en varningsruta. |
-| `<spel>/WTF/Account/<konto>/SavedVariables/<Addon>.lua` | Addonets sparade data. Karaktärsdata ligger under karaktärens egen mapp. |
-| `<spel>/Logs/` | Spelets övriga loggar. `/console taintLog 1` slår på loggen över taint (`Logs/taint.log` enligt wikin, inte kontrollerat i Forever). |
+| `<game>/WTF/SavedVariables/Blizzard_Console.lua` | The game's console log (`messageHistory`) with all Lua errors, e.g. `Lua Error: Interface/AddOns/X/Layout.lua:280: attempt to perform arithmetic on upvalue 'contentHeight' (a nil value)` and the stack under it. The file is written when the game reloads or logs out, so ask the user to `/reload` first. |
+| `<game>/WTF/Account/<account>/<realm-character>/AddOns.txt` | Which addons are on, e.g. `TidyPack: disabled`. Shows whether the user pressed Disable in a warning box. |
+| `<game>/WTF/Account/<account>/SavedVariables/<Addon>.lua` | The addon's saved data. Character data is under the character's own folder. |
+| `<game>/Logs/` | The game's other logs. `/console taintLog 1` turns on the log of taint (`Logs/taint.log`). |
 
-Sök med `grep -n "Lua Error" <fil> | cut -c1-300 | tail`. Filerna och sökvägarna kan
-innehålla kontonummer och karaktärsnamn: läs bara det som behövs för felet och citera inte
-mer än felraden.
+Search with `grep -n "Lua Error" <file> | cut -c1-300 | tail`. The files and paths can
+contain account numbers and character names: read only what is needed for the error and
+quote no more than the error line.
 
-### Rutan "X has been blocked from an action only available to the Blizzard UI"
+### The box "X has been blocked from an action only available to the Blizzard UI"
 
-Det är spelets ruta för `ADDON_ACTION_FORBIDDEN`. Den visar bara addonets namn, men eventet
-skickar också namnet på funktionen som stoppades. Lyssna på det (och på
-`ADDON_ACTION_BLOCKED`, som gäller strid) och skriv funktionens namn i chatten en gång, så
-att en testare kan skicka raden vidare (kod i `../../wow-new-addon/references/building-blocks.md`,
-avsnittet Robusthet).
+It is the game's box for `ADDON_ACTION_FORBIDDEN`. It shows only the addon's name, but the
+event also sends the name of the function that was stopped. Listen to it (and to
+`ADDON_ACTION_BLOCKED`, which applies to combat) and print the function's name in the chat
+once, so that a tester can pass the line on (code in
+`../../wow-new-addon/references/building-blocks.md`, the section Robustness).
 
-- **Tryck Ignore, inte Disable.** Disable stänger av addonet (det står som `disabled` i
-  `AddOns.txt`), och efter omladdningen är spelets egna fönster tillbaka – det ser ut som att
-  felet försvann. Slå på addonet igen under Esc → AddOns.
-- **Rätta de vanliga Lua-felen först**, de står i konsolloggen. Kvarstår rutan: slå på
-  `taintLog`, och läs raden som addonet skrev i chatten.
-- **Jämför med de kända mönstren** i skillen `wow-combat-and-taint`
-  (`references/taint-patterns.md`): väskor som öppnas från addonets kod, spelets delade
-  rutor, fält i spelets ramar och säkra knappar. Kör `check-addon.mjs`, som varnar för dem.
-- **Kom rutan efter en uppdatering av spelet?** Kör `check-game.mjs --fetch` och läs vad
-  som ändrats i det addonet bygger på (`patch-update.md`).
-- Med handkontroll (Forever) kör spelets markör addonets kod när den hamnar på addonets
-  knappar. Se avsnittet om handkontroll i `building-blocks.md`.
+- **Press Ignore, not Disable.** Disable turns the addon off (it shows as `disabled` in
+  `AddOns.txt`), and after the reload the game's own windows are back – it looks as if the
+  error went away. Turn the addon on again under Esc → AddOns.
+- **Fix the ordinary Lua errors first**, they are in the console log. If the box remains:
+  turn on `taintLog`, and read the line the addon printed in the chat.
+- **Compare with the known patterns** in the skill `wow-combat-and-taint`
+  (`references/taint-patterns.md`): bags opened from the addon's code, the game's shared
+  boxes, fields in the game's frames and secure buttons. Run `check-addon.mjs`, which warns
+  about them.
+- **Did the box come after a game update?** Run `check-game.mjs --fetch` and read what
+  changed in what the addon relies on (`patch-update.md`).
+- With a controller (Forever) the game's cursor runs the addon's code when it lands on the
+  addon's buttons. See `../../wow-combat-and-taint/references/gamepad-cursor.md`.
 
-## 5. Hitta orsaken
+## 5. Finding the cause
 
-0. **Börja i spelets egna loggar** (avsnitt 4), om spelet finns på den här datorn.
-1. **Återskapa felet** tillsammans med användaren, med samma steg som rapportören.
-2. **Uteslut andra addons**: stäng av alla andra i addonlistan och prova igen. Försvinner
-   felet är det en krock – ofta samma globala namn, samma slash-kommando eller två addons
-   som ändrar samma Blizzard-ram.
-3. **Läs koden** vid filen och raden i felmeddelandet, och följ stacken bakåt.
-4. **Kontrollera API:erna** på raden med `wow-api-lookup`. Kom felet efter en patch: läs
-   `patch-update.md`.
-5. **Behövs mer information**, lägg in tillfälliga utskrifter mellan `--@debug@` och
-   `--@end-debug@`. BigWigs packager kommenterar bort dem i paketet, men ta ändå bort dem
-   när felet är rättat. Skriv aldrig felsökningstext i chatten hos spelarna.
+0. **Start in the game's own logs** (section 4), if the game is on this computer.
+1. **Reproduce the error** together with the user, with the same steps as the reporter.
+2. **Rule out other addons**: turn off all others in the addon list and try again. If the
+   error goes away it is a clash – often the same global name, the same slash command or
+   two addons changing the same Blizzard frame.
+3. **Read the code** at the file and line in the error message, and follow the stack back.
+4. **Check the APIs** on the line with `wow-api-lookup`. If the error came after a patch:
+   read `patch-update.md`.
+5. **If more information is needed**, add temporary prints between `--@debug@` and
+   `--@end-debug@`. The BigWigs packager comments them out in the package, but still
+   remove them when the error is fixed. Never write debug text in the players' chat.
 
-## 6. Rätta
+## 6. Fixing
 
-1. Gör den minsta ändringen som rättar orsaken, inte bara symptomet.
-2. Lägg till ett test i testlistan i `AGENTS.md` som fångar felet om det kommer tillbaka.
-3. Kör `wow-check`, låt användaren prova i spelet och skriv i `CHANGELOG.md` under
-   `## Unreleased`, t.ex. `- Fixed an error when opening the bank.`
-4. Släpp en rättningsversion (sista siffran höjs) enligt `wow-release`.
-5. Skriv ett kort svar till rapportören som användaren kan lägga upp: tack, vad som var
-   fel med en mening, och i vilken version det är rättat.
+1. Make the smallest change that fixes the cause, not just the symptom.
+2. Add a test to the test list in `AGENTS.md` that catches the error if it comes back.
+3. Run `wow-check`, let the user try it in the game and write in `CHANGELOG.md` under
+   `## Unreleased`, e.g. `- Fixed an error when opening the bank.`
+4. Release a fix version (the last number is raised) as described in `wow-release`.
+5. Write a short answer to the reporter that the user can post: thanks, what was wrong in
+   one sentence, and in which version it is fixed.

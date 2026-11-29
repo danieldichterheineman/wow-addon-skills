@@ -1,45 +1,45 @@
-# Språk och översättning
+# Languages and translation
 
-Hur ett addon visas på spelarens språk, hur spelaren kan välja ett annat, och hur
-översättningarna görs och kontrolleras. Mönstret är provat i Tidy Pack (2026-11-15, WoW
-Forever 1.60.1). Fakta märkta [källkod] är kontrollerade i Blizzards kod (`Gethe/wow-ui-source`,
-grenen `forever`); [spelet] betyder att det måste provas i spelet.
+How an addon is shown in the player's language, how the player can choose another, and how
+the translations are made and checked. The pattern is tried in Tidy Pack (2026-11-15, WoW
+Forever 1.60.1). Facts marked [source] are checked in Blizzard's code
+(`Gethe/wow-ui-source`, the `forever` branch); [game] means it must be tried in the game.
 
-## 1. Spelets språk
+## 1. The game's languages
 
-World of Warcraft finns på elva språk [källkod: strukturen `WowLocale` i
+World of Warcraft exists in eleven languages [source: the structure `WowLocale` in
 `Blizzard_APIDocumentationGenerated/LFGListInfoDocumentation.lua`]:
 
-| Kod | Språk | Namn i menyn |
+| Code | Language | Name in the menu |
 |---|---|---|
-| enUS | Engelska (även brittisk: spelet svarar `enUS` för `enGB`) | English |
-| deDE | Tyska | Deutsch |
-| esES | Spanska (Spanien) | Español (España) |
-| esMX | Spanska (Latinamerika) | Español (Latinoamérica) |
-| frFR | Franska | Français |
-| itIT | Italienska | Italiano |
-| ptBR | Portugisiska (även Portugal: `ptPT` blir `ptBR`) | Português (Brasil) |
-| ruRU | Ryska | Русский |
-| koKR | Koreanska | 한국어 |
-| zhCN | Kinesiska, förenklad | 简体中文 |
-| zhTW | Kinesiska, traditionell | 繁體中文 |
+| enUS | English (also British: the game answers `enUS` for `enGB`) | English |
+| deDE | German | Deutsch |
+| esES | Spanish (Spain) | Español (España) |
+| esMX | Spanish (Latin America) | Español (Latinoamérica) |
+| frFR | French | Français |
+| itIT | Italian | Italiano |
+| ptBR | Portuguese (also Portugal: `ptPT` becomes `ptBR`) | Português (Brasil) |
+| ruRU | Russian | Русский |
+| koKR | Korean | 한국어 |
+| zhCN | Chinese, simplified | 简体中文 |
+| zhTW | Chinese, traditional | 繁體中文 |
 
-- Det finns ingen svensk klient. Erbjud inte svenska: spelets egna texter skulle ändå vara på
-  ett annat språk.
-- Vilka språk spelaren kan välja i spelet beror på region. `/dump GetAvailableLocales()` i
-  spelet visar listan.
-- `GetLocale()` ger spelets textspråk.
+- There is no client in other languages (e.g. Swedish, Dutch or Polish). Do not offer them
+  as addon languages: the game's own texts would be in another language anyway.
+- Which languages the player can choose in the game depends on the region.
+  `/dump GetAvailableLocales()` in the game shows the list.
+- `GetLocale()` gives the game's text language.
 
-## 2. Hur texterna är byggda
+## 2. How the texts are built
 
-Mallen `Locales.lua` (i `wow-new-addon/assets/`) har allt som behövs:
+The template `Locales.lua` (in `wow-new-addon/assets/`) has everything needed:
 
-- Koden skriver `L["Engelsk text"]`. Engelskan är nyckeln, och en text som saknas i en
-  översättning visas på engelska.
-- `L` slår upp översättningen **varje gång** en text används. Därför fungerar ett språk som
-  väljs efter att filerna laddats.
-- Varje språk är en fil i mappen `Locales`, som står i TOC-filen efter `Locales.lua` och före
-  resten av koden:
+- The code writes `L["English text"]`. The English is the key, and a text missing in a
+  translation is shown in English.
+- `L` looks up the translation **every time** a text is used. So a language chosen after
+  the files have loaded works.
+- Every language is a file in the folder `Locales`, listed in the TOC file after
+  `Locales.lua` and before the rest of the code:
 
   ```lua
   -- Locales/deDE.lua
@@ -51,35 +51,38 @@ Mallen `Locales.lua` (i `wow-new-addon/assets/`) har allt som behövs:
   })
   ```
 
-- En variant av ett språk kan bygga på ett annat, t.ex. esMX ovanpå esES: esES-filen sparar
-  sin tabell i `ns`, och esMX-filen gör `CopyTable(...)` och byter bara de ord som skiljer sig
-  ("basura" i stället för "chatarra", "eliminar" i stället för "borrar").
-- **Bara automatiskt språk?** Då räcker raden `Locales\[TextLocale].lua` i TOC-filen
-  (`wow-addon-anatomy/references/toc.md`), så laddas bara spelets språk. Ska spelaren kunna
-  välja, måste alla filer laddas.
+- A variant of a language can build on another, e.g. esMX on top of esES: the esES file
+  keeps its table in `ns`, and the esMX file does `CopyTable(...)` and changes only the
+  words that differ ("basura" instead of "chatarra", "eliminar" instead of "borrar").
+- **Only the automatic language?** Then the line `Locales\[TextLocale].lua` in the TOC file
+  is enough (`wow-addon-anatomy/references/toc.md`), and only the game's language is
+  loaded. If the player is to choose, all files must be loaded.
 
-## 3. Regler för texterna i koden
+## 3. Rules for the texts in the code
 
-Följ reglerna redan när addonet byggs, så går det att översätta senare utan omskrivning.
+Follow the rules already when the addon is built, and it can be translated later without
+rewriting.
 
-1. **Bygg aldrig texter när filen laddas.** En tabell som `local names = { New = L["New"] }`
-   högst upp i en fil läses innan addonet vet vilket språk spelaren valt. Bygg den i
-   `ns.OnLoad` i stället, eller i den funktion som visar den. `Core.lua` anropar
-   `ns.SetLanguage(ns.db.language)` före alla `ns.OnLoad`.
-2. **Hela meningar, inte bitar.** `L["Delete %s?"]` går att översätta; `L["Delete"] .. " " ..
-   name .. "?"` gör det inte, eftersom ordföljden skiljer sig mellan språk.
-3. **`%s` och `%d` måste stå i samma ordning i varje översättning.** Lua 5.1:s
-   `string.format` har inga numrerade platshållare. Behöver ett språk en annan ordning:
-   skriv om meningen.
-4. **Ental och flertal som egna texter:** `L["1 item"]` och `L["%d items"]`. Ryska har tre
-   flertalsformer; skriv där så att talet står för sig själv: `"Предметов: %d"`.
-5. **Använd spelets egna ord när de finns.** Spelets globala texter (`CANCEL`, `DELETE`,
-   `OKAY` m.fl.) och namn som spelet ger (`C_Item.GetItemClassInfo`,
-   `C_Item.GetItemSubClassInfo`) är redan översatta.
-6. **Skriv "Alt-" före ordet för klick** i varje språk ("Alt-Klick", "Alt-clic", "Alt-클릭").
-   En funktion som visar "Option-" på Mac kan då byta `"Alt%-"` mot `"Option-"` för alla språk.
-7. **Låt knappar växa med texten.** Översättningar är ofta längre än engelskan ("Umbenennen",
-   "Переименовать"). En knapp med fast bredd klipper texten:
+1. **Never build texts when the file loads.** A table such as
+   `local names = { New = L["New"] }` at the top of a file is read before the addon knows
+   which language the player chose. Build it in `ns.OnLoad` instead, or in the function
+   that shows it. `Core.lua` calls `ns.SetLanguage(ns.db.language)` before all `ns.OnLoad`.
+2. **Whole sentences, not pieces.** `L["Delete %s?"]` can be translated;
+   `L["Delete"] .. " " .. name .. "?"` cannot, since word order differs between languages.
+3. **`%s` and `%d` must be in the same order in every translation.** Lua 5.1's
+   `string.format` has no numbered placeholders. If a language needs another order: rewrite
+   the sentence.
+4. **Singular and plural as separate texts:** `L["1 item"]` and `L["%d items"]`. Russian
+   has three plural forms; write there so that the number stands on its own:
+   `"Предметов: %d"`.
+5. **Use the game's own words when they exist.** The game's global texts (`CANCEL`,
+   `DELETE`, `OKAY` and more) and names the game gives (`C_Item.GetItemClassInfo`,
+   `C_Item.GetItemSubClassInfo`) are already translated.
+6. **Write "Alt-" before the word for clicks** in every language ("Alt-Klick", "Alt-clic",
+   "Alt-클릭"). A function that shows "Option-" on a Mac can then replace `"Alt%-"` with
+   `"Option-"` for all languages.
+7. **Let buttons grow with the text.** Translations are often longer than the English
+   ("Umbenennen", "Переименовать"). A button with a fixed width cuts the text:
 
    ```lua
    -- Makes a button wide enough for its text, never narrower than minWidth.
@@ -90,16 +93,17 @@ Följ reglerna redan när addonet byggs, så går det att översätta senare uta
    end
    ```
 
-   Flikar och rader med fast bredd: prova med tyska och ryska.
+   Tabs and rows with a fixed width: try with German and Russian.
 
-## 4. Låta spelaren välja språk
+## 4. Letting the player choose a language
 
-Rekommendera **Automatic** (spelets språk) som standard, och ett val för den som vill ha
-något annat. Med Automatic stämmer addonets språk med spelets egna texter, som sakernas namn
-och spelets knappar.
+Recommend **Automatic** (the game's language) as the default, and a choice for those who
+want something else. With Automatic the addon's language matches the game's own texts,
+such as item names and the game's buttons.
 
-- **Sparat val:** `ns.db.language`, `"auto"` från början (mallen `Core.lua`).
-- **Menyn**, t.ex. under addonets kugghjul (spelets menysystem, `wow-ui-frames/references/menus.md`):
+- **Saved choice:** `ns.db.language`, `"auto"` from the start (the template `Core.lua`).
+- **The menu**, e.g. under the addon's gear (the game's menu system,
+  `wow-ui-frames/references/menus.md`), or a dropdown on the options page:
 
   ```lua
   local function addLanguageMenu(rootDescription)
@@ -127,59 +131,61 @@ och spelets knappar.
   end
   ```
 
-  [källkod] `CreateRadio`, `MenuResponse.Refresh` och `SetEnabled` med en funktion
-  (`MenuElementDescriptionProxyMixin:IsEnabled` frågar funktionen) finns i
-  `Blizzard_Menu`. `C_UI.Reload` har inga begränsningar i dokumentationen.
-- **Bytet gäller efter `/reload`.** Flikar, knappar och inställningssidan har redan sina
-  texter. Skriv det i chatten när spelaren väljer, och ge en knapp som gör det.
-- Visa språken med **sina egna namn** (`ns.LANGUAGES`), inte spelets översatta namn: en
-  spelare som letar efter sitt språk känner igen "Deutsch", inte "German".
+  [source] `CreateRadio`, `MenuResponse.Refresh` and `SetEnabled` with a function
+  (`MenuElementDescriptionProxyMixin:IsEnabled` asks the function) exist in
+  `Blizzard_Menu`. `C_UI.Reload` has no restrictions in the documentation.
+- **The change applies after `/reload`.** Tabs, buttons and the options page already have
+  their texts. Say so in the chat when the player chooses, and give a button that does it.
+- Show the languages with **their own names** (`ns.LANGUAGES`), not the game's translated
+  names: a player looking for their language recognizes "Deutsch", not "German".
 
-## 5. Typsnitt
+## 5. Fonts
 
-[källkod] Spelets vanliga typsnitt är familjer med ett typsnitt per alfabet: roman
+[source] The game's ordinary fonts are families with one font per alphabet: roman
 (`FRIZQT__.TTF`), korean (`2002.TTF`), simplifiedchinese (`ARKai_T.ttf`),
-traditionalchinese (`blei00d.TTF`) och russian (`FRIZQT___CYR.TTF`)
-(`Blizzard_Fonts_Shared/Shared/Fonts.xml`, `<FontFamily>`). Text med spelets typsnitt
-(`GameFontNormal` m.fl.) ska därför kunna visa alla språk, oavsett spelets eget språk.
-[spelet] Prova ryska, koreanska och kinesiska: syns tecknen, eller rutor? Ett eget typsnitt
-(`SetFont` med en egen fil) har bara sitt eget alfabet.
+traditionalchinese (`blei00d.TTF`) and russian (`FRIZQT___CYR.TTF`)
+(`Blizzard_Fonts_Shared/Shared/Fonts.xml`, `<FontFamily>`). Text with the game's fonts
+(`GameFontNormal` and more) should therefore be able to show all languages, whatever the
+game's own language. [game] Try Russian, Korean and Chinese: do the characters show, or
+boxes? An own font (`SetFont` with an own file) has only its own alphabet.
 
-## 6. Översätta
+## 6. Translating
 
-1. Skriv ut de engelska texterna: `node <wow-check>/scripts/check-locales.mjs <addonmapp> --keys`.
-2. Översätt en fil per språk. Använd spelets egna ord där de är kända: tyska "Plunder" och
-   franska "Camelote" för skräp, "Bank", "Quests"/"Quêtes"/"Misiones"/"Задания", koreanska
-   "착귀" och kinesiska "装绑"/"裝綁" för BoE. Översätt inte addonets namn.
-3. Kontrollera (avsnitt 7) och prova i spelet (avsnitt 8).
-4. **Maskinöversättning:** skriv i README att översättningarna är maskinöversatta och att
-   rättelser är välkomna, och i varje fils första rad vem som översatt och när.
-5. **Låta spelare översätta:** CurseForge har ett översättningsverktyg för WoW-projekt, och
-   packagern hämtar översättningarna med nyckelordet `@localization(...)@`
-   (`wow-release/references/curseforge.md`). Bara om användaren vill.
+1. Print the English texts:
+   `node <wow-check>/scripts/check-locales.mjs <addon folder> --keys`.
+2. Translate one file per language. Use the game's own words where they are known: German
+   "Plunder" and French "Camelote" for junk, "Bank", "Quests"/"Quêtes"/"Misiones"/
+   "Задания", Korean "착귀" and Chinese "装绑"/"裝綁" for BoE. Do not translate the addon's
+   name.
+3. Check (section 7) and try it in the game (section 8).
+4. **Machine translation:** write in the README that the translations are machine-made and
+   that corrections are welcome, and in each file's first line who translated it and when.
+5. **Letting players translate:** CurseForge has a translation tool for WoW projects, and
+   the packager fetches the translations with the keyword `@localization(...)@`
+   (`wow-release/references/curseforge.md`). Only if the user wants.
 
-## 7. Kontrollera
+## 7. Checking
 
 ```bash
-node "<wow-check-mappen>/scripts/check-locales.mjs" "<addonmapp>"
+node "<wow-check folder>/scripts/check-locales.mjs" "<addon folder>"
 ```
 
-Skriptet läser koden och varje fil i `Locales/` och rapporterar:
+The script reads the code and every file in `Locales/` and reports:
 
-- **fel:** syntaxfel, och `%s`/`%d` i en annan ordning än i engelskan
-- **varningar:** texter som saknas (visas på engelska; addonets namn ur TOC-filen räknas
-  inte) och översättningar av texter som inte längre finns i koden – engelskan har ändrats,
-  så översätt igen
-- **tips:** "Alt-click" översatt utan "Alt-"
+- **errors:** syntax errors, and `%s`/`%d` in a different order than in the English
+- **warnings:** missing texts (shown in English; the addon's name from the TOC file does
+  not count) and translations of texts no longer in the code – the English has changed, so
+  translate again
+- **tips:** "Alt-click" translated without "Alt-"
 
-Kör skriptet efter varje ändring av en text i koden. En ändrad engelsk text betyder att
-översättningen försvinner tills den görs om.
+Run the script after every change of a text in the code. A changed English text means the
+translation disappears until it is redone.
 
-## 8. Prova i spelet
+## 8. Trying it in the game
 
-- Välj ett språk, tryck Reload Now: flikar, menyer, rubriker, tooltipar och frågor är på det
-  språket.
-- Prova minst tyska (långa ord), ryska (kyrilliska) och koreanska eller kinesiska (tecken).
-- Knappar och rader med text: klipps något?
-- På Mac: raden om Alt-klick visar "Option-".
-- Tillbaka till Automatic: spelets språk igen.
+- Choose a language, press Reload Now: tabs, menus, headings, tooltips and questions are in
+  that language.
+- Try at least German (long words), Russian (Cyrillic) and Korean or Chinese (characters).
+- Buttons and rows with text: is anything cut?
+- On a Mac: the line about Alt-click shows "Option-".
+- Back to Automatic: the game's language again.

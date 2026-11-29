@@ -1,149 +1,154 @@
-# Intervjun
+# The interview
 
-Målet är att få allt som behövs för designförslaget med högst tre rundor frågor.
-Användaren programmerar inte, så frågorna handlar om vad de vill se och göra i spelet,
-aldrig om kod.
+The goal is to get everything needed for the design proposal in at most three rounds of
+questions. The questions are about what the user wants to see and do in the game, never
+about code – many who make addons do not program. Ask in the user's language.
 
-## Grundregler
+## Ground rules
 
-- **Hoppa över det som redan är sagt.** Läs vad användaren har skrivit och vad som står
-  i en befintlig `AGENTS.md` innan du frågar. Fråga aldrig om samma sak två gånger.
-- **Rekommendera alltid.** Lägg det svar du rekommenderar först och märk det
-  "(Rekommenderas)". Användaren ska kunna svara "ja" på allt.
-- **Högst fyra frågor per runda.** Varje fråga har två till fyra svarsalternativ. Det
-  passar verktyg för flervalsfrågor (i Claude Code `AskUserQuestion`), och användaren
-  kan alltid svara med egen text.
-- **Inga fackord.** Säg "inställningssida i spelets meny", inte "Settings API". Behöver
-  du ett fackord, förklara det med en halv mening.
-- **Ingen fråga om sådant du kan ta reda på själv.** Hämta Interface-nummer, författarnamn
-  (t.ex. från `git config user.name`) och liknande på egen hand och fråga bara om det
-  inte går.
+- **Skip what has already been said.** Read what the user has written and what an existing
+  `AGENTS.md` says before you ask. Never ask about the same thing twice.
+- **Always recommend.** Put the answer you recommend first and mark it "(Recommended)". The
+  user should be able to answer "yes" to everything.
+- **At most four questions per round.** Every question has two to four answer options. That
+  suits tools for multiple-choice questions (in Claude Code `AskUserQuestion`), and the user
+  can always answer with own text.
+- **No jargon.** Say "an options page in the game's menu", not "Settings API". If you need
+  a technical word, explain it in half a sentence.
+- **No questions about what you can find out yourself.** Get the Interface number, the
+  author's name (e.g. from `git config user.name`) and the like on your own and ask only if
+  that fails.
 
-## Runda 1 – idén (fritext)
+## Round 1 – the idea (free text)
 
-Hoppa över rundan om användaren redan har beskrivit idén tydligt.
+Skip the round if the user has already described the idea clearly.
 
-> Berätta med egna ord vad addonet ska göra. Vad vill du se eller kunna göra i spelet,
-> och i vilka lägen – till exempel i städer, när du questar, i dungeons eller i strid?
-> Har du sett något liknande i ett annat addon får du gärna nämna det.
+> Tell me in your own words what the addon should do. What do you want to see or be able
+> to do in the game, and in which situations – for example in cities, while questing, in
+> dungeons or in combat? If you have seen something similar in another addon, feel free
+> to mention it.
 
-Gör sedan, utan att fråga:
-1. Dela upp idén i konkreta funktioner.
-2. Klassa varje funktion med ✅/⚠️/⛔ enligt steg 3 i `SKILL.md`.
-3. Finns det ⛔ eller viktiga ⚠️: förklara dem kort nu och föreslå alternativ, så att
-   rundorna 2 och 3 bygger på något som går att göra.
+Then, without asking:
+1. Split the idea into concrete features.
+2. Rate every feature ✅/⚠️/⛔ as in step 3 of `SKILL.md`.
+3. If there are ⛔ or important ⚠️: explain them briefly now and suggest alternatives, so
+   that rounds 2 and 3 build on something that can be done.
 
-Är idén vag, ställ högst två följdfrågor i fritext, t.ex. "Ska siffran synas hela tiden
-eller bara när du öppnar väskan?".
+If the idea is vague, ask at most two follow-up questions in free text, e.g. "Should the
+number show all the time or only when you open the bag?".
 
-## Runda 2 – utseende, styrning och minne
+## Round 2 – look, control and memory
 
-Ställ bara de frågor som idén inte redan besvarar.
+Ask only the questions the idea does not already answer.
 
-**Fråga 1 – Hur ska addonet synas?** (flera val)
-- Ett eget fönster som du kan flytta (Rekommenderas när addonet visar en lista eller flera värden)
-- Text eller en ikon på skärmen som alltid syns
-- Extra rader i spelets tooltips (rutan som visas när du håller musen över något)
-- Bara meddelanden i chatten
+**Question 1 – How should the addon show?** (several choices)
+- An own window you can move (Recommended when the addon shows a list or several values)
+- Text or an icon on the screen that always shows
+- Extra lines in the game's tooltips (the box shown when you hold the mouse over something)
+- Only messages in the chat
 
-Visar addonet något på skärmen gör du en skiss i designförslaget (`sketches.md`), så att
-användaren ser hur det blir innan något byggs.
+If the addon shows something on screen, you make a sketch in the design proposal
+(`sketches.md`), so that the user sees how it turns out before anything is built.
 
-**Fråga 2 – Hur vill du styra addonet?** (flera val)
-- En inställningssida i spelets meny, under Esc → Options → AddOns (Rekommenderas)
-- Ett kommando i chatten, t.ex. `/bagcounter`
-- En rad i addonfacket, knappen med addonikoner vid minikartan
-- En tangent som du väljer under tangentbindningarna
+**Question 2 – How do you want to control the addon?** (several choices)
+- An options page in the game's menu, under Esc → Options → AddOns (Recommended)
+- A command in the chat, e.g. `/bagcounter`
+- A row in the addon compartment, the button with addon icons by the minimap
+- A key you choose under the key bindings
 
-**Fråga 3 – Ska addonet komma ihåg något mellan inloggningar?**
-- Ja, samma för alla dina karaktärer (Rekommenderas för inställningar)
-- Ja, separat för varje karaktär
-- Både och – vissa saker per konto, andra per karaktär
-- Nej, inget behöver sparas
+**Question 3 – Should the addon remember something between logins?**
+- Yes, the same for all your characters (Recommended for settings)
+- Yes, separately for each character
+- Both – some things per account, others per character
+- No, nothing needs to be saved
 
-**Fråga 4 – Ska addonet bete sig annorlunda i strid?** Ställ den bara när en funktion
-fick ⚠️ på grund av strid. Formulera alternativen efter funktionen, t.ex.:
-- Dölj fönstret i strid (Rekommenderas)
-- Visa det men utan siffror som inte får räknas på i strid
-- Gör ingen skillnad (bara om funktionen inte påverkas)
+**Question 4 – Should the addon behave differently in combat?** Ask it only when a feature
+got ⚠️ because of combat. Phrase the options after the feature, e.g.:
+- Hide the window in combat (Recommended)
+- Show it but without numbers that may not be calculated with in combat
+- Make no difference (only if the feature is not affected)
 
-## Runda 3 – namn, språk och spelversion
+## Round 3 – name, languages and game version
 
-**Fråga 1 – Namn.** Föreslå ett namn utifrån idén.
-- `<Förslag>` (Rekommenderas) – blir mappnamn och filnamn, så inga mellanslag eller å, ä, ö
-- `<Alternativ>`
+**Question 1 – Name.** Suggest a name based on the idea.
+- `<Suggestion>` (Recommended) – becomes the folder and file name, so no spaces or letters
+  outside A–Z
+- `<Alternative>`
 
-Föreslå namn som klarar CurseForges regler, ifall addonet publiceras senare: unika, på
-engelska, utan "WoW", "Warcraft", "Addon" eller versionsnummer. `BagCounter` går bra,
-men inte `WoWBagAddon2`.
+Suggest names that pass CurseForge's rules, in case the addon is published later: unique,
+in English, without "WoW", "Warcraft", "Addon" or version numbers. `BagCounter` is fine,
+but not `WoWBagAddon2`.
 
-Titeln i spelet får ha mellanslag (`Bag Counter`). Slash-kommandot blir namnet med gemener
-(`/bagcounter`), om det inte krockar med ett känt kommando. Fråga om kommandot bara om
-användaren valde det i runda 2 och namnet blir långt; föreslå då en förkortning.
+The title in the game may have spaces (`Bag Counter`). The slash command becomes the name in
+lower case (`/bagcounter`), unless it clashes with a known command. Ask about the command
+only if the user chose it in round 2 and the name gets long; then suggest an abbreviation.
 
-**Fråga 2 – Språk i spelet.** Förklara först att WoW inte finns på svenska, så svenska
-spelare har spelet på engelska.
-- Engelska (Rekommenderas)
-- Engelska och översatt till spelets elva språk – addonet följer spelets språk, och spelaren
-  kan välja ett annat (maskinöversatt, rättelser välkomna)
-- Svenska – bara du förstår texten
+**Question 2 – Languages in the game.** The game exists in eleven languages (see
+`../../wow-maintain/references/translations.md`). If the user's own language is not one of
+them, explain that players with that language play the game in English.
+- English (Recommended)
+- English and translated into the game's eleven languages – the addon follows the game's
+  language, and the player can choose another (machine-translated, corrections welcome)
+- Only the user's own language – if the game does not exist in it, only people who read it
+  understand the text
 
-Mallen `Locales.lua` gör att all text går att översätta senare, oavsett svar. Hur:
-`../../wow-maintain/references/translations.md`.
+The template `Locales.lua` makes all text translatable later, whatever the answer.
 
-**Fråga 3 – Spelversion.** Kontrollera först vilka spelversioner som är installerade:
-raderna i `.build.info` (se Interface-numret nedan) eller mapparna i spelmappen (fråga 4).
-Finns bara en, lägg den först och rekommendera den. Annars rekommenderas retail.
-- Retail, den vanliga versionen av WoW (Rekommenderas)
-- WoW Forever, Blizzards version av det ursprungliga WoW (släppt 4 november 2026)
-- En Classic-version (fråga i så fall vilken)
-- Både retail och Classic
+**Question 3 – Game version.** First check which game versions are installed: the lines in
+`.build.info` (see the Interface number below) or the folders in the game folder
+(question 4). If there is only one, put it first and recommend it. Otherwise retail is
+recommended.
+- Retail, the ordinary version of WoW (Recommended)
+- WoW Forever, Blizzard's version of the original WoW (released 4 November 2026)
+- A Classic version (then ask which)
+- Both retail and Classic
 
-WoW Forever (Blizzards kodnamn Camelot) körs på retail-klienten. Nästan alla retail-API:er
-finns där, och samma addonrestriktioner gäller som i Midnight (secret values, spärrad
-stridslogg). Forever har också egna ändringar och funktioner, t.ex. ett eget läge för
-handkontroll. Skriv i `AGENTS.md` att målklienten är WoW Forever och vilken version
-(t.ex. 1.60.1), och verifiera API:er mot grenen `forever` (skillen `wow-api-lookup`).
+WoW Forever (Blizzard's code name Camelot) runs on the retail client. Almost all retail
+APIs exist there, and the same addon restrictions apply as in Midnight (secret values, a
+blocked combat log). Forever also has its own changes and features, e.g. its own controller
+mode. Write in `AGENTS.md` that the target client is WoW Forever and which version (e.g.
+1.60.1), and verify APIs against the `forever` branch (skill `wow-api-lookup`).
 
-**Fråga 4 – Var spelar du?**
-- På den här datorn – jag länkar in addonet i spelet åt dig (Rekommenderas)
-- På en annan dator – du får en zip-fil att kopiera
-- Vet inte än
+**Question 4 – Where do you play?**
+- On this computer – I link the addon into the game for you (Recommended)
+- On another computer – you get a zip file to copy
+- Don't know yet
 
-Kontrollera själv först: på macOS finns spelet normalt i `/Applications/World of Warcraft/`,
-med en mapp per spelversion: `_retail_` för retail och `_forever_` för WoW Forever
-(1.60.1, november 2026). Classic-versionerna har egna mappar. Addons ligger i
-`<mappen för spelversionen>/Interface/AddOns/`, och finns den mappen inte än kan du skapa
-den. Finns spelversionens mapp kan du fråga "Spelar du på den här datorn?" i stället.
+Check yourself first: on macOS the game is normally in `/Applications/World of Warcraft/`,
+on Windows usually in `C:\Program Files (x86)\World of Warcraft\`, with one folder per game
+version: `_retail_` for retail and `_forever_` for WoW Forever (1.60.1, November 2026). The
+Classic versions have their own folders. Addons live in
+`<the game version's folder>/Interface/AddOns/`, and if that folder does not exist yet you
+can create it. If the game version's folder exists you can ask "Do you play on this
+computer?" instead.
 
-## Interface-numret
+## The Interface number
 
-Numret talar om för spelet vilken version addonet är byggt för. Är det fel markeras
-addonet som inaktuellt. Hämta det i den här ordningen och skriv i `AGENTS.md` var det
-kom ifrån:
+The number tells the game which version the addon is built for. If it is wrong the addon
+is marked out of date. Get it in this order and write in `AGENTS.md` where it came from:
 
-1. **Från spelet**: be användaren skriva `/dump select(4, GetBuildInfo())` i chatten och
-   berätta siffran.
-2. **Från installationen**: filen `.build.info` i spelmappen (`World of Warcraft/`) har en
-   rad per installerad spelversion, med versionen, t.ex. `12.1.5.70783`. Interface-numret
-   bildas som `12 * 10000 + 1 * 100 + 5 = 120105`. Kontrollera produkten i radens sista
-   kolumn: `wow` är retail och `wowf` är WoW Forever (t.ex. `1.60.1.70862`, som ger
-   `1 * 10000 + 60 * 100 + 1 = 16001`).
-3. **Från webben**: sidan "TOC format" på warcraft.wiki.gg listar aktuella värden för
-   alla spelversioner, även WoW Forever. Versionen i Blizzards egen källkod syns också i
-   commit-meddelandena i GitHub-repot `Gethe/wow-ui-source` och räknas om på samma sätt:
-   grenen `live` för retail (t.ex. `12.1.5 (70783)` → 120105) och grenen `forever` för
-   WoW Forever (t.ex. `1.60.1 (70862)` → 16001).
+1. **From the game**: ask the user to type `/dump select(4, GetBuildInfo())` in the chat and
+   tell you the number.
+2. **From the installation**: the file `.build.info` in the game folder
+   (`World of Warcraft/`) has one line per installed game version, with the version, e.g.
+   `12.1.5.70783`. The Interface number is formed as `12 * 10000 + 1 * 100 + 5 = 120105`.
+   Check the product in the line's last column: `wow` is retail and `wowf` is WoW Forever
+   (e.g. `1.60.1.70862`, which gives `1 * 10000 + 60 * 100 + 1 = 16001`).
+3. **From the web**: the page "TOC format" on warcraft.wiki.gg lists current values for all
+   game versions, WoW Forever included. The version in Blizzard's own source code also
+   shows in the commit messages in the GitHub repository `Gethe/wow-ui-source` and is
+   worked out the same way: the `live` branch for retail (e.g. `12.1.5 (70783)` → 120105)
+   and the `forever` branch for WoW Forever (e.g. `1.60.1 (70862)` → 16001).
 
-Ta aldrig numret från ditt minne.
+Never take the number from your memory.
 
-## Publicering
+## Publishing
 
-Fråga bara om användaren själv tar upp att dela addonet med andra. Bygg addonet färdigt
-först, och följ sedan skillen `wow-release`. Annars bygger du addonet för användarens
-eget bruk.
+Ask only if the user brings up sharing the addon with others. Build the addon to the end
+first, and then follow the skill `wow-release`. Otherwise you build the addon for the
+user's own use.
 
-## Efter intervjun
+## After the interview
 
-Gå vidare till designförslaget (steg 4 i `SKILL.md`). Svaren och besluten skrivs in i
-avsnittet Beslut i addonets `AGENTS.md`.
+Go on to the design proposal (step 4 in `SKILL.md`). The answers and decisions are written
+into the section Decisions in the addon's `AGENTS.md`.

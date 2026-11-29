@@ -1,145 +1,147 @@
-# Blizzards Web API
+# Blizzard's Web API
 
-Uppgifterna är hämtade 2026-11-11 från Blizzards utvecklarportal
-(community.developer.battle.net, som ersätter den gamla adressen develop.battle.net) och
-från "Blizzard Developer API Terms of Use" (senast ändrade 2019-10-01). Kontrollera
-portalen om något verkar ha ändrats.
+The facts were fetched 2026-11-11 from Blizzard's developer portal
+(community.developer.battle.net, which replaces the old address develop.battle.net) and
+from the "Blizzard Developer API Terms of Use" (last changed 2019-10-01). Check the portal
+if something seems to have changed.
 
-## Tillgång
+## Access
 
-Användaren gör de här stegen själv:
+The user does these steps themselves:
 
-1. **Battle.net-konto** med **Battle.net Authenticator** (tvåstegsverifiering). Det krävs
-   för all användning av API:t.
-2. **Logga in** på community.developer.battle.net och **godkänn Blizzard Developer API Terms
-   of Use**.
+1. **A Battle.net account** with the **Battle.net Authenticator** (two-step verification).
+   It is required for all use of the API.
+2. **Log in** at community.developer.battle.net and **accept the Blizzard Developer API
+   Terms of Use**.
 3. **API Access → Create New Client**:
-   - **Client Name**: ett namn som är unikt bland alla utvecklare och kan synas för
-     användarna. Inga Blizzard-varumärken (se villkoren nedan).
-   - **Redirect URIs**: behövs bara om spelare ska logga in med sitt Battle.net-konto (se
-     OAuth nedan). Måste vara en https-adress.
-   - **Service URL**: adressen till tjänsten, eller kryssrutan för att det inte finns någon.
-   - **Intended Use**: en mening om vad klienten ska göra, t.ex. "A Discord bot that shows
-     World of Warcraft character information to our guild."
-   - Högst 50 klienter per utvecklare.
-4. **Generate New Secret** på sidan Manage Client. Kopiera **Client ID** och **Client
-   Secret** och skriv in dem i projektets `.env`-fil (aldrig i chatten, aldrig i git). En ny
-   hemlighet kan skapas senare; den gamla gäller då så länge användaren väljer.
+   - **Client Name**: a name that is unique among all developers and may be shown to users.
+     No Blizzard trademarks (see the terms below).
+   - **Redirect URIs**: needed only if players are to log in with their Battle.net account
+     (see OAuth below). Must be an https address.
+   - **Service URL**: the address of the service, or the checkbox for there being none.
+   - **Intended Use**: a sentence about what the client will do, e.g. "A Discord bot that
+     shows World of Warcraft character information to our guild."
+   - At most 50 clients per developer.
+4. **Generate New Secret** on the page Manage Client. Copy the **Client ID** and the
+   **Client Secret** and write them into the project's `.env` file (never in the chat,
+   never in git). A new secret can be created later; the old one then stays valid as long
+   as the user chooses.
 
-## Nyckel (OAuth)
+## Key (OAuth)
 
-API:t kräver en åtkomstnyckel (access token). Det finns två sätt att få en:
+The API needs an access token. There are two ways to get one:
 
-| Sätt | Används för | Hur |
+| Way | Used for | How |
 |---|---|---|
-| **Client credentials** | Nästan allt: spelets data, karaktärer, guilder, realms, auktioner | Programmet frågar med sitt Client ID och Client Secret |
-| **Authorization code** | Spelarens eget konto: alla hans karaktärer och samlingar (`/profile/user/wow` och dess undersidor, `/userinfo`) | Spelaren loggar in hos Blizzard och godkänner, scope `wow.profile` (och `openid` för `/userinfo`) |
+| **Client credentials** | Almost everything: the game's data, characters, guilds, realms, auctions | The program asks with its Client ID and Client Secret |
+| **Authorization code** | The player's own account: all their characters and collections (`/profile/user/wow` and its subpages, `/userinfo`) | The player logs in at Blizzard and approves, scope `wow.profile` (and `openid` for `/userinfo`) |
 
-- **Token-adress**: `https://oauth.battle.net/token` (US, EU och Asien), Kina
-  `https://oauth.battlenet.com.cn/token`. Inloggningssidan för authorization code är
+- **Token address**: `https://oauth.battle.net/token` (US, EU and Asia), China
+  `https://oauth.battlenet.com.cn/token`. The login page for authorization code is
   `https://oauth.battle.net/authorize`.
-- **Client credentials** med curl:
+- **Client credentials** with curl:
   `curl -u {client_id}:{client_secret} -d grant_type=client_credentials https://oauth.battle.net/token`
-- **Nyckeln gäller i 24 timmar.** Spara den och återanvänd den, och hämta en ny när ett anrop
-  svarar 401.
-- **Skicka nyckeln i headern** `Authorization: Bearer {access_token}`.
-- **Authorization code**: använd ett färdigt OAuth-bibliotek, som Blizzard rekommenderar,
-  och skriv inte flödet själv. Kontrollera en nyckel med `/check_token?token={token}`.
+- **The token is valid for 24 hours.** Keep it and reuse it, and fetch a new one when a
+  call answers 401.
+- **Send the token in the header** `Authorization: Bearer {access_token}`.
+- **Authorization code**: use a ready OAuth library, as Blizzard recommends, and do not
+  write the flow yourself. Check a token with `/check_token?token={token}`.
 
-## Adresser, regioner och språk
+## Addresses, regions and languages
 
-| Region | Adress | Språk (`locale`) |
+| Region | Address | Languages (`locale`) |
 |---|---|---|
-| Nordamerika | `https://us.api.blizzard.com` | `en_US`, `es_MX`, `pt_BR` |
-| Europa | `https://eu.api.blizzard.com` | `en_GB`, `es_ES`, `fr_FR`, `ru_RU`, `de_DE`, `pt_PT`, `it_IT` |
+| North America | `https://us.api.blizzard.com` | `en_US`, `es_MX`, `pt_BR` |
+| Europe | `https://eu.api.blizzard.com` | `en_GB`, `es_ES`, `fr_FR`, `ru_RU`, `de_DE`, `pt_PT`, `it_IT` |
 | Korea | `https://kr.api.blizzard.com` | `ko_KR` |
 | Taiwan | `https://tw.api.blizzard.com` | `zh_TW` |
-| Kina | `https://gateway.battlenet.com.cn` | `zh_CN` |
+| China | `https://gateway.battlenet.com.cn` | `zh_CN` |
 
-Svenska spelare spelar på europeiska realms: region `eu`, språk `en_GB`. Data finns bara i
-sin region – en karaktär på en EU-realm finns inte i `us`. Utan `locale` innehåller
-textfälten alla språk; med `locale` bara ett.
+Players in Europe play on European realms: region `eu`, e.g. language `en_GB`. Data exists
+only in its region – a character on an EU realm does not exist in `us`. Without `locale`
+the text fields contain all languages; with `locale` only one.
 
-## Namnrymder
+## Namespaces
 
-Varje anrop till WoW:s API:er kräver en namnrymd, som parametern `?namespace=` eller
-headern `Battlenet-Namespace:`. Varje endpoint i dokumentationen anger vilken.
+Every call to WoW's APIs needs a namespace, as the parameter `?namespace=` or the header
+`Battlenet-Namespace:`. Every endpoint in the documentation says which.
 
-| Spelversion | Speldata | Händelser (priser, rankingar) | Profiler (karaktärer, guilder) |
+| Game version | Game data | Events (prices, rankings) | Profiles (characters, guilds) |
 |---|---|---|---|
 | Retail | `static-{region}` | `dynamic-{region}` | `profile-{region}` |
 | Classic Era | `static-classic1x-{region}` | `dynamic-classic1x-{region}` | `profile-classic1x-{region}` |
 | Mists of Pandaria Classic | `static-classic-{region}` | `dynamic-classic-{region}` | `profile-classic-{region}` |
 | Burning Crusade Classic (Anniversary) | `static-classicann-{region}` | `dynamic-classicann-{region}` | `profile-classicann-{region}` |
 
-`{region}` är `us`, `eu`, `kr`, `tw` eller `cn`, t.ex. `profile-eu`. Dokumentationen har inga
-namnrymder för WoW Forever (2026-11-11).
+`{region}` is `us`, `eu`, `kr`, `tw` or `cn`, e.g. `profile-eu`. The documentation has no
+namespaces for WoW Forever (2026-11-11).
 
-## Gränser
+## Limits
 
-- **36 000 anrop i timmen och 100 i sekunden** per klient. Över timgränsen blir svaren
-  långsammare; över sekundgränsen svarar API:t 429 resten av sekunden.
-- Spara svar och fråga inte om samma sak i onödan. Använd inte flera klienter eller andra
-  tjänster för att komma runt gränsen – det förbjuder villkoren.
-- Karaktärsdata uppdateras när spelaren loggar ut, och guilddata med jämna mellanrum.
-- Svaret 404 betyder oftast att karaktären inte finns, inte har loggat in på länge eller
-  har fel realm eller stavning.
+- **36,000 calls per hour and 100 per second** per client. Above the hourly limit the
+  answers get slower; above the per-second limit the API answers 429 for the rest of the
+  second.
+- Keep answers and do not ask about the same thing needlessly. Do not use several clients
+  or other services to get around the limit – the terms forbid it.
+- Character data is updated when the player logs out, and guild data at regular intervals.
+- The answer 404 usually means that the character does not exist, has not logged in for a
+  long time or has the wrong realm or spelling.
 
-## Vad som finns
+## What exists
 
-**Speldata** (`/data/wow/...`): Achievement, Auction House (auktioner per connected realm
-och commodities för hela regionen), Azerite Essence, Connected Realm, Covenant, Creature,
-Guild Crest, Heirloom, Housing Decor, Item, Item Appearance, Journal (expansioner,
-instanser, bossar), Media Search, Modified Crafting, Mount, Mythic Keystone Affix, Mythic
+**Game data** (`/data/wow/...`): Achievement, Auction House (auctions per connected realm
+and commodities for the whole region), Azerite Essence, Connected Realm, Covenant,
+Creature, Guild Crest, Heirloom, Housing Decor, Item, Item Appearance, Journal (expansions,
+instances, bosses), Media Search, Modified Crafting, Mount, Mythic Keystone Affix, Mythic
 Keystone Dungeon, Mythic Keystone Leaderboard, Mythic Raid Leaderboard, Neighborhood, Pet,
 Playable Class, Playable Race, Playable Specialization, Power Type, Profession, PvP Season,
-PvP Tier, Quest, Realm, Region, Reputations, Spell, Talent, Tech Talent, Title, Toy och WoW
+PvP Tier, Quest, Realm, Region, Reputations, Spell, Talent, Tech Talent, Title, Toy and WoW
 Token.
 
-**Profiler** (`/profile/wow/character/{realmSlug}/{characterName}/...`): profil,
-achievements och statistik, utseende, samlingar (mounts, husdjur, leksaker, transmog,
-heirlooms, dekor), dungeons och raider, utrustning, hus, jägarens husdjur, bilder
-(`character-media`), Mythic+-profil per säsong, yrken, PvP, quests, rykte, talanger,
-statistik, titlar och `status`. Guilder: `/data/wow/guild/{realmSlug}/{nameSlug}` med
-`roster`, `achievements` och `activity`.
+**Profiles** (`/profile/wow/character/{realmSlug}/{characterName}/...`): profile,
+achievements and statistics, appearance, collections (mounts, pets, toys, transmog,
+heirlooms, decor), dungeons and raids, equipment, house, hunter pets, images
+(`character-media`), Mythic+ profile per season, professions, PvP, quests, reputation,
+talents, statistics, titles and `status`. Guilds: `/data/wow/guild/{realmSlug}/{nameSlug}`
+with `roster`, `achievements` and `activity`.
 
-Några användbara exempel:
+Some useful examples:
 
-| Vill visa | Endpoint | Namnrymd |
+| Want to show | Endpoint | Namespace |
 |---|---|---|
-| WoW Tokens pris | `/data/wow/token/index` (priset i koppar – dela med 10 000 för guld) | `dynamic` |
-| En karaktär | `/profile/wow/character/{realmSlug}/{namn}` | `profile` |
-| Utrustning och item level | `.../{namn}/equipment` | `profile` |
-| Mythic+-betyg | `.../{namn}/mythic-keystone-profile` | `profile` |
-| Porträtt och bilder | `.../{namn}/character-media` | `profile` |
-| Guildens medlemmar | `/data/wow/guild/{realmSlug}/{guildSlug}/roster` | `profile` |
+| The WoW Token price | `/data/wow/token/index` (the price in copper – divide by 10,000 for gold) | `dynamic` |
+| A character | `/profile/wow/character/{realmSlug}/{name}` | `profile` |
+| Equipment and item level | `.../{name}/equipment` | `profile` |
+| Mythic+ rating | `.../{name}/mythic-keystone-profile` | `profile` |
+| Portrait and images | `.../{name}/character-media` | `profile` |
+| The guild's members | `/data/wow/guild/{realmSlug}/{guildSlug}/roster` | `profile` |
 | Realms | `/data/wow/realm/index` | `dynamic` |
-| Ett föremål och dess ikon | `/data/wow/item/{id}` och `/data/wow/media/item/{id}` | `static` |
+| An item and its icon | `/data/wow/item/{id}` and `/data/wow/media/item/{id}` | `static` |
 
-- **Realm slug**: realmens namn med gemener, mellanslag som bindestreck och utan apostrofer,
-  t.ex. "Argent Dawn" → `argent-dawn`, "Kel'Thuzad" → `kelthuzad`. Säkrast är att slå upp
-  slugen i realm-listan.
-- **Karaktärsnamn** med gemener, och kodat för adresser om det har å, ä, ö eller andra
-  tecken.
-- Varje svar har länkar (`href`) till närliggande data. Följ dem i stället för att bygga
-  adresser själv när det går.
+- **Realm slug**: the realm's name in lower case, spaces as hyphens and without
+  apostrophes, e.g. "Argent Dawn" → `argent-dawn`, "Kel'Thuzad" → `kelthuzad`. The safest
+  is to look up the slug in the realm list.
+- **Character names** in lower case, and encoded for addresses if they have letters such
+  as å, ö or é.
+- Every answer has links (`href`) to related data. Follow them instead of building
+  addresses yourself when possible.
 
-## Blizzards villkor i korthet
+## Blizzard's terms in brief
 
-Sammanfattning med egna ord av "Blizzard Developer API Terms of Use". Användaren godkänner
-dem själv; ge ingen juridisk rådgivning.
+A summary in our own words of the "Blizzard Developer API Terms of Use". The user accepts
+them themselves; give no legal advice.
 
-| Regel | Betyder i praktiken |
+| Rule | Means in practice |
 |---|---|
-| Inga betalfunktioner | Inget som kostar pengar, ingen premiumversion, inga donationskrav innan något fungerar, ingen reklamfilm före en funktion |
-| Ingen marknadsföring med datan | Datan får inte användas i reklam, säljas eller lämnas till annonsnätverk eller datamäklare |
-| Blizzard är källan | Ange tydligt att datan kommer från Blizzard, utan att det ser ut som att Blizzard står bakom |
-| Inga Blizzard-varumärken i namnet | Inte "WoW", "Warcraft", "Blizzard" eller liknande i appens namn eller adress |
-| Högst 30 dagar | Data får sparas högst 30 dagar. För WoW kan man i stället kontrollera att karaktären finns kvar (`status`), och ta bort den om inte. |
-| Integritetspolicy | Appen måste ha en integritetspolicy om hur datan används |
-| Skydda datan och nyckeln | Nyckeln är hemlig och delas med ingen. Läcker data: meddela Blizzard inom 24 timmar. |
-| Lämpligt innehåll | Inget stötande innehåll, inom ESRB "T". Inte riktat till barn under 13 år. |
-| Gynna spelarna | Inget som skadar Blizzards spel, tjänster eller spelare, eller ger orättvisa fördelar |
-| Ingen skrapning | Hämta bara data via API:t, inte från Blizzards webbsidor |
-| Spelare kan dra sig ur | Ber någon att deras data tas bort: sluta använda den och radera den direkt |
-| Blizzard kan stänga av | API:t kan ändras eller stängas när som helst |
+| No paid features | Nothing that costs money, no premium version, no donation demands before something works, no ad video before a feature |
+| No marketing with the data | The data may not be used in advertising, sold or handed to ad networks or data brokers |
+| Blizzard is the source | State clearly that the data comes from Blizzard, without it looking as if Blizzard is behind it |
+| No Blizzard trademarks in the name | Not "WoW", "Warcraft", "Blizzard" or similar in the app's name or address |
+| At most 30 days | Data may be kept at most 30 days. For WoW you can instead check that the character still exists (`status`), and delete it if not. |
+| Privacy policy | The app must have a privacy policy about how the data is used |
+| Protect the data and the key | The key is secret and shared with no one. If data leaks: notify Blizzard within 24 hours. |
+| Suitable content | No offensive content, within ESRB "T". Not aimed at children under 13. |
+| Benefit the players | Nothing that harms Blizzard's games, services or players, or gives unfair advantages |
+| No scraping | Fetch data only through the API, not from Blizzard's web pages |
+| Players can opt out | If someone asks for their data to be removed: stop using it and delete it at once |
+| Blizzard can turn it off | The API can be changed or closed at any time |
