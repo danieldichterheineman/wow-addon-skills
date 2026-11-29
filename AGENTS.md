@@ -206,10 +206,15 @@ Den ingår inte i själva pluginet när det installeras.
 - Katalogen (claude.ai/directory/manage, provad 2026-11-29): kontrollen körs på grenen `main`
   vid "Validera" och sedan ungefär var sjätte timme. Konton som inte är verifierade får inte ha
   hookar, `CLAUDE.md`-filer, nycklar som kan lämna datorn (adresser som byggs med variabler i
-  mallar) eller text med "hämta och kör"-kommandon (`curl … | bash`, `curl -u …`). Nämn inte
-  ikonfilens namn i text eller skript. Kör om valideringen efter varje sådan ändring.
+  mallar) eller text med kommandon som hämtar och kör kod eller skickar nycklar (skriv inte ens
+  programnamnen för sådan hämtning i AGENTS.md). Nämn inte ikonfilens namn i text eller skript.
+  Bara Markdown, text, JSON, YAML och PNG/JPEG/GIF/WebP/ICO godtas i repot: källorna till ikonen
+  och förhandsbilden (`.design/`, SVG och HTML) är därför undantagna i `.gitignore` och finns
+  bara lokalt. Kör om valideringen efter varje sådan ändring.
 
 ## Status
+- v0.18.1: `.design/` (SVG och HTML) bara lokalt, och AGENTS.md utan ord som katalogen läser som
+  hämtning av kod (2026-11-29).
 - v0.18.0: anpassat för Anthropics katalog (2026-11-29). Hooken borttagen; varje skill läser
   reglerna själv. `.claude/CLAUDE.md` inte längre i git. Discord-botens mall har fasta adresser per
   region, texter utan "hämta och kör"-kommandon, ikonen exporterad på nytt utan metadata.
@@ -233,7 +238,7 @@ Den ingår inte i själva pluginet när det installeras.
   färg, D-pad i rader, LB/RB-blinkningen), README och Nästa steg uppdaterade, `.gitignore` för
   `.DS_Store`, oanvänd variabel i `Window.lua`-mallen borttagen.
   Ikon i samma stil som Tidy Packs logga (öppen bok: kodrader och sorterade rutor), ritad som
-  SVG i `.design/icon.svg` och gjord till PNG med Chrome utan fönster.
+  SVG i `.design/` (lokalt) och gjord till PNG med Chrome utan fönster.
 - v0.15.2: skärmbilder som Claude tar utan den orange ramen (användaren trycker själv, eller
   marginal mot skärmkanten och kontroll av kanterna) i `curseforge.md` (2026-11-29).
 - v0.15.1: bilder i CurseForge-beskrivningen (ladda upp under Media, kopiera bildadressen,

@@ -1,7 +1,7 @@
 {
   "name": "wow-addon-skills",
   "displayName": "WoW Addon Skills",
-  "version": "0.18.0",
+  "version": "0.18.1",
   "description": "Rules and skills for building World of Warcraft addons with AI agents.",
   "author": {
     "name": "Daniel Dichter Heineman"
