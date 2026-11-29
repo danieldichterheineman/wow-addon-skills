@@ -1,105 +1,108 @@
-# Byggstenar
+# Building blocks
 
-Här ser du vilka byggstenar en funktion behöver och hur filerna delas upp. API-namnen
-nedan är startpunkter, inte facit: verifiera vart och ett med skillen `wow-api-lookup`
-innan du använder det, och kontrollera Midnight-restriktionerna med
-`wow-midnight-restrictions` för allt som kan hända i strid eller i instanser.
+Here you see which building blocks a feature needs and how the files are split. The API
+names below are starting points, not the answer: verify each one with the skill
+`wow-api-lookup` before you use it, and check the Midnight restrictions with
+`wow-midnight-restrictions` for everything that can happen in combat or in instances.
 
-## Filstruktur
+## File structure
 
-En fil per ansvarsområde. Ordningen i TOC-filen är laddordningen.
+One file per area of responsibility. The order in the TOC file is the load order.
 
 ```
 <AddonName>/
-├── <AddonName>.toc   manifest och laddordning
-├── Locales.lua       all text som visas i spelet (ns.L) och språkvalet
-├── Locales/          en översättning per språk, t.ex. deDE.lua (om addonet är översatt)
-├── Core.lua          start, SavedVariables, events, slash-kommando
-├── Window.lua        ett eget fönster (om addonet har ett)
-├── Options.lua       inställningssidan (om addonet har inställningar)
-├── <Funktion>.lua    en fil per större funktion, t.ex. Window.lua, Tooltip.lua
-├── Bindings.xml      tangentbindningar (bara om sådana finns; listas inte i TOC)
-├── .design/         skisser – följer aldrig med till spelarna
-├── AGENTS.md         projektets minne
-└── CLAUDE.md         pekar på AGENTS.md
+├── <AddonName>.toc   manifest and load order
+├── Locales.lua       all text shown in the game (ns.L) and the language choice
+├── Locales/          one translation per language, e.g. deDE.lua (if the addon is translated)
+├── Core.lua          start, SavedVariables, events, slash command
+├── Window.lua        an own window (if the addon has one)
+├── Options.lua       the options page (if the addon has settings)
+├── <Feature>.lua     one file per bigger feature, e.g. Window.lua, Tooltip.lua
+├── Bindings.xml      key bindings (only if there are any; not listed in the TOC)
+├── .design/          sketches – never go to the players
+├── AGENTS.md         the project's memory
+└── CLAUDE.md         points to AGENTS.md
 ```
 
-`Locales.lua` och översättningarna laddas först, så att texterna finns när de andra filerna
-körs. Bygg ändå inga texter högst upp i en fil: språket spelaren valt är känt först i
-`ns.OnLoad` (`../../wow-maintain/references/translations.md`, avsnitt 3). `Core.lua` skapar
-`ns.RegisterEvent`, som funktionsfilerna använder för sina egna events.
+`Locales.lua` and the translations load first, so that the texts exist when the other files
+run. Still build no texts at the top of a file: the language the player chose is known only
+in `ns.OnLoad` (`../../wow-maintain/references/translations.md`, section 3). `Core.lua`
+creates `ns.RegisterEvent`, which the feature files use for their own events.
 
-## Från önskemål till byggsten
+## From wish to building block
 
-| Användaren vill | Byggsten | API:er att verifiera |
+| The user wants | Building block | APIs to verify |
 |---|---|---|
-| Ett eget fönster som går att flytta | `Window.lua.template`: mallen `BasicFrameTemplateWithInset` (titelrad och stängknapp), dra-och-släpp, sparad position, och storlek och låsning på inställningssidan | `CreateFrame`, `Frame:SetMovable`, `Frame:RegisterForDrag`, `Frame:StartMoving`, `Frame:StopMovingOrSizing`, `Frame:SetClampedToScreen`, `Frame:SetScale`, `Region:GetPoint` |
-| Text eller ikon som alltid syns | En liten ram med en FontString eller Texture | `Frame:CreateFontString`, `Frame:CreateTexture`, `FontString:SetText` |
-| Extra rader i tooltips | Efterbehandling av spelets tooltip | `TooltipDataProcessor.AddTooltipPostCall`, `Enum.TooltipDataType`, `GameTooltip:AddLine`, `GameTooltip_AddMoneyLine` för pengar |
-| Meddelanden i chatten | `ns.Print` från `Core.lua` | `print` – bara i användarens eget chattfönster, aldrig i allmänna kanaler |
-| Inställningssida | `Options.lua` | `Settings.RegisterVerticalLayoutCategory`, `Settings.RegisterAddOnSetting`, `Settings.CreateCheckbox`, `Settings.CreateSlider`, `Settings.CreateDropdown`, `Settings.RegisterAddOnCategory`, `Settings.OpenToCategory` |
-| Kommando i chatten | Finns i `Core.lua` | `SLASH_<NAMN>1`, `SlashCmdList` |
-| Rad i addonfacket vid minikartan | TOC-raderna `## AddonCompartmentFunc`, `## IconTexture` och en global funktion i `Core.lua` | Funktionen anropas med `(addonName, mouseButton)` |
-| Tangentbindning | `Bindings.xml`, globalerna `BINDING_HEADER_<NAMN>` och `BINDING_NAME_<NAMN>` och en namngiven ram – se skillen `wow-ui-frames` | `Bindings.xml` listas inte i TOC-filen |
-| Flikar, menyer, frågerutor, ikonväljare, rullande listor, egna inställningssidor | Spelets egna mallar – se skillen `wow-ui-frames` | `TabSystemTemplate`, `DropdownButton`, `MenuUtil`, `DefaultPanelFlatTemplate`, `IconSelectorPopupFrameTemplate`, `WowScrollBoxList` |
-| Ta på utrustning (t.ex. egna set) | Se "Föremål, väskor och handlare" nedan | `C_Item.EquipItemByName`, `C_Item.IsEquippableItem`, `C_Item.IsEquippedItem` |
-| Sälja, använda eller radera saker | Se "Föremål, väskor och handlare" nedan | `SecureActionButtonTemplate`, `DeleteCursorItem` |
-| Något som ska hända med jämna mellanrum | En timer, inte en `OnUpdate` som körs varje bildruta | `C_Timer.After`, `C_Timer.NewTicker` |
-| Reagera på att strid börjar eller slutar | Events | `PLAYER_REGEN_DISABLED`, `PLAYER_REGEN_ENABLED`, `InCombatLockdown` |
-| Väskor och föremål | `C_Container`, `C_Item` och väskornas events | t.ex. `C_Container.GetContainerNumFreeSlots`, `BAG_UPDATE_DELAYED` |
-| Skicka data mellan spelare med samma addon | Addonmeddelanden | `C_ChatInfo.RegisterAddonMessagePrefix`, `C_ChatInfo.SendAddonMessage` – begränsat i instanser och i strid, se `wow-midnight-restrictions` |
-| Ändra ett av spelets fönster, t.ex. ordna om väskorna | `hooksecurefunc` på fönstrets egna funktioner, inget eget fönster – se "Ändra spelets eget fönster" nedan | `hooksecurefunc`, fönstrets funktioner i Blizzards kod, `EventRegistry:RegisterCallback` |
-| Fungera med handkontroll (WoW Forever) | Spelets egna fönster och rutor – se "Handkontroll i WoW Forever" nedan | `InputUtil.IsGamepadUIEnabled`, `GamepadMode.FrameControlsManager` |
+| An own window that can be moved | `Window.lua.template`: the template `BasicFrameTemplateWithInset` (title bar and close button), drag and drop, saved position, and size and locking on the options page | `CreateFrame`, `Frame:SetMovable`, `Frame:RegisterForDrag`, `Frame:StartMoving`, `Frame:StopMovingOrSizing`, `Frame:SetClampedToScreen`, `Frame:SetScale`, `Region:GetPoint` |
+| Text or an icon that always shows | A small frame with a FontString or Texture | `Frame:CreateFontString`, `Frame:CreateTexture`, `FontString:SetText` |
+| Extra lines in tooltips | Post-processing of the game's tooltip | `TooltipDataProcessor.AddTooltipPostCall`, `Enum.TooltipDataType`, `GameTooltip:AddLine`, `GameTooltip_AddMoneyLine` for money |
+| Messages in the chat | `ns.Print` from `Core.lua` | `print` – only in the user's own chat window, never in public channels |
+| An options page | `Options.lua` | `Settings.RegisterVerticalLayoutCategory`, `Settings.RegisterAddOnSetting`, `Settings.CreateCheckbox`, `Settings.CreateSlider`, `Settings.CreateDropdown`, `Settings.RegisterAddOnCategory`, `Settings.OpenToCategory` |
+| A command in the chat | In `Core.lua` | `SLASH_<NAME>1`, `SlashCmdList` |
+| A row in the addon compartment by the minimap | The TOC lines `## AddonCompartmentFunc`, `## IconTexture` and a global function in `Core.lua` | The function is called with `(addonName, mouseButton)` |
+| A key binding | `Bindings.xml`, the globals `BINDING_HEADER_<NAME>` and `BINDING_NAME_<NAME>` and a named frame – see the skill `wow-ui-frames` | `Bindings.xml` is not listed in the TOC file |
+| Tabs, menus, dialogs, icon picker, scrolling lists, own options pages | The game's own templates – see the skill `wow-ui-frames` | `TabSystemTemplate`, `DropdownButton`, `MenuUtil`, `DefaultPanelFlatTemplate`, `IconSelectorPopupFrameTemplate`, `WowScrollBoxList` |
+| Putting on equipment (e.g. own sets) | See "Items, bags and merchants" below | `C_Item.EquipItemByName`, `C_Item.IsEquippableItem`, `C_Item.IsEquippedItem` |
+| Selling, using or deleting items | See "Items, bags and merchants" below | `SecureActionButtonTemplate`, `DeleteCursorItem` |
+| Something that should happen at regular intervals | A timer, not an `OnUpdate` that runs every frame | `C_Timer.After`, `C_Timer.NewTicker` |
+| Reacting to combat starting or ending | Events | `PLAYER_REGEN_DISABLED`, `PLAYER_REGEN_ENABLED`, `InCombatLockdown` |
+| Bags and items | `C_Container`, `C_Item` and the bags' events | e.g. `C_Container.GetContainerNumFreeSlots`, `BAG_UPDATE_DELAYED` |
+| Sending data between players with the same addon | Addon messages | `C_ChatInfo.RegisterAddonMessagePrefix`, `C_ChatInfo.SendAddonMessage` – restricted in instances and in combat, see `wow-midnight-restrictions` |
+| Changing one of the game's windows, e.g. rearranging the bags | `hooksecurefunc` on the window's own functions, no own window – see "Changing the game's own window" below | `hooksecurefunc`, the window's functions in Blizzard's code, `EventRegistry:RegisterCallback` |
+| Working with a controller (WoW Forever) | The game's own windows and slots – see "Controller in WoW Forever" below | `InputUtil.IsGamepadUIEnabled`, `GamepadMode.FrameControlsManager` |
 
-Finns önskemålet inte i tabellen: sök i Blizzards egen UI-kod (`wow_ui_grep` i
-wow-MCP:n, eller GitHub-repot `Gethe/wow-ui-source`) efter hur Blizzard själva gör
-något liknande.
+If the wish is not in the table: search Blizzard's own UI code (`wow_ui_grep` in the wow
+MCP, or the GitHub repository `Gethe/wow-ui-source`) for how Blizzard itself does something
+similar.
 
-## Ändra spelets eget fönster
+## Changing the game's own window
 
-Ibland är det bättre att ändra ett av spelets fönster än att bygga ett eget. Då följer
-spelets knappar, sökruta och tooltips med, och med handkontroll också spelets styrning.
-Addonet Tidy Pack (WoW Forever) gör så med väskfönstret `ContainerFrameCombinedBags`:
-det flyttar spelets egna rutor till grupper i stället för att skapa nya.
+Sometimes it is better to change one of the game's windows than to build an own one. Then
+the game's buttons, search box and tooltips come along, and with a controller also the
+game's navigation. The addon Tidy Pack (WoW Forever) does so with the bag window
+`ContainerFrameCombinedBags`: it moves the game's own slots into groups instead of creating
+new ones.
 
-1. **Läs spelets kod för fönstret** (`wow_ui_grep` i wow-MCP:n eller repot
-   `Gethe/wow-ui-source`, för WoW Forever grenen `forever`). Leta upp funktionerna som
-   spelet kör när fönstret uppdateras. För väskfönstret är det `UpdateFrameSize`,
-   `UpdateItemLayout` och `UpdateItems` i `Blizzard_UIPanels_Game/Mainline/ContainerFrame.lua`.
-2. **Haka på med `hooksecurefunc`.** Addonets funktion körs direkt efter spelets, med samma
-   argument (först fönstret självt), och spelets funktion gör som vanligt. För skript som
-   `OnShow` finns på samma sätt `frame:HookScript("OnShow", funktion)`. Skriv aldrig över
-   spelets funktioner eller skript. Då körs spelets kod som addonkod (taint), och skyddade
-   handlingar, som att använda en sak, blockeras.
-3. **Kontrollera att fönstret och funktionerna finns** innan du hakar på. Blizzard byter
-   ibland namn i en patch. Saknas något: skriv ett meddelande i chatten och låt spelets
-   fönster vara som det är.
-4. **Spara ingen egen data i spelets ramar.** Lägg den i en egen tabell med ramen som
-   nyckel, t.ex. `setmetatable({}, { __mode = "k" })`, så släpps ramen när spelet slutar
-   använda den.
-5. **Kontrollera om ramarna är skyddade** innan addonet flyttar, visar eller döljer dem i
-   strid. Står det `protected="true"` eller en `Secure`-mall i spelets XML gäller reglerna
-   för säkra ramar. Väskfönstrets rutor (`ContainerFrameItemButtonTemplate`) är inte
-   skyddade.
-6. **Skriv i addonets `AGENTS.md`** vilka av spelets namn addonet använder och i vilka av
-   Blizzards filer de finns, och lägg filerna och funktionerna i `.wow-check/watch.txt`.
-   Då visar `check-game.mjs` (skillen `wow-check`) efter varje patch om något av dem har
-   ändrats, med raderna som skiljer.
-7. **Öppna inte fönstret från addonets kod** om dess knappar gör skyddade saker (väskor,
-   bank). Spelet bygger knapparna när fönstret öppnas, och då blir de addonets – spelet
-   blockerar sedan t.ex. disenchant. Låt en säker knapp klicka på spelets egen knapp. Att
-   stänga fönstret är ofarligt. Läs skillen `wow-combat-and-taint` innan du bygger.
-8. **Läs fönstrets `OnShow` och `OnHide`** innan addonet visar eller döljer det. Spelets
-   bankfönster stänger banken när det döljs; ett addon som ersätter det gör det osynligt
-   (`SetAlpha(0)`, `SetScale(0.01)`) i stället.
+1. **Read the game's code for the window** (`wow_ui_grep` in the wow MCP or the repository
+   `Gethe/wow-ui-source`, for WoW Forever the `forever` branch). Find the functions the game
+   runs when the window updates. For the bag window they are `UpdateFrameSize`,
+   `UpdateItemLayout` and `UpdateItems` in
+   `Blizzard_UIPanels_Game/Mainline/ContainerFrame.lua`.
+2. **Hook them with `hooksecurefunc`.** The addon's function runs right after the game's,
+   with the same arguments (first the window itself), and the game's function works as
+   usual. For scripts such as `OnShow` there is likewise `frame:HookScript("OnShow", func)`.
+   Never overwrite the game's functions or scripts. Then the game's code runs as addon code
+   (taint), and protected actions, such as using an item, are blocked.
+3. **Check that the window and the functions exist** before you hook them. Blizzard
+   sometimes renames things in a patch. If something is missing: print a message in the
+   chat and leave the game's window as it is.
+4. **Keep no own data in the game's frames.** Put it in an own table with the frame as the
+   key, e.g. `setmetatable({}, { __mode = "k" })`, and the frame is released when the game
+   stops using it.
+5. **Check whether the frames are protected** before the addon moves, shows or hides them
+   in combat. If the game's XML says `protected="true"` or a `Secure` template, the rules
+   for secure frames apply. The bag window's slots (`ContainerFrameItemButtonTemplate`) are
+   not protected.
+6. **Write in the addon's `AGENTS.md`** which of the game's names the addon uses and in
+   which of Blizzard's files they are, and put the files and functions in
+   `.wow-check/watch.txt`. Then `check-game.mjs` (skill `wow-check`) shows after every patch
+   whether any of them has changed, with the lines that differ.
+7. **Do not open the window from the addon's code** if its buttons do protected things
+   (bags, bank). The game builds the buttons when the window opens, and then they become
+   the addon's – the game then blocks e.g. disenchant. Let a secure button click the game's
+   own button. Closing the window is harmless. Read the skill `wow-combat-and-taint` before
+   you build.
+8. **Read the window's `OnShow` and `OnHide`** before the addon shows or hides it. The
+   game's bank window closes the bank when it is hidden; an addon that replaces it makes it
+   invisible (`SetAlpha(0)`, `SetScale(0.01)`) instead.
 
-Många av spelets fönster skickar också egna händelser via `EventRegistry`, t.ex.
-`ContainerFrame.OpenBag` och `ContainerFrameItemButton.OnItemClicked` (sist i spelets klick
-på en ruta). Lyssna med `EventRegistry:RegisterCallback("<händelse>", funktion, ägare)`.
-Funktionen får ägaren som första argument.
+Many of the game's windows also send their own events through `EventRegistry`, e.g.
+`ContainerFrame.OpenBag` and `ContainerFrameItemButton.OnItemClicked` (last in the game's
+click on a slot). Listen with `EventRegistry:RegisterCallback("<event>", func, owner)`. The
+function gets the owner as its first argument.
 
 ```lua
--- Bags.lua – ordnar om rutorna i spelets väskfönster, direkt efter spelets egen utläggning.
+-- Bags.lua – rearranges the slots in the game's bag window, right after the game's own layout.
 local addonName, ns = ...
 local L = ns.L
 
@@ -108,8 +111,8 @@ local function relayout(bagFrame)
         return
     end
     for _, button in bagFrame:EnumerateValidItems() do
-        -- Flytta rutan med button:ClearAllPoints() och button:SetPoint(...),
-        -- eller dölj den med button:Hide().
+        -- Move the slot with button:ClearAllPoints() and button:SetPoint(...),
+        -- or hide it with button:Hide().
     end
 end
 
@@ -124,140 +127,147 @@ ns.OnLoad(function()
 end)
 ```
 
-## Fönster som kan bli stora
+## Windows that can get big
 
-Ordnar addonet om innehållet i ett av spelets fönster kan fönstret bli högre än skärmen när
-spelaren har mycket. Så fungerar spelets väskfönster (Forever 1.60.1 och retail 12.1.5,
-`Blizzard_UIPanels_Game/Mainline/ContainerFrame.lua`) och så gjorde Tidy Pack:
+If the addon rearranges the content of one of the game's windows, the window can get taller
+than the screen when the player has a lot. This is how the game's bag window works (Forever
+1.60.1 and retail 12.1.5, `Blizzard_UIPanels_Game/Mainline/ContainerFrame.lua`) and what
+Tidy Pack did:
 
-- **Spelet krymper fönstret** (`GetContainerScale`) tills det ryms, men högst till 75 %
-  (`CONTAINER_SCALE`), och räknar bara om när fönstret öppnas (`UpdateContainerFrameAnchors`).
-  Fönstret ligger `CONTAINER_OFFSET_Y` (85) över skärmens nedre kant. Skärmen är 768 enheter
-  hög vid skala 1.
-- **Räkna ut höjden innan något placeras**, och välj fler kolumner (fönstret blir bredare, inte
-  högre) när höjden annars överstiger det som ryms vid en rimlig skala (Tidy Pack siktar på
-  0,85). Begränsa bredden, t.ex. till tre fjärdedelar av skärmen.
-- Håll fönstret **lika stort mellan flikar**: den kortare fliken tar minst den andras höjd,
-  så att fönstret inte hoppar när man byter.
-- Anropa inte spelets `UpdateContainerFrameAnchors` från addonet: den läser och sparar
-  spelets egna tabeller, och anropet sker då i addonets namn (taint).
-- **Spelets lediga platser** (`CountContainer.Count`, t.ex. "(10)") visas bara med handkontroll.
-  Vill du ha den med mus går det att visa texten själv (`Count:SetText`, `Count:Show()`).
+- **The game shrinks the window** (`GetContainerScale`) until it fits, but at most to 75 %
+  (`CONTAINER_SCALE`), and recalculates only when the window opens
+  (`UpdateContainerFrameAnchors`). The window lies `CONTAINER_OFFSET_Y` (85) above the
+  screen's bottom edge. The screen is 768 units high at scale 1.
+- **Work out the height before anything is placed**, and choose more columns (the window
+  gets wider, not taller) when the height would otherwise exceed what fits at a reasonable
+  scale (Tidy Pack aims at 0.85). Limit the width, e.g. to three quarters of the screen.
+- Keep the window **the same size between tabs**: the shorter tab takes at least the
+  other's height, so that the window does not jump when you switch.
+- Do not call the game's `UpdateContainerFrameAnchors` from the addon: it reads and saves
+  the game's own tables, and the call then happens in the addon's name (taint).
+- **The game's free slots** (`CountContainer.Count`, e.g. "(10)") show only with a
+  controller. If you want it with a mouse you can show the text yourself
+  (`Count:SetText`, `Count:Show()`).
 
-## Handkontroll i WoW Forever
+## Controller in WoW Forever
 
-WoW Forever har ett eget läge för handkontroll. En markör hoppar mellan knapparna i
-spelets fönster, och varje fönster har egna handlingar på handkontrollens knappar, t.ex.
-Use och Sell i väskfönstret. Läget finns i Forever (1.60.1) men inte i retail (12.1.5). Fråga tidigt om addonet ska fungera med handkontroll, eftersom det avgör
-om addonet kan ha ett eget fönster. Kontrollerat i grenen `forever` i `Gethe/wow-ui-source`
-(1.60.1):
+WoW Forever has its own controller mode. A cursor jumps between the buttons in the game's
+windows, and every window has its own actions on the controller's buttons, e.g. Use and
+Sell in the bag window. The mode exists in Forever (1.60.1) but not in retail (12.1.5). Ask
+early whether the addon should work with a controller, since it decides whether the addon
+can have an own window. Checked in the `forever` branch of `Gethe/wow-ui-source` (1.60.1):
 
-- **Är läget på?** `InputUtil.IsGamepadUIEnabled()` är sant när spelet visar gränssnittet
-  för handkontroll (`Blizzard_SharedXML/Mainline/InputUtil.lua`). Funktionen och tabellen
-  `GamepadMode` saknas i retail. Ska addonet fungera där också, kontrollera först:
-  `InputUtil.IsGamepadUIEnabled and InputUtil.IsGamepadUIEnabled()`.
-- **Knapparna för att använda saker finns bara i spelets egna fönster.** Väskfönstret
-  bygger sina knappar (Use, Equip, Sell, Split, Destroy, länka i chatten) i
-  `ContainerFrameCombinedBagsMixin:SetupGamepad`, och de gäller bara spelets egna rutor.
-  Ett eget fönster får inte de knapparna. Att använda en sak är dessutom skyddat:
-  `C_Container.UseContainerItem` får bara anropas av säker kod, så ett eget fönster
-  behöver säkra knappar (`SecureActionButtonTemplate`). Enklast är att ändra spelets
-  fönster i stället (se ovan).
-- **Ett eget fönster i handkontrollens styrning.** `GamepadMode.FrameControlsManager:FrameShown(frame)`
-  när fönstret öppnas, och `FrameHidden(frame)` när det stängs, låter markören hoppa dit.
-  Addons får bara anropa dem utanför strid. Spelet kontrollerar
-  `C_RestrictedActions.IsAddOnRestrictionActive(Enum.AddOnRestrictionType.Combat)`, och i
-  strid stoppas anropet med spelets meddelande i chatten om en blockerad handling. Ett
-  eget fönster som öppnas i strid kommer alltså inte med.
-- **Egna tangentbindningar på handkontrollen** (t.ex. LB/RB) ska inte läggas till. Spelets
-  knappsystem (`InputBindingManager`) delas, och en bindning från ett addon kan smitta
-  spelets egna knappar så att Use och Sell blockeras.
-- **Stäng inte av spelets rutor** som markören står på. Markören lyssnar på det och bygger
-  om knapparna i addonets namn. Använd i stället spelets spärr för markörens klick,
-  `SmartNavigation_MarkFrameBlockingSmartNavClick(button)` (och
-  `SmartNavigation_ResetData(button)` för att släppa den), utanför strid.
-- **Spelets tips** (`HelpTip`), hjälpskyltar (`HelpPlate`) och nybörjarguide är avstängda
-  med handkontroll. En introduktion behöver egna ramar med mallen `HelpTipTemplate`.
-- **Spelets fönster ser annorlunda ut med handkontroll.** Väskfönstret lägger t.ex. in
-  väskorna man bär (`GamepadBagBar`, från `Blizzard_MainMenuBarBagButtons/Camelot/`) i
-  rutnätet, och nyckelringen när inställningen `showKeyring` är på. Prova addonet med både
-  mus och handkontroll.
-- **Markören i detalj** (egna fält, D-pad i rader, LB/RB, menyer): se
-  `../../wow-combat-and-taint/references/gamepad-cursor.md` och flikarna i
+- **Is the mode on?** `InputUtil.IsGamepadUIEnabled()` is true when the game shows the
+  interface for controllers (`Blizzard_SharedXML/Mainline/InputUtil.lua`). The function and
+  the table `GamepadMode` are missing in retail. If the addon should work there too, check
+  first: `InputUtil.IsGamepadUIEnabled and InputUtil.IsGamepadUIEnabled()`.
+- **The buttons for using items exist only in the game's own windows.** The bag window
+  builds its buttons (Use, Equip, Sell, Split, Destroy, link in chat) in
+  `ContainerFrameCombinedBagsMixin:SetupGamepad`, and they apply only to the game's own
+  slots. An own window does not get those buttons. Using an item is also protected:
+  `C_Container.UseContainerItem` may only be called by secure code, so an own window needs
+  secure buttons (`SecureActionButtonTemplate`). The simplest is to change the game's
+  window instead (see above).
+- **An own window in the controller's navigation.**
+  `GamepadMode.FrameControlsManager:FrameShown(frame)` when the window opens, and
+  `FrameHidden(frame)` when it closes, let the cursor jump there. Addons may only call them
+  outside combat. The game checks
+  `C_RestrictedActions.IsAddOnRestrictionActive(Enum.AddOnRestrictionType.Combat)`, and in
+  combat the call is stopped with the game's message in the chat about a blocked action. So
+  an own window opened in combat is not included.
+- **Own key bindings on the controller** (e.g. LB/RB) should not be added. The game's
+  button system (`InputBindingManager`) is shared, and a binding from an addon can infect
+  the game's own buttons so that Use and Sell are blocked.
+- **Do not disable the game's slots** the cursor stands on. The cursor listens for it and
+  rebuilds the buttons in the addon's name. Instead use the game's block for the cursor's
+  click, `SmartNavigation_MarkFrameBlockingSmartNavClick(button)` (and
+  `SmartNavigation_ResetData(button)` to release it), outside combat.
+- **The game's tips** (`HelpTip`), help plates (`HelpPlate`) and new-player guide are
+  turned off with a controller. An introduction needs own frames with the template
+  `HelpTipTemplate`.
+- **The game's windows look different with a controller.** The bag window e.g. puts the
+  bags you carry (`GamepadBagBar`, from `Blizzard_MainMenuBarBagButtons/Camelot/`) into the
+  grid, and the keyring when the setting `showKeyring` is on. Try the addon with both mouse
+  and controller.
+- **The cursor in detail** (own fields, D-pad in rows, LB/RB, menus): see
+  `../../wow-combat-and-taint/references/gamepad-cursor.md` and the tabs in
   `../../wow-ui-frames/references/tabs.md`.
-- **Glöden runt fönstret följer ramens form** [spelet 2026-11-28, Tidy Pack 1.3.0]. Fönstret
-  som har markören får en glöd (`frame.FrameGlow`, `FrameGlowMixin` i
-  `Blizzard_SharedXMLBase/FocusEffects.lua`) vars bild och läge väljs efter `layoutType`.
-  Väskfönstrets (`HeldBagLayout`) har hörnet för den runda ikonen. Tar addonet bort
-  porträttet syns glödens kant ensam bredvid titeln. Byt bilden till den för ramar utan
-  porträtt och flytta den – bara bild och läge, spelet visar och döljer den själv:
+- **The glow around the window follows the frame's shape** [game 2026-11-28, Tidy Pack
+  1.3.0]. The window that has the cursor gets a glow (`frame.FrameGlow`, `FrameGlowMixin`
+  in `Blizzard_SharedXMLBase/FocusEffects.lua`) whose image and position are chosen by
+  `layoutType`. The bag window's (`HeldBagLayout`) has the corner for the round icon. If the
+  addon removes the portrait, the glow's edge stands alone next to the title. Change the
+  image to the one for frames without a portrait and move it – only image and position, the
+  game shows and hides it itself:
   ```lua
   local glow = frame.FrameGlow
   if glow and glow.GlowTexture and frame.NineSlice then
       glow.GlowTexture:SetAtlas("gamepad-uiframemetal-focus") -- ButtonFrameTemplateNoPortrait
       glow:ClearAllPoints()
-      glow:SetPoint("TOPLEFT", frame.NineSlice, "TOPLEFT", -10, 14)     -- flytta lika mycket som ramens hörn
+      glow:SetPoint("TOPLEFT", frame.NineSlice, "TOPLEFT", -10, 14)     -- move as much as the frame's corner
       glow:SetPoint("BOTTOMRIGHT", frame.NineSlice, "BOTTOMRIGHT", 14, -14)
   end
   ```
-- **Sökrutans knappbild blir kvar** [spelet 2026-11-28]. Med handkontroll visar väskfönstret
-  en bild av knappen som hoppar till sökrutan (`SearchBoxIcon` i `ContainerFrame.xml`) till
-  vänster om sökrutan. Flyttar eller döljer addonet sökrutan står bilden ensam kvar. Gör den
-  osynlig med `frame.SearchBoxIcon:SetAlpha(0)` – inte `Hide`, för spelet visar den igen; knappen
-  fungerar som förut. Leta efter fler sådana bilder när addonet flyttar delar av spelets
-  fönster, och be om en skärmbild med handkontroll.
+- **The search box's button image stays behind** [game 2026-11-28]. With a controller the
+  bag window shows an image of the button that jumps to the search box (`SearchBoxIcon` in
+  `ContainerFrame.xml`) to the left of the search box. If the addon moves or hides the
+  search box, the image stands alone. Make it invisible with
+  `frame.SearchBoxIcon:SetAlpha(0)` – not `Hide`, since the game shows it again; the button
+  works as before. Look for more such images when the addon moves parts of the game's
+  window, and ask for a screenshot with a controller.
 
-## Föremål, väskor och handlare
+## Items, bags and merchants
 
-Vad addons kan göra med spelarens saker, kontrollerat i Blizzards kod för retail 12.1.5
-och WoW Forever 1.60.1 och använt i addonet Tidy Pack:
+What addons can do with the player's items, checked in Blizzard's code for retail 12.1.5
+and WoW Forever 1.60.1 and used in the addon Tidy Pack:
 
-| Handling | Går det? | Så här |
+| Action | Possible? | How |
 |---|---|---|
-| Läsa väskor, saker och utrustning | ✅ | `C_Container.GetContainerItemInfo`, `C_Item.GetItemInfoInstant`, `C_Item.GetItemCount`, `C_Item.IsEquippedItem`. Väskans sort: andra värdet från `C_Container.GetContainerNumFreeSlots(bagID)` (0 = vanlig väska). Reagensväskan är `Enum.BagIndex.ReagentBag`. |
-| Ta på utrustning | ⚠️ bara utanför strid | `C_Item.EquipItemByName(itemID, plats)` är inte skyddad, men spelet byter ingen utrustning i strid. Ringar, smycken och enhandsvapen har två platser (`INVSLOT_FINGER1/2`, `INVSLOT_TRINKET1/2`, `INVSLOT_MAINHAND/OFFHAND`) – välj platsen själv, annars hamnar båda på samma. Kontrollera `InCombatLockdown()` först och säg till i chatten. |
-| Egna rutor för saker som går att klicka, dra och använda | ✅ med spelets mall | `CreateFrame("ItemButton", nil, holder, "ContainerFrameItemButtonTemplate")` där `holder:SetID(väska)` och `button:SetID(plats)`. Mallen läser väskan från föräldern, och spelets egna klick fungerar utan att addonets kod rör något skyddat. Så byggs rutor för bank och reagensväska. Se `../../wow-combat-and-taint/references/bags-and-bank.md`. |
-| Använda eller sälja en sak från en egen knapp | ⚠️ bara med en säker knapp | `C_Container.UseContainerItem` får bara anropas av spelets egen kod. En knapp med `SecureActionButtonTemplate`, `type` = `macro` och `macrotext` = `/use <väska> <plats>` gör samma sak som ett högerklick (säljer hos en handlare). Knappen kan inte ändras i strid och ska inte ligga inne i spelets egna fönster. |
-| Öppna väskan från en egen knapp | ⚠️ bara med en säker knapp | Aldrig `ToggleAllBags` eller `OpenAllBags` från addonets kod – då blockerar spelet senare disenchant och liknande. En säker knapp med `type` = `click` och `clickbutton` = `MainMenuBarBackpackButton`. Ett slash-kommando kan inte öppna väskan. Se `../../wow-combat-and-taint/references/secure-buttons.md`. |
-| Ersätta bankfönstret | ⚠️ osynligt, inte dolt | Egna rutor (raden ovan) för behållarna från `C_Bank.FetchPurchasedBankTabIDs`. Spelets `BankFrame` görs osynligt; döljs det stängs banken. Borta från banken visas det som sparades senast. |
-| Visa reagensväskan i samma fönster som de andra väskorna | ⚠️ egna rutor | Med mus har reagensväskan (väska 5) ett eget fönster, och spelets gräns `ENDING_BAG_INDEX` får inte ändras. Rita dess platser med egna rutor av spelets mall. Inte provat i spelet. |
-| Sälja många saker | ⚠️ högst 12 per klick | Handlarens Buyback rymmer de 12 senast sålda sakerna. Sälj högst 12 per klick, så att allt går att köpa tillbaka. |
-| Läsa vad spelaren har på sig | ✅ | `GetInventoryItemID("player", plats)` för `INVSLOT_FIRST_EQUIPPED` till `INVSLOT_LAST_EQUIPPED`. Hoppa över `INVSLOT_BODY` (skjorta) och `INVSLOT_TABARD`, som sällan hör till ett set. Underlag för "spara det jag har på mig" i egna set. |
-| Spelets egen "Sell All Junk" | ✅ finns | Knappen `MerchantSellAllJunkButton` i handlarfönstret (`C_MerchantFrame.IsSellAllJunkEnabled`, `C_MerchantFrame.SellAllJunkItems`) säljer alla grå saker, utan hänsyn till addonets lås eller egen skräplista. Den går att nå med handkontroll. Bygg en egen säljknapp (raden "Använda eller sälja en sak") bara om addonet måste respektera egna regler; den ligger då utanför spelets fönster och nås inte med handkontroll. |
-| Radera en sak | ⚠️ bara när spelaren trycker | `C_Container.PickupContainerItem` och sedan `DeleteCursorItem()` kräver en hårdvaruhändelse (klick eller tangent) och raderar en sak per händelse. Fråga alltid först. |
-| Flytta saker | ✅ utanför strid | `C_Container.PickupContainerItem` två gånger (plocka upp, lägg ner). |
-| Låsa saker hos handlaren | ✅ | Stäng av spelets ruta (`button:Disable()`) när handlaren är öppen (`MERCHANT_SHOW`/`MERCHANT_CLOSED`), och `button:SetMotionScriptsWhileDisabled(true)` så att tooltipen ändå syns. Spelets egen "Sell All Junk" känner inte till låsen. |
-| Märka saker som skräp | ✅ | Spelets skräpmynt finns på varje ruta som `button.JunkIcon`. |
-| Märka att väskorna är fulla vid loot | ✅ | Eventet `UI_ERROR_MESSAGE` med meddelandet `ERR_INV_FULL`. |
-| Länka en sak till ett eget fält | ✅ | `hooksecurefunc(ChatFrameUtil, "InsertLink", function(text) ... end)` fångar Shift-klick. |
+| Reading bags, items and equipment | ✅ | `C_Container.GetContainerItemInfo`, `C_Item.GetItemInfoInstant`, `C_Item.GetItemCount`, `C_Item.IsEquippedItem`. The bag's kind: the second value from `C_Container.GetContainerNumFreeSlots(bagID)` (0 = an ordinary bag). The reagent bag is `Enum.BagIndex.ReagentBag`. |
+| Putting on equipment | ⚠️ only outside combat | `C_Item.EquipItemByName(itemID, slot)` is not protected, but the game changes no equipment in combat. Rings, trinkets and one-handed weapons have two slots (`INVSLOT_FINGER1/2`, `INVSLOT_TRINKET1/2`, `INVSLOT_MAINHAND/OFFHAND`) – choose the slot yourself, otherwise both land in the same. Check `InCombatLockdown()` first and say so in the chat. |
+| Own slots for items that can be clicked, dragged and used | ✅ with the game's template | `CreateFrame("ItemButton", nil, holder, "ContainerFrameItemButtonTemplate")` where `holder:SetID(bag)` and `button:SetID(slot)`. The template reads the bag from the parent, and the game's own clicks work without the addon's code touching anything protected. That is how slots for the bank and the reagent bag are built. See `../../wow-combat-and-taint/references/bags-and-bank.md`. |
+| Using or selling an item from an own button | ⚠️ only with a secure button | `C_Container.UseContainerItem` may only be called by the game's own code. A button with `SecureActionButtonTemplate`, `type` = `macro` and `macrotext` = `/use <bag> <slot>` does the same as a right-click (sells at a merchant). The button cannot be changed in combat and should not sit inside the game's own windows. |
+| Opening the bag from an own button | ⚠️ only with a secure button | Never `ToggleAllBags` or `OpenAllBags` from the addon's code – the game then later blocks disenchant and the like. A secure button with `type` = `click` and `clickbutton` = `MainMenuBarBackpackButton`. A slash command cannot open the bag. See `../../wow-combat-and-taint/references/secure-buttons.md`. |
+| Replacing the bank window | ⚠️ invisible, not hidden | Own slots (the row above) for the containers from `C_Bank.FetchPurchasedBankTabIDs`. The game's `BankFrame` is made invisible; if it is hidden the bank closes. Away from the bank what was saved last is shown. |
+| Showing the reagent bag in the same window as the other bags | ⚠️ own slots | With a mouse the reagent bag (bag 5) has its own window, and the game's limit `ENDING_BAG_INDEX` must not be changed. Draw its slots with own slots from the game's template. Not tried in the game. |
+| Selling many items | ⚠️ at most 12 per click | The merchant's Buyback holds the 12 most recently sold items. Sell at most 12 per click, so that everything can be bought back. |
+| Reading what the player wears | ✅ | `GetInventoryItemID("player", slot)` for `INVSLOT_FIRST_EQUIPPED` to `INVSLOT_LAST_EQUIPPED`. Skip `INVSLOT_BODY` (shirt) and `INVSLOT_TABARD`, which rarely belong to a set. A basis for "save what I'm wearing" in own sets. |
+| The game's own "Sell All Junk" | ✅ exists | The button `MerchantSellAllJunkButton` in the merchant window (`C_MerchantFrame.IsSellAllJunkEnabled`, `C_MerchantFrame.SellAllJunkItems`) sells all grey items, regardless of the addon's locks or own junk list. It can be reached with a controller. Build an own sell button (the row "Using or selling an item") only if the addon must respect own rules; it then lies outside the game's window and cannot be reached with a controller. |
+| Deleting an item | ⚠️ only when the player presses | `C_Container.PickupContainerItem` and then `DeleteCursorItem()` need a hardware event (a click or a key) and delete one item per event. Always ask first. |
+| Moving items | ✅ outside combat | `C_Container.PickupContainerItem` twice (pick up, put down). |
+| Locking items at the merchant | ✅ | Disable the game's slot (`button:Disable()`) when the merchant is open (`MERCHANT_SHOW`/`MERCHANT_CLOSED`), and `button:SetMotionScriptsWhileDisabled(true)` so that the tooltip still shows. The game's own "Sell All Junk" does not know the locks. |
+| Marking items as junk | ✅ | The game's junk coin exists on every slot as `button.JunkIcon`. |
+| Noticing that the bags are full at loot | ✅ | The event `UI_ERROR_MESSAGE` with the message `ERR_INV_FULL`. |
+| Linking an item into an own field | ✅ | `hooksecurefunc(ChatFrameUtil, "InsertLink", function(text) ... end)` catches Shift-click. |
 
-Spelaren kan bära en sak på markören: `GetCursorInfo()` ger `"item", itemID`, och
-`ClearCursor()` lägger tillbaka den. Eventet `CURSOR_CHANGED` säger till när det ändras.
-Så kan en knapp ta emot en sak som släpps på den (`OnReceiveDrag`).
+The player can carry an item on the cursor: `GetCursorInfo()` gives `"item", itemID`, and
+`ClearCursor()` puts it back. The event `CURSOR_CHANGED` tells when it changes. That way a
+button can receive an item dropped on it (`OnReceiveDrag`).
 
-### Antal och pengar för alla karaktärer [spelet 2026-11-15, Tidy Pack 1.2.0]
+### Counts and money for all characters [game 2026-11-15, Tidy Pack 1.2.0]
 
-- Spara per karaktär i den delade tabellen (`## SavedVariables`, inte `PerCharacter`):
-  `["Namn-Realm"] = { name, realm, class, time, bags = { [itemID] = antal }, bank = { … }, money }`.
-  Nyckel och data från `UnitName("player")`, `GetNormalizedRealmName()` och
-  `UnitClassBase("player")` vid `PLAYER_LOGIN`.
-- Räkna väskorna (0 till `NumBagSlots + NumReagentBagSlots`) två sekunder efter
-  `BAG_UPDATE_DELAYED` och `PLAYER_MONEY`, när banken stängs och vid `PLAYER_LOGOUT`. Spara inte
-  om ryggsäcken har 0 platser – då är väskorna inte lästa, och de gamla antalen ska stå kvar.
-  Banken räknas från den sparade banken.
-- Visa bara karaktärer på samma realm och ihopkopplade realms (`GetAutoCompleteRealms()`); de
-  kan skicka saker till varandra.
-- Ett val för att slå av det, och "Forget a Character" (med en fråga) för karaktärer som tagits
-  bort – annars ligger de kvar för alltid.
-- Pengarnas tooltip: `HookScript("OnEnter"/"OnLeave")` på `MoneyFrame.GoldButton`,
-  `SilverButton` och `CopperButton`. Spelets klick (plocka upp pengar) fungerar som förut.
-  Kontobankens pengar: `C_Bank.FetchDepositedMoney(Enum.BankType.Account)`.
+- Save per character in the shared table (`## SavedVariables`, not `PerCharacter`):
+  `["Name-Realm"] = { name, realm, class, time, bags = { [itemID] = count }, bank = { … }, money }`.
+  The key and data from `UnitName("player")`, `GetNormalizedRealmName()` and
+  `UnitClassBase("player")` at `PLAYER_LOGIN`.
+- Count the bags (0 to `NumBagSlots + NumReagentBagSlots`) two seconds after
+  `BAG_UPDATE_DELAYED` and `PLAYER_MONEY`, when the bank closes and at `PLAYER_LOGOUT`. Do
+  not save if the backpack has 0 slots – then the bags are not read, and the old counts
+  should stay. The bank is counted from the saved bank.
+- Show only characters on the same realm and connected realms (`GetAutoCompleteRealms()`);
+  they can send items to each other.
+- A choice to turn it off, and "Forget a Character" (with a question) for characters that
+  have been deleted – otherwise they stay forever.
+- The money's tooltip: `HookScript("OnEnter"/"OnLeave")` on `MoneyFrame.GoldButton`,
+  `SilverButton` and `CopperButton`. The game's click (picking up money) works as before.
+  The account bank's money: `C_Bank.FetchDepositedMoney(Enum.BankType.Account)`.
 
-## Robusthet
+## Robustness
 
-En testare kör sällan med spelets felrutor påslagna. Gör så här, så att fel går att hitta:
+A tester rarely plays with the game's error boxes turned on. Do this, so that errors can be
+found:
 
-- **Fånga fel i den viktigaste funktionen** och skriv en rad i chatten, en gång:
+- **Catch errors in the most important function** and print a line in the chat, once:
 
   ```lua
   local errorReported = false
@@ -268,16 +278,16 @@ En testare kör sällan med spelets felrutor påslagna. Gör så här, så att f
               errorReported = true
               ns.Print(L["Something went wrong. Please send this line to the author: %s"]:format(tostring(problem)))
           end
-          geterrorhandler()(problem) -- spelets vanliga felhantering får det också
+          geterrorhandler()(problem) -- the game's ordinary error handling gets it too
       end
   end
   ```
 
-  Använd det bara runt kod som annars lämnar spelaren med ett trasigt fönster, inte runt
-  allt.
-- **Berätta när spelet stoppar addonet.** Rutan "X has been blocked from an action only
-  available to the Blizzard UI" visar bara addonets namn. Eventen `ADDON_ACTION_FORBIDDEN`
-  och `ADDON_ACTION_BLOCKED` ger också funktionens namn:
+  Use it only around code that otherwise leaves the player with a broken window, not
+  around everything.
+- **Tell when the game stops the addon.** The box "X has been blocked from an action only
+  available to the Blizzard UI" shows only the addon's name. The events
+  `ADDON_ACTION_FORBIDDEN` and `ADDON_ACTION_BLOCKED` also give the function's name:
 
   ```lua
   local reported = {}
@@ -291,88 +301,87 @@ En testare kör sällan med spelets felrutor påslagna. Gör så här, så att f
   ns.RegisterEvent("ADDON_ACTION_FORBIDDEN", onBlocked)
   ns.RegisterEvent("ADDON_ACTION_BLOCKED", onBlocked)
   ```
-- **Inget får bli osynligt.** Kod som delar in saker i grupper måste ha en plats för det
-  den inte känner igen. I Tidy Pack hamnade råvaror av en ovanlig sort i en grupp som
-  aldrig lades ut, och rutorna doldes – sakerna fanns i väskan men syntes inte (hittat vid
-  granskning 2026-11-14). Gör så här:
-  - Utläggningen går först igenom de kända grupperna, och sedan **alla grupper som har
-    innehåll men inte stod i listan**, under en rubrik som "Other".
-  - En okänd typ får en egen grupp i samma stund som den dyker upp.
-  - Prova koden med ett påhittat värde som inte står i någon lista.
-- **Fråga spelet i stället för att skriva av listor.** Nummer för typer, klasser och
-  yrken skiljer mellan spelversioner, och en avskriven lista är fel så fort spelet får en
-  ny typ. Hämta listan från spelet (t.ex. `C_AuctionHouse.GetAuctionItemSubClasses(classID)`
-  för undertyper, `C_Item.GetItemSubClassInfo` för namn) inom `pcall`, och behåll den egna
-  listan bara som reserv och för ordningen.
-- **Räkna ut innan du ankrar.** Allt som placeras utifrån ett värde som räknas ut i samma
-  genomgång (t.ex. fönstrets höjd) ska placeras efter att värdet räknats. Lokala variabler
-  på filens nivå har inget värde före första körningen, och just första genomgången efter
-  inloggning eller `/reload` avslöjar det. Prova alltid direkt efter `/reload`.
-- **Tungt arbete i bakgrunden.** Kod som kan ta tid (t.ex. uppslag i ett annat addons
-  databas för hundra saker) delas upp: arbeta högst några millisekunder per bildruta
-  (`debugprofilestop()`), och fortsätt nästa bildruta med `C_Timer.After(0, work)`.
-  Uppdatera fönstret en gång när allt är klart. Fönster ska aldrig vänta på sådant arbete.
-- **Gör mindre när events kommer tätt.** Många events (t.ex. `BAG_UPDATE`, `QUEST_LOG_UPDATE`)
-  kommer flera gånger i rad. Samla dem och gör jobbet en gång per bildruta, eller använd
-  eventet som kommer sist (`BAG_UPDATE_DELAYED`).
-- **Valfria beroenden.** Kontrollera att det andra addonet finns
-  (`C_AddOns.IsAddOnLoaded`) och att funktionen du använder finns, och anropa den med
-  `pcall`. Fungera utan det, och säg en gång i chatten vad det låser upp.
+- **Nothing may become invisible.** Code that sorts items into groups must have a place for
+  what it does not recognize. In Tidy Pack, trade goods of an unusual kind ended up in a
+  group that was never laid out, and the slots were hidden – the items were in the bag but
+  did not show (found while reviewing 2026-11-14). Do this:
+  - The layout first goes through the known groups, and then **all groups that have content
+    but were not in the list**, under a heading such as "Other".
+  - An unknown type gets its own group the moment it shows up.
+  - Try the code with a made-up value that is in no list.
+- **Ask the game instead of copying lists.** Numbers for types, classes and professions
+  differ between game versions, and a copied list is wrong as soon as the game gets a new
+  type. Get the list from the game (e.g. `C_AuctionHouse.GetAuctionItemSubClasses(classID)`
+  for subtypes, `C_Item.GetItemSubClassInfo` for names) inside `pcall`, and keep the own
+  list only as a fallback and for the order.
+- **Work it out before you anchor.** Everything placed from a value worked out in the same
+  pass (e.g. the window's height) must be placed after the value has been worked out. Local
+  variables at file level have no value before the first run, and exactly the first pass
+  after login or `/reload` reveals it. Always try right after `/reload`.
+- **Heavy work in the background.** Code that can take time (e.g. lookups in another
+  addon's database for a hundred items) is split: work at most a few milliseconds per frame
+  (`debugprofilestop()`), and continue the next frame with `C_Timer.After(0, work)`. Update
+  the window once when everything is done. Windows should never wait for such work.
+- **Do less when events come close together.** Many events (e.g. `BAG_UPDATE`,
+  `QUEST_LOG_UPDATE`) come several times in a row. Gather them and do the job once per
+  frame, or use the event that comes last (`BAG_UPDATE_DELAYED`).
+- **Optional dependencies.** Check that the other addon exists (`C_AddOns.IsAddOnLoaded`)
+  and that the function you use exists, and call it with `pcall`. Work without it, and say
+  once in the chat what it unlocks.
 
-## Utseende
+## Looks
 
-Blizzard kräver inte att addons följer spelets grafiska profil – policyn har inga regler
-om design, och addons som gör om hela gränssnittet är tillåtna. Det som gäller:
+Blizzard does not require addons to follow the game's visual profile – the policy has no
+rules about design, and addons that redo the whole interface are allowed. What applies:
 
-- **Innehåll** inom åldersgränsen ESRB "T" (Blizzards policy). CurseForge förbjuder
-  vuxeninnehåll.
-- **Andras bilder, typsnitt och ljud** kräver en licens som tillåter spridning (för
-  typsnitt t.ex. SIL Open Font License) och ska krediteras.
-- **Spelets egna bilder och ikoner**: peka på dem med sökväg eller fil-id, som mallen gör
-  med `## IconTexture`. Kopiera inte in Blizzards bildfiler i addonet, och låt inte
-  addonet se ut att vara officiellt från Blizzard.
-- **Tekniska gränser**: egna ramar formger du fritt. Blizzards egna ramar går oftast att
-  ändra, men säkra ramar är låsta i strid, och sedan Midnight får addons inte ändra vissa
-  delar av vissa objekt alls (t.ex. byta textur) – se `wow-midnight-restrictions`.
+- **Content** within the age rating ESRB "T" (Blizzard's policy). CurseForge forbids adult
+  content.
+- **Other people's images, fonts and sounds** need a license that allows distribution (for
+  fonts e.g. the SIL Open Font License) and must be credited.
+- **The game's own images and icons**: point to them with a path or file id, as the
+  template does with `## IconTexture`. Do not copy Blizzard's image files into the addon,
+  and do not let the addon look official from Blizzard.
+- **Technical limits**: own frames you design freely. Blizzard's own frames can usually be
+  changed, but secure frames are locked in combat, and since Midnight addons may not change
+  some parts of some objects at all (e.g. swap a texture) – see
+  `wow-midnight-restrictions`.
 
-Bra att göra, men inget krav:
+Good to do, but not required:
 
-- Utgå från spelets utseende: Blizzards ramar och typsnitt (t.ex. mallen
-  `BackdropTemplate` och typsnittsobjekt som `GameFontNormal`) gör att addonet känns
-  inbyggt och följer spelets skalning.
-- Låt spelaren flytta, dölja och ändra storleken på det addonet visar, och spara
-  positionen.
-- Läsbar text, och lita inte bara på färger – tänk på färgblinda.
-- Täck inte viktiga delar av standardgränssnittet.
+- Start from the game's look: Blizzard's frames and fonts (e.g. the template
+  `BackdropTemplate` and font objects such as `GameFontNormal`) make the addon feel
+  built-in and follow the game's scaling.
+- Let the player move, hide and resize what the addon shows, and save the position.
+- Readable text, and do not rely only on colors – think of the color-blind.
+- Do not cover important parts of the default interface.
 
-## Prestanda och hänsyn
+## Performance and consideration
 
-Blizzards policy förbjuder addons som försämrar servrarnas prestanda eller stör andra
-spelare. Det betyder i praktiken:
+Blizzard's policy forbids addons that worsen the servers' performance or disturb other
+players. In practice that means:
 
-- Reagera på events i stället för att fråga spelet hela tiden. Avregistrera events som
-  inte längre behövs.
-- Använd timers med rimliga intervall. Måste du använda `OnUpdate`, begränsa hur ofta
-  koden faktiskt gör något.
-- Uppdatera bara gränssnittet när något har ändrats.
-- Skicka aldrig automatiska meddelanden i allmänna kanaler, och skicka addonmeddelanden
-  sparsamt.
-- Skapa inga nya tabeller eller ramar i kod som körs ofta. Återanvänd dem.
+- React to events instead of asking the game all the time. Unregister events no longer
+  needed.
+- Use timers with reasonable intervals. If you must use `OnUpdate`, limit how often the
+  code actually does something.
+- Update the interface only when something has changed.
+- Never send automatic messages in public channels, and send addon messages sparingly.
+- Create no new tables or frames in code that runs often. Reuse them.
 
-## Bibliotek
+## Libraries
 
-Bygg utan externa bibliotek om det går – det är enklare att förstå och underhålla.
-Behövs ett bibliotek (t.ex. Ace3 eller LibStub), lägg det i `Libs/`, lista filerna först
-i TOC-filen, kontrollera bibliotekets licens och skriv beslutet i `AGENTS.md`.
+Build without external libraries if possible – it is easier to understand and maintain. If
+a library is needed (e.g. Ace3 or LibStub), put it in `Libs/`, list its files first in the
+TOC file, check the library's license and write the decision in `AGENTS.md`.
 
-## Kategorier för `## Category`
+## Categories for `## Category`
 
-Välj den som passar bäst, stavad exakt så här:
+Choose the one that fits best, spelled exactly like this:
 
 Action Bars · Auctions · Buffs & Debuffs · Chat · Collections · Combat · Data Broker ·
 Development Tools · Dungeons & Raids · Equipment · Expansion Features · Housing ·
 Inventory · Libraries · Loot · Map · Media · Minigames · Other · Pet Battles ·
 Professions · PvP · Quests · Roleplay · UI Overhaul · Unit Frames · User Interface
 
-Listan kommer från sidan "Addon Categories" på warcraft.wiki.gg, som också har
-översättningar (`## Category-deDE:` osv.).
+The list comes from the page "Addon Categories" on warcraft.wiki.gg, which also has
+translations (`## Category-deDE:` and so on).
