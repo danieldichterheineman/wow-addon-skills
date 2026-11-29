@@ -1,93 +1,97 @@
-# Handkontrollens markör (SmartNavigation) i WoW Forever
+# The controller cursor (SmartNavigation) in WoW Forever
 
-Med handkontroll flyttar en markör mellan knapparna i spelets fönster
-(`Blizzard_GamepadSmartNavigation`). Markörens kod körs hela tiden och läser knapparna den
-står på. Allt addonet skriver på de knapparna, och allt addonet gör med dem, kan därför
-hamna i spelets kod i addonets namn. Lärdomarna kommer från Tidy Pack 1.3.0 (släppt
-2026-11-28) och Forevers kod i bygge 1.60.1.71139. Märkningen är som i resten av skillen:
-**[spelet]** = sett i spelet, **[källkod]** = läst i koden, inte provat.
+With a controller a cursor moves between the buttons in the game's windows
+(`Blizzard_GamepadSmartNavigation`). The cursor's code runs all the time and reads the
+buttons it stands on. So everything the addon writes on those buttons, and everything the
+addon does with them, can end up in the game's code in the addon's name. The lessons come
+from Tidy Pack 1.3.0 (released 2026-11-28) and Forever's code in build 1.60.1.71139. The
+marking is as in the rest of the skill: **[game]** = seen in the game, **[source]** = read
+in the code, not tried.
 
-Gäller bara WoW Forever: markören och `InputUtil.IsGamepadUIEnabled` saknas i retail
-12.1.5.
+Applies only to WoW Forever: the cursor and `InputUtil.IsGamepadUIEnabled` are missing in
+retail 12.1.5.
 
-## Regler
+## Rules
 
-1. **Inga egna fält för markören eller knapptipsen** på knappar som markören når
-   (`buttonContext`, `isBag` och liknande). Med dem blockerade spelet
-   `SetPreferredGamepadInteractTarget` [spelet, `Logs/taint.log` 2026-11-28].
-2. **Värden sätts bara med spelets egna funktioner för addons**, och bara utanför strid:
-   `SmartNavigation_AddJumpNavigationOverride`, `SmartNavigation_MarkFrameIgnored`,
+1. **No own fields for the cursor or the button hints** on buttons the cursor reaches
+   (`buttonContext`, `isBag` and the like). With them the game blocked
+   `SetPreferredGamepadInteractTarget` [game, `Logs/taint.log` 2026-11-28].
+2. **Values are set only with the game's own functions for addons**, and only outside
+   combat: `SmartNavigation_AddJumpNavigationOverride`, `SmartNavigation_MarkFrameIgnored`,
    `SmartNavigation_MarkFrameBlockingSmartNavClick`, `SmartNavigation_ResetData`,
-   `SmartNavigation:SetUseGridNavigation`, `SetTargetButtonForFrame`. De sparar värdet med
-   `SecureHelper:SetSecureValue`, som spelets eget. Spelets kommentar i
-   `Blizzard_GamepadSmartNavigation/Utility.lua` (rad 14): värdena "may be set without
-   causing taint (only while out of combat)" [källkod]. Kontrollera
-   `C_RestrictedActions.IsAddOnRestrictionActive(Enum.AddOnRestrictionType.Combat)` före
-   varje anrop, och vänta annars på `ADDON_RESTRICTION_STATE_CHANGED` eller
+   `SmartNavigation:SetUseGridNavigation`, `SetTargetButtonForFrame`. They save the value
+   with `SecureHelper:SetSecureValue`, like the game's own. The game's comment in
+   `Blizzard_GamepadSmartNavigation/Utility.lua` (line 14): the values "may be set without
+   causing taint (only while out of combat)" [source]. Check
+   `C_RestrictedActions.IsAddOnRestrictionActive(Enum.AddOnRestrictionType.Combat)` before
+   every call, and otherwise wait for `ADDON_RESTRICTION_STATE_CHANGED` or
    `PLAYER_REGEN_ENABLED`.
-3. **Hopp anges med knappar, aldrig med funktioner.**
-   `SmartNavigation_AddJumpNavigationOverride(button, direction, overrideButton)` tar en
-   knapp eller en funktion som `overrideButton`. En funktion körs av markörens kod, alltså i
-   addonets namn [källkod]. Räkna ut grannarna själv efter varje utläggning och skicka bara
-   det som ändrats (se D-pad i rader i `../../wow-ui-frames/references/tabs.md`).
-4. **Stäng aldrig av eller på knappen under markören** (`SetEnabled`, `Enable`,
-   `Disable`). Markören lyssnar på `OnEnable`/`OnDisable` på den knappen
-   (`SmartNavigationMixin:TrackButtonEnabledState`, `SmartNavigation.lua` rad 721) och kör då
-   spelets kod i addonets namn [källkod]. Spärra ett klick med
-   `SmartNavigation_MarkFrameBlockingSmartNavClick` i stället. Spelets flikar stänger av den
-   valda fliken – se flikar under markören i `../../wow-ui-frames/references/tabs.md`.
-5. **Vänta en bildruta efter `SelectButton`.** Haka på med
-   `hooksecurefunc(SmartNavigation, "SelectButton", …)` och gör ändringen i
-   `C_Timer.After(0, …)`, så att spelets eget arbete för markören är klart först
-   [källkod; Tidy Pack 1.3.0].
-6. **Öppna ingen meny och inget av spelets fönster med handkontroll** från addonets kod.
-   Spelet hakar in markören i ett nytt fönster med funktioner som bara dess egen kod får
-   anropa. En meny som Tidy Pack öppnade blockerades när den stängdes (`Menu.lua`)
-   [spelet, `taint.log` 2026-11-28]; inställningarna gör samma sak när de öppnas
-   (`SettingsPanelMixin:OnShow`) [källkod]. Skriv i stället i chatten eller tooltipen var
-   saken finns ("Esc → Options → AddOns → <Addon>"), med spelets egna ord för knapparna.
-7. **Dölj ramar som inte ska få markören** med `SmartNavigation_MarkFrameIgnored(frame)`.
-   En ram med `OnMouseUp` räknas som en knapp: rubrikernas hover-ramar i Tidy Pack tog
-   markören före sakerna [spelet 2026-11-28]. En ram för att dra med musen behöver bara
-   `RegisterForDrag` och inget `OnMouseUp`, så räknas den inte.
+3. **Jumps are given with buttons, never with functions.**
+   `SmartNavigation_AddJumpNavigationOverride(button, direction, overrideButton)` takes a
+   button or a function as `overrideButton`. A function is run by the cursor's code, that
+   is in the addon's name [source]. Work out the neighbours yourself after every layout and
+   send only what changed (see D-pad in rows in `../../wow-ui-frames/references/tabs.md`).
+4. **Never disable or enable the button under the cursor** (`SetEnabled`, `Enable`,
+   `Disable`). The cursor listens to `OnEnable`/`OnDisable` on that button
+   (`SmartNavigationMixin:TrackButtonEnabledState`, `SmartNavigation.lua` line 721) and then
+   runs the game's code in the addon's name [source]. Block a click with
+   `SmartNavigation_MarkFrameBlockingSmartNavClick` instead. The game's tabs disable the
+   selected tab – see tabs under the cursor in `../../wow-ui-frames/references/tabs.md`.
+5. **Wait one frame after `SelectButton`.** Hook it with
+   `hooksecurefunc(SmartNavigation, "SelectButton", …)` and make the change in
+   `C_Timer.After(0, …)`, so that the game's own work for the cursor is done first
+   [source; Tidy Pack 1.3.0].
+6. **Open no menu and none of the game's windows with a controller** from the addon's code.
+   The game hooks the cursor into a new window with functions that only its own code may
+   call. A menu Tidy Pack opened was blocked when it closed (`Menu.lua`) [game, `taint.log`
+   2026-11-28]; the options do the same when they open (`SettingsPanelMixin:OnShow`)
+   [source]. Instead write in the chat or the tooltip where the thing is ("Esc → Options →
+   AddOns → <Addon>"), with the game's own words for the buttons.
+7. **Hide frames that should not get the cursor** with
+   `SmartNavigation_MarkFrameIgnored(frame)`. A frame with `OnMouseUp` counts as a button:
+   the headings' hover frames in Tidy Pack took the cursor before the items [game
+   2026-11-28]. A frame for dragging with the mouse needs only `RegisterForDrag` and no
+   `OnMouseUp`, and then it does not count.
 
-## LB och RB i väskfönstret
+## LB and RB in the bag window
 
-Spelets väskfönster binder LB/RB till `Gamepad_SetCursorToBag`
-(`Blizzard_UIPanels_Game/Mainline/ContainerFrame.lua`, rad 3356; bindningarna i
-`ContainerFrameCombinedBagsMixin:SetupGamepad`). Funktionen läser `GetBagID()` på knappen
-under markören, lägger till 1 eller drar ifrån 1 och väljer spelets väskknapp för den väskan
-i `GamepadBagBar`.
+The game's bag window binds LB/RB to `Gamepad_SetCursorToBag`
+(`Blizzard_UIPanels_Game/Mainline/ContainerFrame.lua`, line 3356; the bindings in
+`ContainerFrameCombinedBagsMixin:SetupGamepad`). The function reads `GetBagID()` on the
+button under the cursor, adds or subtracts 1 and selects the game's bag button for that
+bag in `GamepadBagBar`.
 
-- **Egna `ItemButton` behöver `button.GetBagID = nil`** om de inte hör till en väska (t.ex.
-  en sparad bank som bara visas). Typen `ItemButton` har metoden, men den lämnar `nil`, och
-  spelets kod stoppade med "attempt to perform arithmetic on a nil value" [spelet,
-  2026-11-28]. Utan metoden går spelets funktion ut direkt (rad 3358) [källkod].
-- **LB/RB går inte att stänga av.** Bindningarna är spelets, och egna bindningar på
-  handkontrollen får inte läggas till. Döljer addonet väskknapparna: flytta tillbaka markören
-  en bildruta senare (från `SelectButton`, se regel 5) till knappen den kom från. I en
-  bildruta står markören på den dolda knappen och lyser upp väskans saker – en blinkning
-  som inte går att undvika. Användaren såg blinkningen och godtog den [spelet 2026-11-28].
-- **Låt aldrig markören stanna på en dold knapp.** Då slutar D-paden fungera tills fönstret
-  stängs [spelet 2026-11-28]. Flytta den till närmaste synliga knapp efter varje
-  utläggning.
+- **Own `ItemButton`s need `button.GetBagID = nil`** if they do not belong to a bag (e.g. a
+  saved bank that is only shown). The type `ItemButton` has the method, but it returns
+  `nil`, and the game's code stopped with "attempt to perform arithmetic on a nil value"
+  [game, 2026-11-28]. Without the method the game's function returns at once (line 3358)
+  [source].
+- **LB/RB cannot be turned off.** The bindings are the game's, and own bindings on the
+  controller may not be added. If the addon hides the bag buttons: move the cursor back one
+  frame later (from `SelectButton`, see rule 5) to the button it came from. For one frame
+  the cursor stands on the hidden button and highlights the bag's items – a blink that
+  cannot be avoided. The user saw the blink and accepted it [game 2026-11-28].
+- **Never let the cursor stay on a hidden button.** Then the D-pad stops working until the
+  window is closed [game 2026-11-28]. Move it to the nearest visible button after every
+  layout.
 
-## Markörens utseende i ett ändrat fönster
+## The cursor's look in a changed window
 
-- Pilen är `SmartNavigation.Pointer`. `SetAlpha(0)` gömmer den i ett fönster där spelets
-  eget glöd räcker; kontrollera `pointer:IsProtected() and InCombatLockdown()` först.
-  Spelets glöd (gula flikar, ram runt knappen) ska vara kvar – en egen gul ram stängde av
-  glöden så att flikarna inte lyste [spelet 2026-11-28].
-- Glöden runt hela fönstret (`FrameGlow`) och sökrutans knappbild (`SearchBoxIcon`): se
-  `../../wow-new-addon/references/building-blocks.md`, avsnittet Handkontroll.
+- The arrow is `SmartNavigation.Pointer`. `SetAlpha(0)` hides it in a window where the
+  game's own glow is enough; check `pointer:IsProtected() and InCombatLockdown()` first.
+  The game's glow (yellow tabs, a border around the button) should stay – an own yellow
+  border turned off the glow so that the tabs did not light up [game 2026-11-28].
+- The glow around the whole window (`FrameGlow`) and the search box's button image
+  (`SearchBoxIcon`): see `../../wow-new-addon/references/building-blocks.md`, the section
+  Controller.
 
-## Checklista
+## Checklist
 
-- [ ] Inga egna fält på knappar som markören når.
-- [ ] Varje `SmartNavigation_*`-anrop väntar på slutet av strid.
-- [ ] Hopp med knappar, inte funktioner.
-- [ ] Ingen `SetEnabled`/`Enable`/`Disable` på en knapp som markören kan stå på.
-- [ ] Ingen meny och inget av spelets fönster öppnas med handkontroll.
-- [ ] Egna `ItemButton` utan väska har `GetBagID = nil`; prova LB/RB på dem.
-- [ ] Prov: `/console taintLog 1`, gå runt, byt flik, Use, Sell, disenchant, `/reload` – inga
-  rader om addonet i `Logs/taint.log`.
+- [ ] No own fields on buttons the cursor reaches.
+- [ ] Every `SmartNavigation_*` call waits for the end of combat.
+- [ ] Jumps with buttons, not functions.
+- [ ] No `SetEnabled`/`Enable`/`Disable` on a button the cursor can stand on.
+- [ ] No menu and none of the game's windows is opened with a controller.
+- [ ] Own `ItemButton`s without a bag have `GetBagID = nil`; try LB/RB on them.
+- [ ] Test: `/console taintLog 1`, move around, switch tabs, Use, Sell, disenchant,
+  `/reload` – no lines about the addon in `Logs/taint.log`.

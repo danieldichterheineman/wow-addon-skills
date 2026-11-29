@@ -1,66 +1,68 @@
-# TOC-filen i detalj
+# The TOC file in detail
 
-Läs den här filen när du skapar eller ändrar en `.toc`-fil. Uppgifterna gäller 12.1.5
-(november 2026). Formatet får ibland nya möjligheter i en patch – kontrollera mot sidan
-"TOC format" på warcraft.wiki.gg om du är osäker.
+Read this file when you create or change a `.toc` file. The facts apply to 12.1.5
+(November 2026). The format sometimes gets new possibilities in a patch – check against the
+page "TOC format" on warcraft.wiki.gg if you are unsure.
 
 ## Format
 
-- Rader som börjar med `##` är direktiv: `## Namn: värde`.
-- Rader som börjar med ett enkelt `#` är kommentarer.
-- Övriga rader är filer som ska laddas, relativt addonmappen, i ordning. Bara `.lua`- och
-  `.xml`-filer listas. Bilder och ljud listas inte. `Bindings.xml` laddas automatiskt.
-- Använd `\` i sökvägar (`Libs\LibStub\LibStub.lua`), som wikin rekommenderar.
-- Börja filen med `## Interface:`. Börja inte med en kommentarsrad – i 12.0.7 fanns en
-  bugg där alla direktiv hoppades över om första raden var en kommentar.
-- En rad får vara högst 1024 tecken. Resten ignoreras utan varning.
-- Spara helst som UTF-8 utan BOM.
-- `/reload` läser in nya filer och ändrade direktiv. En ny eller omdöpt TOC-fil kräver
-  att spelet startas om.
+- Lines starting with `##` are directives: `## Name: value`.
+- Lines starting with a single `#` are comments.
+- Other lines are files to load, relative to the addon folder, in order. Only `.lua` and
+  `.xml` files are listed. Images and sounds are not listed. `Bindings.xml` is loaded
+  automatically.
+- Use `\` in paths (`Libs\LibStub\LibStub.lua`), as the wiki recommends.
+- Start the file with `## Interface:`. Do not start with a comment line – in 12.0.7 there
+  was a bug where all directives were skipped if the first line was a comment.
+- A line may be at most 1024 characters. The rest is ignored without warning.
+- Preferably save as UTF-8 without BOM.
+- `/reload` reads new files and changed directives. A new or renamed TOC file needs the
+  game to be restarted.
 
-## Vanliga direktiv
+## Common directives
 
-| Direktiv | Betydelse |
+| Directive | Meaning |
 |---|---|
-| `## Interface: 120105` | Klientversionen addonet är byggt för. Flera versioner kan anges kommaseparerade. |
-| `## Title: My Addon` | Namnet i addonlistan. `## Title-deDE:` osv. ger översatta namn – lägg dem efter `Title`. |
-| `## Notes: ...` | Beskrivning, visas som tooltip i addonlistan. Kan översättas på samma sätt. |
-| `## Category: Inventory` | Rubrik i addonlistan (sedan 11.1.0). Använd ett namn från sidan "Addon Categories" på wikin. |
-| `## Group: MainAddon` | Visar addonet indraget under ett huvudaddon (sedan 11.1.0). |
-| `## Author:` / `## Version:` | Metadata. Läses i koden med `C_AddOns.GetAddOnMetadata(addonName, "Version")`. |
-| `## IconTexture: Interface\Icons\...` | Ikon i addonlistan och addonfacket. `## IconAtlas:` är ett alternativ. |
-| `## AddonCompartmentFunc: MyAddon_OnClick` | Global funktion som körs vid klick i addonfacket vid minikartan. Den anropas med `(addonName, mouseButton)`. `...FuncOnEnter` och `...FuncOnLeave` finns för hovring. |
-| `## SavedVariables: MyAddonDB` | Globala variabler som sparas per konto. |
-| `## SavedVariablesPerCharacter: MyAddonCharDB` | Sparas per karaktär. |
-| `## LoadSavedVariablesFirst: 1` | Läser in SavedVariables innan någon fil körs (sedan 11.1.5). |
-| `## Dependencies: OtherAddon` | Måste laddas före (även `RequiredDeps` eller annat som börjar på `Dep`). |
-| `## OptionalDeps: OtherAddon` | Laddas före om det finns installerat. |
-| `## LoadOnDemand: 1` | Laddas först när något anropar `C_AddOns.LoadAddOn`. |
-| `## LoadWith: OtherAddon` | Laddas när det andra addonet laddas. |
-| `## DefaultState: disabled` | Användaren måste själv slå på addonet i listan. |
-| `## AllowLoadGameType: standard` / `## ExcludeLoadGameType: vanilla` | Begränsar vilka spelversioner som laddar addonet. |
-| `## X-Website: ...` | Egna fält med prefixet `X-`. Läses med `C_AddOns.GetAddOnMetadata`. |
+| `## Interface: 120105` | The client version the addon is built for. Several versions can be given comma-separated. |
+| `## Title: My Addon` | The name in the addon list. `## Title-deDE:` and so on give translated names – put them after `Title`. |
+| `## Notes: ...` | Description, shown as a tooltip in the addon list. Can be translated the same way. |
+| `## Category: Inventory` | Heading in the addon list (since 11.1.0). Use a name from the page "Addon Categories" on the wiki. |
+| `## Group: MainAddon` | Shows the addon indented under a main addon (since 11.1.0). |
+| `## Author:` / `## Version:` | Metadata. Read in code with `C_AddOns.GetAddOnMetadata(addonName, "Version")`. |
+| `## IconTexture: Interface\Icons\...` | Icon in the addon list and the addon compartment. `## IconAtlas:` is an alternative. |
+| `## AddonCompartmentFunc: MyAddon_OnClick` | Global function run on a click in the addon compartment by the minimap. It is called with `(addonName, mouseButton)`. `...FuncOnEnter` and `...FuncOnLeave` exist for hovering. |
+| `## SavedVariables: MyAddonDB` | Global variables saved per account. |
+| `## SavedVariablesPerCharacter: MyAddonCharDB` | Saved per character. |
+| `## LoadSavedVariablesFirst: 1` | Loads the SavedVariables before any file runs (since 11.1.5). |
+| `## Dependencies: OtherAddon` | Must be loaded first (also `RequiredDeps` or anything else starting with `Dep`). |
+| `## OptionalDeps: OtherAddon` | Loaded first if it is installed. |
+| `## LoadOnDemand: 1` | Loaded only when something calls `C_AddOns.LoadAddOn`. |
+| `## LoadWith: OtherAddon` | Loaded when the other addon is loaded. |
+| `## DefaultState: disabled` | The user must turn the addon on in the list themselves. |
+| `## AllowLoadGameType: standard` / `## ExcludeLoadGameType: vanilla` | Limits which game versions load the addon. |
+| `## X-Website: ...` | Own fields with the prefix `X-`. Read with `C_AddOns.GetAddOnMetadata`. |
 
-`120105` är bara ett exempel på formatet (patch 12.1.5). Hämta värdet så som
-`wow-new-addon/references/interview.md` beskriver.
+`120105` is only an example of the format (patch 12.1.5). Get the value as
+`wow-new-addon/references/interview.md` describes.
 
-## Flera klienter
+## Several clients
 
-- Klientspecifika TOC-filer heter `MyAddon_<Suffix>.toc`. Klienten väljer först filen för
-  den exakta spelversionen, sedan filen för familjen och sist `MyAddon.toc`.
-  - Familjer: `_Mainline` (retail och dess varianter, även WoW Forever) och `_Classic`
-    (alla Classic-versioner).
-  - Exakta spelversioner: `_Standard` (retail, sedan 12.1.5), `_Forever` eller `_Camelot`
-    (WoW Forever, sedan 1.60.1, Interface 16001), `_Vanilla`, `_TBC`, `_Wrath`, `_Cata`,
-    `_Mists` m.fl. Spelversionen för `AllowLoadGameType` heter `forever` eller `camelot`.
-- Ett addon som bara är byggt för retail behöver bara `MyAddon.toc`.
-- Enskilda filrader kan villkoras: `StandardOnly.lua [AllowLoadGameType standard]` eller
-  `German.lua [AllowLoadTextLocale deDE]`. Sedan 12.0.7 går det också för direktiv, t.ex.
-  `## Dep: Addon_X [AllowLoadGameType classic]`.
-- Blizzards egna TOC-filer (i `Gethe/wow-ui-source`, kontrollerat i 1.60.1 och 12.1.5)
-  använder namnen `standard` (bara retail), `mainline` (familjen: retail och WoW Forever),
-  `camelot` (bara WoW Forever) och `classic`, `vanilla`, `tbc`, `wrath`, `cata`, `mists`.
-  `[ExcludeLoadGameType camelot]` hoppar över en rad i Forever.
-- Filrader kan innehålla variabler som `[Family]` (blir `Mainline` eller `Classic`),
-  `[Game]` (spelversionen, t.ex. `Standard`, eller `Camelot` i WoW Forever) och
-  `[TextLocale]` (spelets språk), t.ex. `Locales\[TextLocale].lua`.
+- Client-specific TOC files are named `MyAddon_<Suffix>.toc`. The client first picks the
+  file for the exact game version, then the file for the family and last `MyAddon.toc`.
+  - Families: `_Mainline` (retail and its variants, WoW Forever included) and `_Classic`
+    (all Classic versions).
+  - Exact game versions: `_Standard` (retail, since 12.1.5), `_Forever` or `_Camelot` (WoW
+    Forever, since 1.60.1, Interface 16001), `_Vanilla`, `_TBC`, `_Wrath`, `_Cata`,
+    `_Mists` and more. The game version for `AllowLoadGameType` is called `forever` or
+    `camelot`.
+- An addon built only for retail needs only `MyAddon.toc`.
+- Single file lines can have conditions: `StandardOnly.lua [AllowLoadGameType standard]` or
+  `German.lua [AllowLoadTextLocale deDE]`. Since 12.0.7 this also works for directives,
+  e.g. `## Dep: Addon_X [AllowLoadGameType classic]`.
+- Blizzard's own TOC files (in `Gethe/wow-ui-source`, checked in 1.60.1 and 12.1.5) use the
+  names `standard` (retail only), `mainline` (the family: retail and WoW Forever),
+  `camelot` (WoW Forever only) and `classic`, `vanilla`, `tbc`, `wrath`, `cata`, `mists`.
+  `[ExcludeLoadGameType camelot]` skips a line in Forever.
+- File lines can contain variables such as `[Family]` (becomes `Mainline` or `Classic`),
+  `[Game]` (the game version, e.g. `Standard`, or `Camelot` in WoW Forever) and
+  `[TextLocale]` (the game's language), e.g. `Locales\[TextLocale].lua`.

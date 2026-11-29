@@ -1,32 +1,32 @@
-# Blizzards addonpolicy
+# Blizzard's addon policy
 
-## Blizzards addonpolicy
+## Blizzard's addon policy
 
-Blizzards "UI Add-On Development Policy" (publicerad 2009 och fortfarande grunden)
-gäller alla addons, även sådana som bara du använder. Sammanfattning med egna ord:
+Blizzard's "UI Add-On Development Policy" (published in 2009 and still the basis) applies
+to all addons, even those only you use. A summary in our own words:
 
-1. **Gratis.** Addonet får inte kosta något: inga betalversioner, inga avgifter för
-   nedladdning eller tjänster kopplade till addonet, och ingen funktion bakom betalvägg.
-2. **Läsbar kod.** Koden får inte döljas eller göras oläslig, och ska kunna läsas av vem
-   som helst.
-3. **Ingen belastning.** Addonet får inte försämra servrarnas prestanda eller störa andra
-   spelare, t.ex. genom för mycket chatt, onödig diskanvändning eller låg bildfrekvens.
-4. **Ingen reklam.** Addonet får inte göra reklam för varor eller tjänster.
-5. **Inga donationsförfrågningar i spelet.** Sådant hör hemma på addonets webbplats eller
-   nedladdningssida.
-6. **Lämpligt innehåll.** Innehållet ska hålla sig inom åldersgränsen ESRB "T" eller
-   motsvarande.
-7. **Användarvillkoren gäller.** Addonet måste följa WoW:s Terms of Use och EULA.
-   Automatisering som spelar åt spelaren (botting) är förbjuden.
-8. **Blizzard bestämmer.** Blizzard kan stänga av vilken addonfunktion som helst.
+1. **Free.** The addon may not cost anything: no paid versions, no fees for downloads or
+   services tied to the addon, and no feature behind a paywall.
+2. **Readable code.** The code may not be hidden or made unreadable, and must be readable
+   by anyone.
+3. **No load.** The addon may not worsen the servers' performance or disturb other
+   players, e.g. through too much chat, needless disk use or a low frame rate.
+4. **No advertising.** The addon may not advertise goods or services.
+5. **No donation requests in the game.** Those belong on the addon's website or download
+   page.
+6. **Suitable content.** The content must stay within the age rating ESRB "T" or the
+   equivalent.
+7. **The terms of use apply.** The addon must follow WoW's Terms of Use and EULA.
+   Automation that plays for the player (botting) is forbidden.
+8. **Blizzard decides.** Blizzard can turn off any addon feature.
 
-Källa: tråden "UI Add-On Development Policy" på Blizzards forum
-(us.forums.blizzard.com). Frågor om policyn går till WoWUI@blizzard.com.
+Source: the thread "UI Add-On Development Policy" on Blizzard's forums
+(us.forums.blizzard.com). Questions about the policy go to WoWUI@blizzard.com.
 
-Sedan Midnight gäller dessutom att addons inte ska ge konkurrensfördelar i strid. Det
-upprätthålls tekniskt av spelet – se skillen `wow-midnight-restrictions`.
+Since Midnight, addons must also not give competitive advantages in combat. The game
+enforces that technically – see the skill `wow-midnight-restrictions`.
 
-## Publicering
+## Publishing
 
-Hur addonet publiceras på CurseForge, och CurseForges egna regler, beskrivs i skillen
-`wow-release`.
+How the addon is published on CurseForge, and CurseForge's own rules, are described in
+the skill `wow-release`.

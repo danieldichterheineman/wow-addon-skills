@@ -1,46 +1,47 @@
-# Flikar
+# Tabs
 
-## Vilken sorts flik?
+## Which kind of tab?
 
-Spelet har fyra sorters flikar. Välj den som passar fönstret, och fråga användaren om de
-har en förebild i spelet.
+The game has four kinds of tabs. Choose the one that suits the window, and ask the user
+whether they have a model in the game.
 
-| Mall | Sitter | Exempel i spelet |
+| Template | Sits | Example in the game |
 |---|---|---|
-| `PanelTabButtonTemplate` | Under fönstret, byter hela fönstrets innehåll | Handlarens Merchant/Buyback, karaktärsfönstret |
-| `PanelTopTabButtonTemplate` | Ovanpå, inuti ett fönster | Samlingarnas Items/Sets |
-| `TabSystemTemplate` + `TabSystemTopButtonTemplate` | Ovanpå, större och tydligare, med notisprick | Trollboken (retail och Forever) |
-| `LargeSideTabButtonTemplate` | Ikoner på sidan | Forevers bank |
+| `PanelTabButtonTemplate` | Below the window, switches the whole window's content | The merchant's Merchant/Buyback, the character window |
+| `PanelTopTabButtonTemplate` | On top, inside a window | The collections' Items/Sets |
+| `TabSystemTemplate` + `TabSystemTopButtonTemplate` | On top, bigger and clearer, with a notification dot | The spellbook (retail and Forever) |
+| `LargeSideTabButtonTemplate` | Icons on the side | Forever's bank |
 
-Rekommendera `TabSystemTemplate` när användaren vill ha "stora och tydliga" flikar. Den
-har inbyggt stöd för lika breda flikar, ljud, tooltips, avstängda flikar och en notisprick.
+Recommend `TabSystemTemplate` when the user wants "big and clear" tabs. It has built-in
+support for equally wide tabs, sounds, tooltips, disabled tabs and a notification dot.
 
 ## TabSystemTemplate
 
-Källa: `Blizzard_SharedXML/Shared/TabSystem/TabSystemTemplates.lua` och `.xml`
-(samma i retail 12.1.5 och Forever 1.60.1; Forever har dessutom fyrkantiga ikonflikar).
+Source: `Blizzard_SharedXML/Shared/TabSystem/TabSystemTemplates.lua` and `.xml` (the same
+in retail 12.1.5 and Forever 1.60.1; Forever also has square icon tabs).
 
 ```lua
--- Tabs.lua – flikarna Bags och Sets ovanpå väskfönstret.
+-- Tabs.lua – the tabs Bags and Sets on top of the bag window.
 local addonName, ns = ...
 local L = ns.L
 
-local TAB_WIDTH = 90 -- alla flikar lika breda
+local TAB_WIDTH = 90 -- all tabs equally wide
 
 local function createTabs(parent, onSelect)
     local tabSystem = CreateFrame("Frame", nil, parent, "TabSystemTemplate")
-    -- Mallens OnLoad skapar knapppoolen med self.tabTemplate, men en ram som skapas i Lua
-    -- har inget tabTemplate då. Sätt mallen och skapa poolen själv, direkt efteråt.
+    -- The template's OnLoad creates the button pool with self.tabTemplate, but a frame
+    -- created in Lua has no tabTemplate then. Set the template and create the pool yourself,
+    -- right afterwards.
     tabSystem.tabTemplate = "TabSystemTopButtonTemplate"
     tabSystem.tabPool = CreateFramePool("BUTTON", tabSystem, tabSystem.tabTemplate)
     tabSystem.minTabWidth, tabSystem.maxTabWidth = TAB_WIDTH, TAB_WIDTH
     tabSystem.spacing = 2
     tabSystem.tabSelectSound = SOUNDKIT.IG_CHARACTER_INFO_TAB
 
-    -- Flikarna hänger ovanpå föräldern: nederkanten 2 enheter in i fönstrets kant.
+    -- The tabs hang on top of the parent: the bottom edge 2 units into the window's border.
     tabSystem:SetPoint("BOTTOMLEFT", parent, "TOPLEFT", 62, -2)
 
-    -- Anropas när spelaren klickar. Returnera true om du själv markerar fliken.
+    -- Called when the player clicks. Return true if you mark the tab yourself.
     tabSystem:SetTabSelectedCallback(function(tabID)
         onSelect(tabID)
         return true
@@ -49,10 +50,10 @@ local function createTabs(parent, onSelect)
     for _, label in ipairs({ L["Bags"], L["Sets"] }) do
         local tabID = tabSystem:AddTab(label)
         local tab = tabSystem:GetTabButton(tabID)
-        -- Större text än mallens standard (GameFontNormalSmall), som i trollboken.
+        -- Bigger text than the template's default (GameFontNormalSmall), as in the spellbook.
         tab.selectedFontObject, tab.unselectedFontObject = GameFontHighlight, GameFontNormal
-        -- Den valda fliken är avstängd och visar texten i knappens "disabled"-stil.
-        -- Utan den här raden blir den valda flikens text mindre än de andras.
+        -- The selected tab is disabled and shows its text in the button's "disabled" style.
+        -- Without this line the selected tab's text becomes smaller than the others'.
         tab:SetDisabledFontObject(GameFontHighlight)
         tab:UpdateTabWidth()
     end
@@ -61,58 +62,59 @@ local function createTabs(parent, onSelect)
 end
 ```
 
-### Metoder
+### Methods
 
-| Metod | Gör |
+| Method | Does |
 |---|---|
-| `tabSystem:AddTab(text)` | Lägger till en flik och returnerar dess nummer (1, 2, …) |
-| `tabSystem:GetTabButton(tabID)` | Flikens knapp, för typsnitt, tooltip och egna skript |
-| `tabSystem:SetTabSelectedCallback(func)` | `func(tabID, isUserAction)`; returnera `true` för att själv markera fliken |
-| `tabSystem:SetTabVisuallySelected(tabID)` | Markerar en flik utan att anropa funktionen ovan |
-| `tabSystem:SetTabNotification(tabID, true/false)` | Visar eller döljer spelets notisprick på fliken |
-| `tabSystem:SetTabEnabled(tabID, enabled, reason)` | Stänger av en flik, med en förklaring i tooltipen |
-| `tabSystem:SetTabShown(tabID, shown)` | Döljer en flik |
-| `tab:SetTooltipText(text)` | Tooltip på en flik |
+| `tabSystem:AddTab(text)` | Adds a tab and returns its number (1, 2, …) |
+| `tabSystem:GetTabButton(tabID)` | The tab's button, for fonts, tooltip and own scripts |
+| `tabSystem:SetTabSelectedCallback(func)` | `func(tabID, isUserAction)`; return `true` to mark the tab yourself |
+| `tabSystem:SetTabVisuallySelected(tabID)` | Marks a tab without calling the function above |
+| `tabSystem:SetTabNotification(tabID, true/false)` | Shows or hides the game's notification dot on the tab |
+| `tabSystem:SetTabEnabled(tabID, enabled, reason)` | Disables a tab, with an explanation in the tooltip |
+| `tabSystem:SetTabShown(tabID, shown)` | Hides a tab |
+| `tab:SetTooltipText(text)` | A tooltip on a tab |
 
-### Bra att veta
+### Good to know
 
-- **Notispricken** sitter ovanför fliken när `isTabOnTop` är sant
-  (`TabSystemTopButtonTemplate`), annars under. Använd den sparsamt, för något som spelaren
-  bör titta på, t.ex. "ett set saknar en sak". Uppdatera den när datan ändras, inte bara
-  när fliken öppnas.
-- **Den valda fliken är högre** än de andra i spelets mall. Vill användaren att alla
-  flikar alltid är lika stora: lika `minTabWidth` och `maxTabWidth` ger samma bredd, och
-  höjden följer mallen.
-- **Byt flik när man drar något över den**, som spelets egna flikar:
-  `tab:HookScript("OnEnter", function() if GetCursorInfo() then visaFliken() end end)`.
-- **Öppna alltid på första fliken** om användaren inte vill annat:
-  `parent:HookScript("OnHide", function() visaFörstaFliken() end)`.
-- **Flikar på spelets eget fönster** (som i Tidy Pack) hänger ovanför fönstrets kant. Lägg
-  dem till höger om fönstrets porträtt eller ikon, och kontrollera med en skärmbild att de
-  inte täcker titeln.
-- **Handkontroll**: flikarna är vanliga knappar. Prova att markören når dem. Se nästa
-  avsnitt.
+- **The notification dot** sits above the tab when `isTabOnTop` is true
+  (`TabSystemTopButtonTemplate`), otherwise below. Use it sparingly, for something the
+  player should look at, e.g. "a set is missing an item". Update it when the data changes,
+  not only when the tab is opened.
+- **The selected tab is taller** than the others in the game's template. If the user wants
+  all tabs always the same size: equal `minTabWidth` and `maxTabWidth` give the same width,
+  and the height follows the template.
+- **Switch tab when something is dragged over it**, like the game's own tabs:
+  `tab:HookScript("OnEnter", function() if GetCursorInfo() then showTheTab() end end)`.
+- **Always open on the first tab** unless the user wants otherwise:
+  `parent:HookScript("OnHide", function() showFirstTab() end)`.
+- **Tabs on the game's own window** (as in Tidy Pack) hang above the window's edge. Put
+  them to the right of the window's portrait or icon, and check with a screenshot that
+  they do not cover the title.
+- **Controller**: the tabs are ordinary buttons. Try that the cursor reaches them. See the
+  next section.
 
-## Handkontroll: flikar och D-pad (WoW Forever)
+## Controller: tabs and D-pad (WoW Forever)
 
-Från Tidy Pack 1.3.0 (2026-11-28, bygge 1.60.1.71139). Reglerna bakom står i
+From Tidy Pack 1.3.0 (2026-11-28, build 1.60.1.71139). The rules behind it are in
 `../../wow-combat-and-taint/references/gamepad-cursor.md`.
 
-### Flikar som byter under markören
+### Tabs that switch under the cursor
 
-Med handkontroll har addonets egna knappar inget A (spelets bindningar gäller bara spelets
-rutor), så en flik byts bäst när markören flyttas till den: haka på
-`SmartNavigation:SelectButton` och byt vy en bildruta senare, med flikens ljud.
+With a controller the addon's own buttons have no A (the game's bindings apply only to the
+game's slots), so a tab is best switched when the cursor moves to it: hook
+`SmartNavigation:SelectButton` and switch the view one frame later, with the tab's sound.
 
-Fällan: spelets `TabSystemButtonArtMixin:SetTabSelected` stänger av den valda fliken
-(`SetEnabled(false)`) och sätter på de andra, och knappen under markören får aldrig stängas
-av eller på. Dela därför upp valet:
+The trap: the game's `TabSystemButtonArtMixin:SetTabSelected` disables the selected tab
+(`SetEnabled(false)`) and enables the others, and the button under the cursor must never be
+disabled or enabled. So split the selection:
 
-- Medan markören står på en flik: rita bara om flikarnas utseende, utan `SetEnabled`.
-- När markören har lämnat flikarna: gör spelets vanliga val (`SetTabVisuallySelected`).
+- While the cursor stands on a tab: redraw only the tabs' look, without `SetEnabled`.
+- When the cursor has left the tabs: make the game's ordinary selection
+  (`SetTabVisuallySelected`).
 
 ```lua
--- Ritar flikraden som om tabID vore vald – samma som spelets SetTabSelected, men utan SetEnabled.
+-- Draws the tab row as if tabID were selected – like the game's SetTabSelected, but without SetEnabled.
 local function drawTabs(tabSystem, count, tabID)
     for id = 1, count do
         local tab = tabSystem:GetTabButton(id)
@@ -125,52 +127,55 @@ local function drawTabs(tabSystem, count, tabID)
         tab.RightActive:SetShown(selected)
         local font = selected and tab.selectedFontObject or tab.unselectedFontObject
         tab:SetNormalFontObject(font)
-        tab:SetDisabledFontObject(font) -- den förra fliken är fortfarande avstängd
+        tab:SetDisabledFontObject(font) -- the previous tab is still disabled
         tab.Text:SetPoint("CENTER", tab, "CENTER", 0, tab:GetTextYOffset(selected))
     end
 end
 ```
 
-Utan `drawTabs` stod den förra fliken kvar som gul medan den nya visades [spelet 2026-11-28].
-Med `drawTabs` byter färgen direkt [spelet 2026-11-28, efter `/reload`]. Fyrkantiga flikar (`squareMode`) har andra texturer –
-läs `SetTabSelected` i `TabSystemTemplates.lua`.
+Without `drawTabs` the previous tab stayed yellow while the new one was shown [game
+2026-11-28]. With `drawTabs` the color changes at once [game 2026-11-28, after `/reload`].
+Square tabs (`squareMode`) have other textures – read `SetTabSelected` in
+`TabSystemTemplates.lua`.
 
-### D-pad i rader
+### D-pad in rows
 
-Spelets fria styrning väljer den närmaste knappen inom 45° från riktningen
-(`DEFAULT_DIRECTION_BUFFER` i `SmartNavigation.lua`). I ett vanligt rutnät fungerar det, men
-med grupper sida vid sida och rader av olika längd hoppade markören snett, upp en rad, över
-en rad eller ingenstans [spelet, Tidy Pack 2026-11-28]. Lös det med spelets egna hopp
-(`SmartNavigation_AddJumpNavigationOverride`, som spelets questlista och brevlåda också
-använder):
+The game's free navigation picks the nearest button within 45° of the direction
+(`DEFAULT_DIRECTION_BUFFER` in `SmartNavigation.lua`). In an ordinary grid that works, but
+with groups side by side and rows of different length the cursor jumped diagonally, up a
+row, over a row or nowhere [game, Tidy Pack 2026-11-28]. Solve it with the game's own jumps
+(`SmartNavigation_AddJumpNavigationOverride`, which the game's quest list and mailbox also
+use):
 
-- Höger/vänster: nästa/föregående ruta i raden, sedan vidare till nästa/föregående rad.
-  `true` som mål betyder "gör ingenting" (spelets `SmartNavigation_AddIgnoreInputNavigationOverride`)
-  – för höger på sista rutan och vänster på första.
-- Ned/upp: raden direkt under/över, rutan närmast i sidled.
-- Upp från översta raden och ned från nedersta: `SmartNavigation_ClearJumpNavigationOverridesInDirection`,
-  så att den fria styrningen når flikar, knappar i huvudet och raden längst ned.
-- Enstaka hopp som den fria styrningen missar läggs till för hand (Tidy Pack: höger från
-  sista fliken till kugghjulet, ned från en flik till första rutan).
+- Right/left: the next/previous slot in the row, then on to the next/previous row. `true`
+  as the target means "do nothing" (the game's
+  `SmartNavigation_AddIgnoreInputNavigationOverride`) – for right on the last slot and left
+  on the first.
+- Down/up: the row right below/above, the slot nearest sideways.
+- Up from the top row and down from the bottom row:
+  `SmartNavigation_ClearJumpNavigationOverridesInDirection`, so that the free navigation
+  reaches tabs, buttons in the header and the bottom row.
+- Single jumps that the free navigation misses are added by hand (Tidy Pack: right from
+  the last tab to the gear, down from a tab to the first slot).
 
 ```lua
--- rows = { { knapp, knapp, … }, … } uppifrån och ned, efter varje utläggning. Bara utanför strid.
-local sent = setmetatable({}, { __mode = "k" }) -- det som redan skickats, per knapp
+-- rows = { { button, button, … }, … } top to bottom, after every layout. Only outside combat.
+local sent = setmetatable({}, { __mode = "k" }) -- what has already been sent, per button
 
-local function send(button, dirKey, wanted) -- wanted: en knapp, true (ingenting) eller nil (fri styrning)
+local function send(button, dirKey, wanted) -- wanted: a button, true (nothing) or nil (free navigation)
     sent[button] = sent[button] or {}
     if sent[button][dirKey] == wanted then
-        return -- varje ändring är ett anrop till spelet; skicka bara det som ändrats
+        return -- every change is a call to the game; send only what changed
     end
     local direction = SMART_NAV_INPUT_DIRECTION[dirKey:upper()]
     if wanted == nil then
         SmartNavigation_ClearJumpNavigationOverridesInDirection(button, direction)
     else
-        SmartNavigation_AddJumpNavigationOverride(button, direction, wanted) -- aldrig en funktion
+        SmartNavigation_AddJumpNavigationOverride(button, direction, wanted) -- never a function
     end
     sent[button][dirKey] = wanted
 end
 ```
 
-Räkna ut ned/upp med rutornas mitt (`GetCenter`). Efter en utläggning i strid gäller de gamla
-raderna tills striden är slut. Provat med handkontroll i Tidy Pack 1.3.0 [spelet 2026-11-28].
+Work out down/up with the slots' centers (`GetCenter`). After a layout in combat the old
+rows apply until combat ends. Tried with a controller in Tidy Pack 1.3.0 [game 2026-11-28].

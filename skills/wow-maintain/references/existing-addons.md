@@ -1,126 +1,126 @@
-# Bygga om ett befintligt addon
+# Rebuilding an existing addon
 
-Användaren har hittat ett addon – på CurseForge, GitHub eller någon annanstans – och vill
-ändra det, rädda det efter en patch, eller göra en egen version. Följ stegen i ordning.
+The user has found an addon – on CurseForge, GitHub or somewhere else – and wants to
+change it, rescue it after a patch, or make an own version. Follow the steps in order.
 
-## 1. Ta reda på licensen först
+## 1. Find out the license first
 
-Licensen avgör vad användaren får göra med sin version:
+The license decides what the user may do with their version:
 
-| Licens | För eget bruk | Dela eller publicera |
+| License | For own use | Share or publish |
 |---|---|---|
-| MIT, BSD | Ja | Ja – behåll licensfilen och upphovspersonens namn |
-| GPL | Ja | Ja – den nya versionen måste också vara GPL, med licensen kvar |
-| Apache 2.0 | Ja | Ja – behåll licensen och eventuell NOTICE-fil, och skriv att filerna är ändrade |
-| All Rights Reserved, eller ingen licens alls | Brukar inte vara något problem | Nej, inte utan upphovspersonens tillstånd |
+| MIT, BSD | Yes | Yes – keep the license file and the author's name |
+| GPL | Yes | Yes – the new version must also be GPL, with the license kept |
+| Apache 2.0 | Yes | Yes – keep the license and any NOTICE file, and state that the files are changed |
+| All Rights Reserved, or no license at all | Usually not a problem | No, not without the author's permission |
 
-Licensen står i en `LICENSE`-fil i addonet, i sidorutan på CurseForge-sidan, eller i
-README. Står den inte någonstans gäller "All Rights Reserved". Ge ingen juridisk
-rådgivning – säg vad licensen säger och föreslå att användaren frågar upphovspersonen om
-något är oklart.
+The license is in a `LICENSE` file in the addon, in the sidebar on the CurseForge page, or
+in the README. If it is nowhere, "All Rights Reserved" applies. Give no legal advice – say
+what the license says and suggest that the user asks the author if something is unclear.
 
-**Bästa vägen är ofta att hjälpa originalet.** Är addonet på GitHub och fortfarande
-underhållet, kan rättningen skickas till upphovspersonen som en felrapport eller en
-pull request. Då får alla spelare den. Förbered den gärna, men låt användaren bestämma
-och skicka den själv.
+**The best way is often to help the original.** If the addon is on GitHub and still
+maintained, the fix can be sent to the author as a bug report or a pull request. Then all
+players get it. Feel free to prepare it, but let the user decide and send it themselves.
 
-## 2. Hämta addonet
+## 2. Get the addon
 
-- **Ta den färdiga zip-filen**: knappen Download på CurseForge (kräver inte
-  CurseForge-appen), eller en release på GitHub. Källkoden direkt från ett GitHub-repo
-  saknar ofta delar: bibliotek som hämtas först när paketet byggs (`externals` i
-  `.pkgmeta`), och platshållare som `@project-version@` som inte är ersatta. Använd den
-  bara om du bygger med BigWigs packager (se `../wow-release/references/automation.md`).
-- **Ett paket kan innehålla flera mappar**, t.ex. ett huvudaddon och moduler. Alla
-  mappar är egna addons och följer samma regler.
-- **Packa upp** i en egen projektmapp, och gör en första commit med git innan något
-  ändras (fråga först). Då går det alltid att se exakt vad som är ändrat jämfört med
-  originalet, och att ta in nya versioner av originalet senare.
+- **Take the finished zip file**: the Download button on CurseForge (does not need the
+  CurseForge app), or a release on GitHub. The source code straight from a GitHub
+  repository often lacks parts: libraries fetched only when the package is built
+  (`externals` in `.pkgmeta`), and placeholders such as `@project-version@` that are not
+  replaced. Use it only if you build with the BigWigs packager (see
+  `../../wow-release/references/automation.md`).
+- **A package can contain several folders**, e.g. a main addon and modules. All folders
+  are separate addons and follow the same rules.
+- **Unpack** into an own project folder, and make a first commit with git before anything
+  is changed (ask first). Then you can always see exactly what was changed compared with
+  the original, and take in new versions of the original later.
 
-## 3. Kartlägg addonet
+## 3. Map the addon
 
-1. Skriv en `AGENTS.md` enligt steg 1 i `SKILL.md`: syfte, funktioner, filer, sparad
-   data, events, kommandon – och licensen, upphovspersonen och var addonet kom ifrån.
-2. Kör `wow-check` med `--apis` och `--names`:
-   - `--apis` visar vilka API:er addonet använder.
-   - `--names` visar alla namn som addonet gör globala: mappen, TOC-filen, sparade
-     inställningar, slash-kommandon, globala funktioner, namngivna ramar,
-     addonmeddelanden och projekt-id på webbplatserna.
-3. Varningar om globala variabler är vanliga i andras addons. Rätta dem bara i kod som
-   ändras ändå – och döp om dem i en egen kopia (steg 5B).
-4. Kontrollera `## Interface:` och vad som har hänt sedan dess, enligt
-   `patch-update.md`. Addons från före Midnight (12.0) som bygger på stridsinformation
-   kan vara omöjliga att få att fungera – klassa funktionerna ✅/⚠️/⛔ innan arbetet
-   börjar, och säg det till användaren direkt.
-5. I ett stort addon: hitta rätt ställe innan du läser allt. `/fstack` i spelet visar
-   namnet på ramen under muspekaren, och namnet går att söka efter i koden.
+1. Write an `AGENTS.md` as in step 1 of `SKILL.md`: purpose, features, files, saved data,
+   events, commands – and the license, the author and where the addon came from.
+2. Run `wow-check` with `--apis` and `--names`:
+   - `--apis` shows which APIs the addon uses.
+   - `--names` shows all names the addon makes global: the folder, the TOC file, saved
+     settings, slash commands, global functions, named frames, addon messages and project
+     ids on the websites.
+3. Warnings about global variables are common in other people's addons. Fix them only in
+   code that changes anyway – and rename them in an own copy (step 5B).
+4. Check `## Interface:` and what has happened since, as described in `patch-update.md`.
+   Addons from before Midnight (12.0) that rely on combat information may be impossible to
+   make work – rate the features ✅/⚠️/⛔ before the work starts, and tell the user at once.
+5. In a big addon: find the right place before you read everything. `/fstack` in the game
+   shows the name of the frame under the mouse pointer, and the name can be searched for in
+   the code.
 
-## 4. Välj sätt
+## 4. Choose an approach
 
-| Användaren vill | Rekommendera |
+| The user wants to | Recommend |
 |---|---|
-| Ändra något litet, bara för sig själv | **A. Ändra direkt** |
-| Ändra mycket, rädda ett övergivet addon, eller publicera en egen version | **B. En egen kopia med nytt namn** |
-| Lägga till eller ändra något, medan originalet fortsätter att uppdateras | **C. Ett tilläggsaddon** – om originalet går att påverka utifrån |
+| Change something small, only for themselves | **A. Change it directly** |
+| Change a lot, rescue an abandoned addon, or publish an own version | **B. An own copy with a new name** |
+| Add or change something while the original keeps being updated | **C. An add-on addon** – if the original can be influenced from outside |
 
-Förklara valet med en mening och vänta på ett ja.
+Explain the choice in one sentence and wait for a yes.
 
-## 5A. Ändra direkt
+## 5A. Change it directly
 
-- Ändra i addonets egna filer, och skriv varje ändring i `AGENTS.md`.
-- **Varning till användaren**: nästa uppdatering av originalet (t.ex. i
-  CurseForge-appen) ersätter filerna, och ändringarna försvinner. Med git går det att
-  göra om dem: ta in den nya versionen och lägg tillbaka ändringarna.
-- Ska ändringen publiceras: välj B i stället.
+- Change the addon's own files, and write every change in `AGENTS.md`.
+- **Warning to the user**: the next update of the original (e.g. in the CurseForge app)
+  replaces the files, and the changes disappear. With git they can be redone: take in the
+  new version and put the changes back.
+- If the change is to be published: choose B instead.
 
-## 5B. En egen kopia med nytt namn
+## 5B. An own copy with a new name
 
-Döp om allt som `--names` listar, så att kopian kan finnas bredvid originalet utan att de
-krockar:
+Rename everything `--names` lists, so that the copy can sit next to the original without
+clashing:
 
-| Del | Gör så här |
+| Part | Do this |
 |---|---|
-| Mappen och TOC-filen | Nytt namn, samma på båda (t.ex. `BagCounterPlus/BagCounterPlus.toc`). Namnregler: `../wow-new-addon/references/interview.md`. |
-| `## Title` och `## Notes` | Nytt namn, och nämn originalet i Notes |
-| `## Author` | Behåll upphovspersonen och lägg till användaren, t.ex. `Ana (original), Daniel` |
-| `## Version` | Börja om, t.ex. `1.0.0` |
-| `## X-Curse-Project-ID`, `## X-Wago-ID`, `## X-WoWI-ID` | **Ta bort.** Annars försöker paketeringen ladda upp till originalets projekt. |
-| SavedVariables | Nytt namn i TOC-filen och i koden. Vill användaren ta med sina gamla inställningar: läs originalets variabel en gång vid `ADDON_LOADED` om den finns, och kopiera över. |
-| Slash-kommandon | Nya `SLASH_<NAMN>1`, ny nyckel i `SlashCmdList` och ett nytt kommando |
-| Globala funktioner och variabler | Nytt prefix. Ännu bättre: gör dem lokala eller lägg dem i `ns`. |
-| Namngivna ramar (i Lua och XML) | Nytt prefix |
-| Addonmeddelanden (`RegisterAddonMessagePrefix`) | Nytt prefix, så att kopian inte pratar med originalet |
-| `Bindings.xml` | Nya namn i `BINDING_HEADER_*` och `BINDING_NAME_*` |
-| Licens och tack | Behåll licensfilen. Skriv i README vem som gjorde originalet, med länk, och vad som är ändrat. |
+| The folder and the TOC file | A new name, the same on both (e.g. `BagCounterPlus/BagCounterPlus.toc`). Naming rules: `../../wow-new-addon/references/interview.md`. |
+| `## Title` and `## Notes` | A new name, and mention the original in Notes |
+| `## Author` | Keep the author and add the user, e.g. `Ana (original), Sam` |
+| `## Version` | Start over, e.g. `1.0.0` |
+| `## X-Curse-Project-ID`, `## X-Wago-ID`, `## X-WoWI-ID` | **Remove.** Otherwise the packaging tries to upload to the original's project. |
+| SavedVariables | A new name in the TOC file and in the code. If the user wants to keep their old settings: read the original's variable once at `ADDON_LOADED` if it exists, and copy it over. |
+| Slash commands | New `SLASH_<NAME>1`, a new key in `SlashCmdList` and a new command |
+| Global functions and variables | A new prefix. Even better: make them local or put them in `ns`. |
+| Named frames (in Lua and XML) | A new prefix |
+| Addon messages (`RegisterAddonMessagePrefix`) | A new prefix, so that the copy does not talk to the original |
+| `Bindings.xml` | New names in `BINDING_HEADER_*` and `BINDING_NAME_*` |
+| License and thanks | Keep the license file. Write in the README who made the original, with a link, and what is changed. |
 
-Bibliotek i `Libs/` (t.ex. LibStub och Ace3) döps inte om – de är byggda för att flera
-addons ska kunna ha dem samtidigt.
+Libraries in `Libs/` (e.g. LibStub and Ace3) are not renamed – they are built so that
+several addons can have them at the same time.
 
-Kör `wow-check` igen. Säg sedan till användaren att stänga av originalet i addonlistan
-medan kopian provas.
+Run `wow-check` again. Then tell the user to turn off the original in the addon list while
+the copy is tried.
 
-Publicering av kopian följer `wow-release`, med CurseForges regler för forks i
-`../wow-release/references/curseforge.md`: licensen måste tillåta det, originalet ska
-krediteras och länkas, ändringarna ska beskrivas, och en kopia utan ändringar får inte
-laddas upp.
+Publishing the copy follows `wow-release`, with CurseForge's rules for forks in
+`../../wow-release/references/curseforge.md`: the license must allow it, the original must
+be credited and linked, the changes must be described, and a copy without changes may not
+be uploaded.
 
-## 5C. Ett tilläggsaddon
+## 5C. An add-on addon
 
-Ett eget, litet addon som laddas efter originalet och ändrar det utifrån. Originalet
-uppdateras som vanligt.
+An own, small addon that loads after the original and changes it from outside. The
+original is updated as usual.
 
-1. Skapa tilläggsaddonet med skillen `wow-new-addon`, och lägg till
-   `## Dependencies: <Originalets mappnamn>` i dess TOC-fil. Då laddas originalet först,
-   och tillägget laddas inte alls om originalet saknas.
-2. Påverka originalet med något av följande, i den här ordningen:
-   - **Originalets eget API**, om det har ett (läs dess dokumentation eller kod).
-   - **`hooksecurefunc`** på originalets globala funktioner, eller på metoder i tabeller
-     som originalet gör globala: `hooksecurefunc(OriginalAddon, "Update", function(self) ... end)`.
-     Koden körs efter originalets funktion, utan att ersätta den.
-   - **Originalets namngivna ramar**, när originalet har laddats.
-   - **Originalets privata tabell**: bara om originalets TOC-fil har
-     `## AllowAddOnTableAccess: 1`, via `C_AddOns.GetAddOnLocalTable`. Verifiera med
+1. Create the add-on addon with the skill `wow-new-addon`, and add
+   `## Dependencies: <the original's folder name>` to its TOC file. Then the original is
+   loaded first, and the add-on is not loaded at all if the original is missing.
+2. Influence the original with one of the following, in this order:
+   - **The original's own API**, if it has one (read its documentation or code).
+   - **`hooksecurefunc`** on the original's global functions, or on methods in tables the
+     original makes global:
+     `hooksecurefunc(OriginalAddon, "Update", function(self) ... end)`. The code runs
+     after the original's function, without replacing it.
+   - **The original's named frames**, once the original has loaded.
+   - **The original's private table**: only if the original's TOC file has
+     `## AllowAddOnTableAccess: 1`, through `C_AddOns.GetAddOnLocalTable`. Verify with
      `wow-api-lookup`.
-3. Det som är `local` i originalet går inte att nå. Kräver ändringen det: välj B.
-4. Tillägget beror på hur originalet ser ut inuti. Skriv i `AGENTS.md` vilken version av
-   originalet det är provat med, och prova igen när originalet uppdateras.
+3. What is `local` in the original cannot be reached. If the change needs it: choose B.
+4. The add-on depends on how the original looks inside. Write in `AGENTS.md` which version
+   of the original it has been tried with, and try again when the original is updated.

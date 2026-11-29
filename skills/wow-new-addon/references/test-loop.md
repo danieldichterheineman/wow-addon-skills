@@ -1,78 +1,82 @@
-# Testa snabbt i spelet
+# Testing quickly in the game
 
-Det exakta utseendet syns bara i spelet, men varje test tar bara några sekunder. Sätt upp
-det här en gång, och använd det sedan efter varje ändring – för nya addons (steg 7 i
-`SKILL.md`) och i `wow-maintain`.
+The exact look only shows in the game, but every test takes only a few seconds. Set this
+up once, and then use it after every change – for new addons (step 7 in `SKILL.md`) and in
+`wow-maintain`.
 
-## En gång: förbered
+## Once: prepare
 
-1. **Länka projektmappen** till spelets `Interface/AddOns/` (se steg 7 i `SKILL.md`). Då
-   läser spelet filerna direkt från projektet – inget behöver kopieras eller byggas.
-   Packar användaren eller en testare upp en zip-fil av addonet i `AddOns` ersätter mappen
-   länken, och ändringar syns inte längre: flytta undan mappen, länka igen och kontrollera
-   med `ls -la` att raden har `->`. Visar `git status` att alla filer ändrats efter länkningen
-   är det bara filrättigheterna: `git config core.fileMode false` i projektet.
-2. **Fönsterläge**: be användaren ställa spelet i fönsterläge (Display Mode i spelets
-   grafikinställningar), så att det går att växla snabbt mellan spelet och dig.
-3. **Felmeddelanden**: `/console scriptErrors 1` i chatten. Rekommendera också addonen
-   BugSack och BugGrabber, som samlar alla fel med kopierbar text.
-4. **En lugn plats**, t.ex. ett värdshus. För test i strid finns träningsdockor i
-   huvudstäderna.
+1. **Link the project folder** into the game's `Interface/AddOns/` (see step 7 in
+   `SKILL.md`). Then the game reads the files straight from the project – nothing needs to
+   be copied or built. If the user or a tester unpacks a zip file of the addon into
+   `AddOns`, the folder replaces the link and changes no longer show: move the folder
+   away, link again and check with `ls -la` that the line has `->`. If `git status` shows
+   every file as changed after linking, it is only the file permissions:
+   `git config core.fileMode false` in the project.
+2. **Windowed mode**: ask the user to put the game in windowed mode (Display Mode in the
+   game's graphics settings), so that it is quick to switch between the game and you.
+3. **Error messages**: `/console scriptErrors 1` in the chat. Also recommend the addons
+   BugSack and BugGrabber, which collect all errors with copyable text.
+4. **A quiet place**, e.g. an inn. For tests in combat there are training dummies in the
+   capitals.
 
-## Varje ändring: fem steg
+## Every change: five steps
 
-1. **Berätta vad användaren ska titta efter**, t.ex. "fönstret ska ligga under
-   minikartan och visa 17".
-2. **`/reload`** i chatten. Spelet läser in alla addons på nytt på några sekunder. Nya
-   Lua-filer kommer med, men en ny eller omdöpt TOC-fil kräver att spelet startas om.
-3. **Skärmbild**: be användaren ta en bild och klistra in den i chatten. I spelet sparar
-   tangenten Print Screen bilden i spelmappens `Screenshots`, och på en Mac fungerar också
-   Cmd+Skift+4. Kan användaren inte skicka en bild, be dem beskriva vad de ser.
-4. **Jämför** bilden med skissen (`.design/sketch.html`) och med testlistan:
-   - Ligger det på rätt ställe, och täcker det inget viktigt i spelets gränssnitt?
-   - Går texten att läsa, och får den plats, utan att klippas av?
-   - Stämmer färger och värden?
-   - Kom det några felmeddelanden?
-5. **Justera och upprepa.** Uppdatera skissen om utseendet ändrades.
+1. **Say what the user should look for**, e.g. "the window should be under the minimap and
+   show 17".
+2. **`/reload`** in the chat. The game reloads all addons in a few seconds. New Lua files
+   come along, but a new or renamed TOC file needs the game to be restarted.
+3. **Screenshot**: ask the user to take a picture and paste it into the chat. In the game
+   the Print Screen key saves the picture in the game folder's `Screenshots`, and on a Mac
+   Cmd+Shift+4 also works. If the user cannot send a picture, ask them to describe what
+   they see.
+4. **Compare** the picture with the sketch (`.design/sketch.html`) and with the test list:
+   - Is it in the right place, and does it cover nothing important in the game's
+     interface?
+   - Is the text readable, and does it fit without being cut off?
+   - Do colors and values match?
+   - Were there any error messages?
+5. **Adjust and repeat.** Update the sketch if the look changed.
 
-## Justera utan att ändra filer
+## Adjusting without changing files
 
-- **Reglage i addonet**: har addonet ett fönster från `Window.lua.template` kan
-  användaren dra det med musen och ändra storlek och låsning på inställningssidan. Det
-  syns direkt, utan `/reload`. `/<kommando> reset` lägger tillbaka fönstret i mitten.
-- **`/run`** kör en rad Lua direkt i chatten, utanför strid. Bra för att prova innan
-  koden ändras, t.ex. `/run BagCounterWindow:SetScale(1.3)` eller
-  `/run BagCounterWindow:SetSize(300, 160)`. Det försvinner vid nästa `/reload` – skriv in
-  det som blev bra i koden.
-- **Spelets egna verktyg**:
+- **Sliders in the addon**: if the addon has a window from `Window.lua.template`, the user
+  can drag it with the mouse and change size and locking on the options page. It shows at
+  once, without `/reload`. `/<command> reset` puts the window back in the middle.
+- **`/run`** runs a line of Lua directly in the chat, outside combat. Good for trying
+  before the code is changed, e.g. `/run BagCounterWindow:SetScale(1.3)` or
+  `/run BagCounterWindow:SetSize(300, 160)`. It disappears at the next `/reload` – write
+  what turned out well into the code.
+- **The game's own tools**:
 
-  | Kommando | Visar |
+  | Command | Shows |
   |---|---|
-  | `/fstack` | Namnen på ramarna under muspekaren. Därför har addonets fönster ett namn. |
-  | `/tinspect <namn>` | En ram eller tabell i ett fönster att bläddra i, t.ex. `/tinspect BagCounterDB` |
-  | `/dump <uttryck>` | Ett värde i chatten, t.ex. `/dump BagCounterWindow:GetPoint()` |
-  | `/etrace` | Events medan de inträffar |
+  | `/fstack` | The names of the frames under the mouse pointer. That is why the addon's window has a name. |
+  | `/tinspect <name>` | A frame or table in a window to browse, e.g. `/tinspect BagCounterDB` |
+  | `/dump <expression>` | A value in the chat, e.g. `/dump BagCounterWindow:GetPoint()` |
+  | `/etrace` | Events as they happen |
 
-- **Addons för utvecklare** (valfria, från CurseForge): WowLua (skriv och kör Lua i
-  spelet), DevTool (titta i tabeller och events) och Toolbox (konsol, API-bläddrare och en
-  bläddrare för spelets bilder).
+- **Addons for developers** (optional, from CurseForge): WowLua (write and run Lua in the
+  game), DevTool (look into tables and events) and Toolbox (console, API browser and a
+  browser for the game's images).
 
-## Prova olika lägen
+## Try different situations
 
-- **Annan gränssnittsskala** (UI Scale i spelets inställningar) och fönsterstorlek – så att
-  addonet fungerar för fler än användaren.
-- **I strid**, för allt som är ⚠️: mot en träningsdocka.
-- **Restriktionerna** utan strid, med testlägena i skillen `wow-midnight-restrictions`.
-- **Med andra addons avstängda**, om något beter sig konstigt – för att utesluta krockar.
-- **Direkt efter inloggning och `/reload`**, innan något öppnats: kod som bygger på något
-  som räknats ut tidigare (en höjd, en lista) kan stanna första gången.
-- **Olika sorters karaktärer**: en med specialväska (koger, ammunitionspåse, själsväska eller
-  yrkesväska), en utan och en ny på nivå 1. Ett fel som bara drabbar vissa karaktärer syns
-  inte på en testkaraktär.
-- **Mus och handkontroll**, om addonet ska fungera med båda.
-- **Spelets egna loggar**: finns spelet på datorn, läs konsolloggen själv
-  (`../../wow-maintain/references/bug-reports.md`, avsnitt 4).
-- **Ny installation**: med SavedVariables-filen bortflyttad (se
-  `../wow-maintain/references/saved-data.md`), så att standardvärdena blir rätt.
+- **Another interface scale** (UI Scale in the game's settings) and window size – so that
+  the addon works for more people than the user.
+- **In combat**, for everything that is ⚠️: against a training dummy.
+- **The restrictions** without combat, with the test modes in the skill
+  `wow-midnight-restrictions`.
+- **With other addons turned off**, if something behaves oddly – to rule out clashes.
+- **Right after login and `/reload`**, before anything has been opened: code that relies
+  on something worked out earlier (a height, a list) can stop the first time.
+- **Different kinds of characters**: one with a special bag (quiver, ammo pouch, soul bag
+  or profession bag), one without and a new one at level 1. An error that only hits some
+  characters does not show on a test character.
+- **Mouse and controller**, if the addon is to work with both.
+- **The game's own logs**: if the game is on the computer, read the console log yourself
+  (`../../wow-maintain/references/bug-reports.md`, section 4).
+- **Fresh install**: with the SavedVariables file moved away (see
+  `../../wow-maintain/references/saved-data.md`), so that the defaults come out right.
 
-Skriv in det som ska provas varje gång i testlistan i `AGENTS.md`.
+Write what is to be tried every time into the test list in `AGENTS.md`.

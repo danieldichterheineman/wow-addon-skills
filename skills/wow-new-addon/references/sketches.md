@@ -1,61 +1,64 @@
-# Skisser före bygget
+# Sketches before building
 
-En skiss visar ungefär hur addonet kommer att se ut i spelet, innan någon kod skrivs. Då
-kan användaren säga "större", "flytta upp den" eller "visa siffran i grönt" medan det
-fortfarande är enkelt att ändra.
+A sketch shows roughly how the addon will look in the game, before any code is written.
+Then the user can say "bigger", "move it up" or "show the number in green" while it is
+still easy to change.
 
-## När du gör en skiss
+## When you make a sketch
 
-Gör en skiss i designförslaget (steg 4 i `SKILL.md`) när addonet visar något på skärmen:
-ett fönster, text eller en ikon, extra rader i tooltips, meddelanden i chatten eller en
-större inställningssida. I `wow-maintain` gör du en ny skiss när en ändring påverkar
-utseendet. Ett addon som bara har ett slash-kommando eller arbetar osynligt behöver
-ingen.
+Make a sketch in the design proposal (step 4 in `SKILL.md`) when the addon shows something
+on screen: a window, text or an icon, extra lines in tooltips, messages in the chat or a
+larger options page. In `wow-maintain` you make a new sketch when a change affects the
+look. An addon that only has a slash command or works invisibly needs none.
 
-## Så gör du
+## How to do it
 
-1. Kopiera `assets/sketch.html.template` till `<addonmapp>/.design/sketch.html`. Mappen
-   börjar med en punkt och följer därför aldrig med när addonet paketeras.
-2. Ersätt `{{TITLE}}` och `{{ADDON_NAME}}`, och bygg innehållet med klasserna i mallen:
+1. Copy `assets/sketch.html.template` to `<addon folder>/.design/sketch.html`. The folder
+   starts with a dot and so never goes along when the addon is packaged.
+2. Replace `{{TITLE}}` and `{{ADDON_NAME}}`, and build the content with the classes in the
+   template:
 
-   | Klass | Visar |
+   | Class | Shows |
    |---|---|
-   | `wow-window`, `wow-title`, `wow-close`, `wow-inset` | Ett fönster som `BasicFrameTemplateWithInset` |
-   | `normal`, `highlight`, `disabled`, `good`, `bad`, `big` | Spelets textfärger: guld, vit, grå, grön, röd och större text |
-   | `row`, `wow-bar`, `wow-button`, `wow-icon` | Rad med text på båda sidor, mätare, knapp och ikon |
-   | `wow-tooltip` | En tooltip |
-   | `wow-chat` och `addon-name` | Rader i chatten, med addonets namn i färg |
-   | `blizz` | Spelets egna delar (minikarta, chatt med mera) för att visa placeringen |
-   | `callout` | En förklaring till användaren, t.ex. "går att flytta" |
+   | `wow-window`, `wow-title`, `wow-close`, `wow-inset` | A window like `BasicFrameTemplateWithInset` |
+   | `normal`, `highlight`, `disabled`, `good`, `bad`, `big` | The game's text colors: gold, white, grey, green, red and larger text |
+   | `row`, `wow-bar`, `wow-button`, `wow-icon` | A row with text on both sides, a bar, a button and an icon |
+   | `wow-tooltip` | A tooltip |
+   | `wow-chat` and `addon-name` | Lines in the chat, with the addon's name in color |
+   | `blizz` | The game's own parts (minimap, chat and so on) to show the placement |
+   | `callout` | An explanation for the user, e.g. "can be moved" |
 
-3. **Använd samma mått som koden ska få.** Skärmen i skissen är 1366 × 768 enheter, som
-   spelets gränssnitt vid skala 1 på en bred skärm. Ett fönster som är 260 × 140 i skissen
-   blir `SetSize(260, 140)` i koden, och placeringen motsvarar `SetPoint`.
-4. **Visa realistiska exempelvärden**, t.ex. "17 lediga platser" i stället för "X". Visa
-   flera lägen sida vid sida om det spelar roll, t.ex. med och utan varning.
-5. **Skriv under skissen** vad den visar, i punktlistan längst ned.
-6. **Visa skissen för användaren.** Har du ett verktyg som visar HTML-sidor (en
-   förhandsvisning, en webbläsare eller en publicerad sida), använd det. Annars ber du
-   användaren dubbelklicka på filen, så öppnas den i webbläsaren.
-7. **Ändra tills användaren är nöjd**, och skriv in de slutliga måtten i designförslaget.
+3. **Use the same sizes the code will get.** The screen in the sketch is 1366 × 768 units,
+   like the game's interface at scale 1 on a wide screen. A window that is 260 × 140 in the
+   sketch becomes `SetSize(260, 140)` in the code, and the placement matches `SetPoint`.
+4. **Show realistic example values**, e.g. "17 free slots" instead of "X". Show several
+   states side by side if it matters, e.g. with and without a warning.
+5. **Write under the sketch** what it shows, in the bullet list at the bottom.
+6. **Show the sketch to the user.** If you have a tool that shows HTML pages (a preview, a
+   browser or a published page), use it. Otherwise ask the user to double-click the file,
+   which opens it in the browser.
+7. **Change it until the user is happy**, and write the final sizes into the design
+   proposal.
 
-Säg alltid att skissen är ungefärlig: typsnitt och bilder blir annorlunda i spelet,
-storleken beror på spelarens gränssnittsskala, och spelaren kan ha flyttat spelets egna
-delar. Det slutliga utseendet bestäms i spelet, enligt `test-loop.md`.
+Always say that the sketch is approximate: fonts and images turn out differently in the
+game, the size depends on the player's interface scale, and the player may have moved the
+game's own parts. The final look is decided in the game, as described in `test-loop.md`.
 
-## Skissen är ett löfte
+## The sketch is a promise
 
-Användaren godkänner det skissen visar, i detalj: färg, ram, storlek och plats. Rita därför
-bara sådant du tänker bygga, och bygg det skissen visar. Ritade du ett gult kugghjul med ram
-och byggde ett grått utan, har du inte byggt det som godkändes. Säger användaren "ta den i
-bilden" om något du inte vet hur du bygger: säg det och visa alternativen, i stället för att
-välja det närmaste. Skriv också vad som är ritat och vad som är en skärmbild.
+The user approves what the sketch shows, in detail: color, border, size and position. So
+draw only what you intend to build, and build what the sketch shows. If you drew a yellow
+gear with a border and built a grey one without, you have not built what was approved. If
+the user says "take the one in the picture" about something you do not know how to build:
+say so and show the alternatives, instead of choosing the nearest thing. Also write what is
+drawn and what is a screenshot.
 
-När en skiss förklarar hur något fungerar (t.ex. var en meny öppnas), rita från rätt knapp och
-skriv vilken meny det är – annars läser användaren in att en annan knapp ska göra det.
+When a sketch explains how something works (e.g. where a menu opens), draw from the right
+button and write which menu it is – otherwise the user reads that another button should do
+it.
 
-## Efter bygget
+## After building
 
-Behåll `.design/sketch.html` i projektet och uppdatera den när utseendet ändras, så att den
-fortsätter att stämma med addonet. Jämför skärmbilder från spelet med skissen när ni
-testar.
+Keep `.design/sketch.html` in the project and update it when the look changes, so that it
+keeps matching the addon. Compare screenshots from the game with the sketch while you
+test.

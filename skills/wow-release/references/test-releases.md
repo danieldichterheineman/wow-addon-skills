@@ -1,50 +1,50 @@
-# Testversioner före publiceringen
+# Test versions before publishing
 
-Före den första publiceringen behöver addonet ofta provas på en annan dator, av en vän
-eller av användaren själv på en annan dator. Lägg då en testversion som förhandsversion
-(pre-release) under Releases i addonets GitHub-repo. Där finns zip-filen kvar med sin
-ändringslogg, och testaren laddar ner den från en länk.
+Before the first publishing the addon often needs to be tried on another computer, by a
+friend or by the user on another computer. Then add a test version as a pre-release under
+Releases in the addon's GitHub repository. The zip file stays there with its changelog,
+and the tester downloads it from a link.
 
-Fråga först. En release på GitHub är offentlig om repot är publikt, och syns för alla med
-åtkomst om det är privat.
+Ask first. A release on GitHub is public if the repository is public, and visible to
+everyone with access if it is private.
 
-## Så gör du
+## How to do it
 
-1. **Kontrollera**: `wow-check` ger inga fel, och allt är committat och pushat (fråga före
-   push).
-2. **Bygg zip-filen**: `node "<wow-release-mappen>/scripts/package-addon.mjs" "<addonmapp>"`.
-   Versionen i zip-filens namn kommer från TOC-filen.
-3. **Döp om kopian** efter testversionen, så att testarna ser vilken de har:
-   `cp ".release/<Addon>-<version>.zip" "<tillfällig mapp>/<Addon>-<version>-alpha1.zip"`.
-4. **Skapa förhandsversionen** med en tagg som har `alpha` i namnet:
+1. **Check**: `wow-check` gives no errors, and everything is committed and pushed (ask
+   before pushing).
+2. **Build the zip file**: `node "<wow-release folder>/scripts/package-addon.mjs" "<addon folder>"`.
+   The version in the zip file's name comes from the TOC file.
+3. **Rename the copy** after the test version, so that the testers see which one they
+   have: `cp ".release/<Addon>-<version>.zip" "<temporary folder>/<Addon>-<version>-alpha1.zip"`.
+4. **Create the pre-release** with a tag that has `alpha` in its name:
 
    ```bash
-   gh release create v<version>-alpha1 "<tillfällig mapp>/<Addon>-<version>-alpha1.zip" \
-     --prerelease --target main --title "<Titel> <version>-alpha1" --notes-file "<anteckningar>.md"
+   gh release create v<version>-alpha1 "<temporary folder>/<Addon>-<version>-alpha1.zip" \
+     --prerelease --target main --title "<Title> <version>-alpha1" --notes-file "<notes>.md"
    ```
 
-   Anteckningarna: vad som är nytt sedan förra testversionen och vad testaren ska prova,
-   på svenska eller engelska efter vem som testar.
-5. **Kontrollera** att filen kom fram oskadd: `gh release download v<version>-alpha1
-   --dir "<annan tillfällig mapp>"` och jämför `shasum -a 256` för båda filerna.
-6. **Skicka zip-filen** till användaren (t.ex. med verktyget för att skicka filer) och
-   ge länken till releasen.
-7. **Skriv i addonets `AGENTS.md`** (avsnittet Publicering) vilka testversioner som finns.
+   The notes: what is new since the previous test version and what the tester should try,
+   in the language the tester reads.
+5. **Check** that the file arrived intact: `gh release download v<version>-alpha1
+   --dir "<other temporary folder>"` and compare `shasum -a 256` of both files.
+6. **Send the zip file** to the user (e.g. with the tool for sending files) and give the
+   link to the release.
+7. **Write in the addon's `AGENTS.md`** (the section Publishing) which test versions exist.
 
-Testaren packar upp zip-filen i spelets `Interface/AddOns` (`_retail_`, `_classic_era_`,
-`_forever_` …), så att mappen heter exakt som addonet.
+The tester unpacks the zip file into the game's `Interface/AddOns` (`_retail_`,
+`_classic_era_`, `_forever_` …), so that the folder is named exactly like the addon.
 
-## Bra att veta
+## Good to know
 
-- Höj inte `## Version:` för varje testversion. Testversionerna heter `alpha1`, `alpha2`
-  osv. efter versionen som ska släppas.
-- **Automatisk publicering**: mallens `.github/workflows/release.yml` startar bara för
-  rena versionstaggar (`vN.N.N`). Testtaggar som `v1.1.0-alpha1` startar ingenting och
-  laddas inte upp till CurseForge, så förhandsversionerna görs för hand som ovan. Bara om
-  filtret har ändrats till `'**'` blir alpha- och beta-taggar CurseForge-filer. Fråga alltid
-  innan en tagg pushas. Se "Två spår på GitHub" i `automation.md`.
-- **Två spår**: förhandsversioner (testare) och riktiga versioner (spelare) ligger på samma
-  sida, Releases. GitHubs "Latest" pekar alltid på den senaste riktiga versionen.
-- **Felrapporter från testare**: be om raden som addonet skriver i chatten, eller om
-  `/console scriptErrors 1` och en skärmbild av felrutan. Se
+- Do not raise `## Version:` for every test version. The test versions are called
+  `alpha1`, `alpha2` and so on after the version to be released.
+- **Automatic releases**: the template's `.github/workflows/release.yml` only starts for
+  clean version tags (`vN.N.N`). Test tags such as `v1.1.0-alpha1` start nothing and are
+  not uploaded to CurseForge, so the pre-releases are made by hand as above. Only if the
+  filter has been changed to `'**'` do alpha and beta tags become CurseForge files. Always
+  ask before a tag is pushed. See "Two tracks on GitHub" in `automation.md`.
+- **Two tracks**: pre-releases (testers) and real versions (players) are on the same page,
+  Releases. GitHub's "Latest" always points to the latest real version.
+- **Bug reports from testers**: ask for the line the addon prints in the chat, or for
+  `/console scriptErrors 1` and a screenshot of the error box. See
   `../../wow-maintain/references/bug-reports.md`.

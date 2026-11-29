@@ -1,77 +1,77 @@
-# Sparad data och migrering
+# Saved data and migration
 
-Spelarnas inställningar sparas i SavedVariables-filer och finns kvar när addonet
-uppdateras. Den nya koden måste därför klara den data som den gamla versionen sparade.
-Annars kan inställningar försvinna, återställas eller ge Lua-fel.
+The players' settings are saved in SavedVariables files and remain when the addon is
+updated. So the new code must handle the data the old version saved. Otherwise settings
+can disappear, be reset or give Lua errors.
 
-## Var datan finns
+## Where the data is
 
-| Sparas | Fil |
+| Saved | File |
 |---|---|
-| Per konto (`## SavedVariables`) | `WTF\Account\<KONTO>\SavedVariables\<AddonName>.lua` |
-| Per karaktär (`## SavedVariablesPerCharacter`) | `WTF\Account\<KONTO>\<Server>\<Karaktär>\SavedVariables\<AddonName>.lua` |
+| Per account (`## SavedVariables`) | `WTF\Account\<ACCOUNT>\SavedVariables\<AddonName>.lua` |
+| Per character (`## SavedVariablesPerCharacter`) | `WTF\Account\<ACCOUNT>\<Realm>\<Character>\SavedVariables\<AddonName>.lua` |
 
-Mappen `WTF` ligger i spelmappen, t.ex. `_retail_/WTF`. Spelet läser filerna vid
-inloggning och `/reload` och skriver dem vid utloggning, `/reload` och frånkoppling. En
-fil som ändras medan spelet är igång skrivs alltså över – stäng spelet först.
+The `WTF` folder is in the game folder, e.g. `_retail_/WTF`. The game reads the files at
+login and `/reload` and writes them at logout, `/reload` and disconnect. So a file changed
+while the game is running is overwritten – close the game first.
 
-I spelet visar `/dump <DB-namn>` innehållet, och `/tinspect <DB-namn>` öppnar det i ett
-fönster att bläddra i.
+In the game `/dump <DB name>` shows the content, and `/tinspect <DB name>` opens it in a
+window to browse.
 
-## Behövs en migrering?
+## Is a migration needed?
 
-| Ändringen | Migrering? |
+| The change | Migration? |
 |---|---|
-| Ny inställning med ett nytt namn | Nej – lägg till den i `ns.defaults`, så fyller `applyDefaults` i den |
-| En inställning byter namn | Ja |
-| En inställning byter typ, t.ex. `true`/`false` → `"small"`/`"large"` | Ja |
-| En inställning byter betydelse eller enhet, t.ex. sekunder → minuter | Ja |
-| Data flyttas, t.ex. från per konto till per karaktär | Ja |
-| En inställning tas bort | Rekommenderas – städa bort den gamla nyckeln |
+| A new setting with a new name | No – add it to `ns.defaults`, and `applyDefaults` fills it in |
+| A setting is renamed | Yes |
+| A setting changes type, e.g. `true`/`false` → `"small"`/`"large"` | Yes |
+| A setting changes meaning or unit, e.g. seconds → minutes | Yes |
+| Data moves, e.g. from per account to per character | Yes |
+| A setting is removed | Recommended – clean up the old key |
 
-## Så fungerar migreringen i mallen
+## How the migration in the template works
 
-`Core.lua` från `wow-new-addon` sparar `dataVersion` i databasen och har en tabell
-`migrations`. Vid `ADDON_LOADED` körs `migrate` före `applyDefaults`:
+`Core.lua` from `wow-new-addon` saves `dataVersion` in the database and has a table
+`migrations`. At `ADDON_LOADED`, `migrate` runs before `applyDefaults`:
 
-- En ny installation får direkt den senaste versionen – inget behöver uppgraderas.
-- Sparad data med en lägre version uppgraderas ett steg i taget: `migrations[2]` tar
-  version 1 till 2, `migrations[3]` tar 2 till 3, och så vidare.
-- Data utan `dataVersion` (från en version innan mallen hade det) räknas som version 1.
+- A new installation gets the latest version at once – nothing needs to be upgraded.
+- Saved data with a lower version is upgraded one step at a time: `migrations[2]` takes
+  version 1 to 2, `migrations[3]` takes 2 to 3, and so on.
+- Data without `dataVersion` (from a version before the template had it) counts as
+  version 1.
 
-Saknar addonet den här delen (t.ex. ett äldre addon): lägg till den från
-`../wow-new-addon/assets/Core.lua.template` först, med `DATA_VERSION = 1` och en tom
+If the addon lacks this part (e.g. an older addon): first add it from
+`../../wow-new-addon/assets/Core.lua.template`, with `DATA_VERSION = 1` and an empty
 `migrations`.
 
-## Lägga till en migrering
+## Adding a migration
 
-1. Höj `DATA_VERSION` med ett.
-2. Lägg till ett steg i `migrations` med samma nummer.
-3. Skriv steget så att det:
-   - klarar att data saknas (`nil`) – alla spelare har inte alla nycklar
-   - aldrig skriver över ett värde som redan finns i den nya nyckeln
-   - tar bort gamla nycklar sist
-   - inte använder API:er som kräver att spelaren är inloggad – det körs vid
-     `ADDON_LOADED`
-4. Uppdatera `ns.defaults`, `Options.lua` och all kod som läser nyckeln.
-5. Skriv i `AGENTS.md` under Sparad data: "Version N: <vad som ändrades>, <datum>".
-6. Märks ändringen för spelaren, skriv det i ändringsloggen.
+1. Raise `DATA_VERSION` by one.
+2. Add a step in `migrations` with the same number.
+3. Write the step so that it:
+   - copes with missing data (`nil`) – not all players have all keys
+   - never overwrites a value that already exists in the new key
+   - removes old keys last
+   - does not use APIs that need the player to be logged in – it runs at `ADDON_LOADED`
+4. Update `ns.defaults`, `Options.lua` and all code that reads the key.
+5. Write in `AGENTS.md` under Saved data: "Version N: <what changed>, <date>".
+6. If the player notices the change, write it in the changelog.
 
-Ändra aldrig ett steg som redan har släppts – spelare som redan har kört det får inte
-köra en annan variant. Rätta i stället med ett nytt steg.
+Never change a step that has already been released – players who have already run it must
+not run another variant. Fix it with a new step instead.
 
 ```lua
 local DATA_VERSION = 3
 
 local migrations = {
-    -- Version 2: inställningen "show" bytte namn till "enabled".
+    -- Version 2: the setting "show" was renamed to "enabled".
     [2] = function(database)
         if database.show ~= nil and database.enabled == nil then
             database.enabled = database.show
         end
         database.show = nil
     end,
-    -- Version 3: "bigFont" (true/false) blev "fontSize" ("small"/"large").
+    -- Version 3: "bigFont" (true/false) became "fontSize" ("small"/"large").
     [3] = function(database)
         if database.bigFont ~= nil and database.fontSize == nil then
             database.fontSize = database.bigFont and "large" or "small"
@@ -81,22 +81,22 @@ local migrations = {
 }
 ```
 
-Per-karaktärsdata har ofta en annan uppbyggnad. Ge den i så fall en egen version och egna
-steg (t.ex. `CHAR_DATA_VERSION` och `charMigrations`) och kör dem på `ns.charDb`.
+Per-character data often has another structure. Then give it its own version and its own
+steps (e.g. `CHAR_DATA_VERSION` and `charMigrations`) and run them on `ns.charDb`.
 
-## Testa migreringen
+## Testing the migration
 
-Gör det här innan versionen släpps, tillsammans med användaren:
+Do this before the version is released, together with the user:
 
-1. **Spara gamla data**: med den gamla versionen installerad, gör `/reload` i spelet och
-   stäng sedan spelet helt.
-2. **Säkerhetskopiera** SavedVariables-filen (tabellen ovan). Finns spelet på den här
-   datorn kan du göra kopian själv efter ett ja – annars förklara var filen ligger.
-3. **Installera den nya versionen**, starta spelet och kontrollera med `/dump <DB-namn>`
-   att `dataVersion` har det nya numret och att inställningarna finns kvar i sin nya form.
-4. **Prova igen vid behov**: stäng spelet och lägg tillbaka säkerhetskopian.
-5. **Prova en ny installation**: stäng spelet, flytta bort SavedVariables-filen och
-   starta igen. Addonet ska starta med standardvärdena.
+1. **Save old data**: with the old version installed, `/reload` in the game and then close
+   the game completely.
+2. **Back up** the SavedVariables file (the table above). If the game is on this computer
+   you can make the copy yourself after a yes – otherwise explain where the file is.
+3. **Install the new version**, start the game and check with `/dump <DB name>` that
+   `dataVersion` has the new number and that the settings remain in their new form.
+4. **Try again if needed**: close the game and put the backup back.
+5. **Try a fresh install**: close the game, move the SavedVariables file away and start
+   again. The addon should start with the defaults.
 
-Att gå tillbaka till en äldre version av addonet stöds inte, eftersom den gamla koden
-inte känner till den nya datan. Säg det i ändringsloggen vid stora ändringar.
+Going back to an older version of the addon is not supported, since the old code does not
+know the new data. Say so in the changelog for big changes.

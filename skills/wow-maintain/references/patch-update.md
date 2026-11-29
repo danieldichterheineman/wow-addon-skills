@@ -1,100 +1,101 @@
-# Uppdatera för en ny patch
+# Updating for a new patch
 
-Varje uppdatering av spelet kan ändra API:er, spelets egna fönster och
-Midnight-restriktionerna, och större patchar ändrar Interface-numret. Ett addon med
-gammalt Interface-nummer visas som "out of date" och laddas bara om spelaren kryssar i
-"Load out of date AddOns". Ett addon som använder något som tagits bort ger Lua-fel.
+Every game update can change APIs, the game's own windows and the Midnight restrictions,
+and bigger patches change the Interface number. An addon with an old Interface number shows
+as "out of date" and is only loaded if the player ticks "Load out of date AddOns". An addon
+that uses something removed gives Lua errors.
 
-Målet är att bara behöva läsa det som faktiskt har ändrats. Därför sparar addonet ett
-läge i `.wow-check/`: fingeravtryck av allt i spelets kod som addonet använder eller
-bygger på. Efter en uppdatering jämför ett skript läget med spelets nya kod.
+The goal is to only have to read what has actually changed. So the addon saves a state in
+`.wow-check/`: fingerprints of everything in the game's code that the addon uses or relies
+on. After an update a script compares the state with the game's new code.
 
-## 1. Kör patchkontrollen
+## 1. Run the patch check
 
 ```bash
-node "<pluginet>/skills/wow-check/scripts/check-game.mjs" "<addonmapp>" --fetch
+node "<the plugin>/skills/wow-check/scripts/check-game.mjs" "<addon folder>" --fetch
 ```
 
-`--fetch` hämtar spelets senaste källkod (GitHub-repot `Gethe/wow-ui-source`, som brukar
-uppdateras inom ett dygn efter varje bygge). Skriptet och alla flaggor beskrivs i
-`../../wow-check/SKILL.md`, avsnitt 2.
+`--fetch` fetches the game's latest source code (the GitHub repository
+`Gethe/wow-ui-source`, which is usually updated within a day of every build). The script
+and all flags are described in `../../wow-check/SKILL.md`, section 2.
 
-| Rapporten säger | Gör så här |
+| The report says | Do this |
 |---|---|
-| "Inget nytt i spelet sedan läget sparades" | Ingenting. Spelet har inte uppdaterats. |
-| "Spelet har uppdaterats, men inget av det addonet bygger på har ändrats" | Kör igen med `--save` och checka in. Gå till steg 3 om Interface-numret har ändrats. |
-| ✖ SAKNAS | Något addonet använder är borta eller omdöpt. Måste rättas – steg 2. |
-| ⚠ DEFINITIONEN ÄR BORTA | Namnet nämns fortfarande, men koden eller dokumentationen är borta. Ofta ett API som är på väg bort. Slå upp det med `wow-api-lookup`. |
-| ⚠ ÄNDRAT I SPELET | Läs varje ändring (raderna med `-` och `+`) och bedöm – steg 2. |
-| ℹ Ändrad kod i funktioner som addonet bara anropar | Oftast ofarligt. Läs med `--full` om funktionen är central för addonet. |
-| ℹ BARA I SPELETS EGNA ANROP | Metoden står inte i Blizzards dokumentation, men spelets kod anropar den – den finns. Inget att göra. |
-| "Spelet är version X (Interface N), men TOC-filen har M" | Interface-numret ska bytas – steg 3. |
+| "Nothing new in the game since the state was saved" | Nothing. The game has not been updated. |
+| "The game has been updated, but nothing the addon relies on has changed" | Run again with `--save` and commit. Go to step 3 if the Interface number has changed. |
+| ✖ MISSING | Something the addon uses is gone or renamed. Must be fixed – step 2. |
+| ⚠ THE DEFINITION IS GONE | The name is still mentioned, but the code or documentation is gone. Often an API on its way out. Look it up with `wow-api-lookup`. |
+| ⚠ CHANGED IN THE GAME | Read every change (the lines with `-` and `+`) and judge – step 2. |
+| ℹ Changed code in functions the addon only calls | Usually harmless. Read with `--full` if the function is central to the addon. |
+| ℹ ONLY IN THE GAME'S OWN CALLS | The method is not in Blizzard's documentation, but the game's code calls it – it exists. Nothing to do. |
+| "The game is version X (Interface N), but the TOC file has M" | The Interface number must be changed – step 3. |
 
-**Saknas `.wow-check/`** (ett äldre addon, eller ett som inte gjorts med pluginet): kör
-skriptet en gång för att se att allt finns, skriv `watch.txt` (se nedan) och spara med
-`--save`. Då är läget det bygge som kontrollerades – ändringar före det syns inte, så läs
-också steg 4 den första gången.
+**If `.wow-check/` is missing** (an older addon, or one not made with the plugin): run the
+script once to see that everything exists, write `watch.txt` (see below) and save with
+`--save`. Then the state is the build that was checked – changes before it do not show, so
+also read step 4 the first time.
 
-**Bevakningslistan** (`.wow-check/watch.txt`) är det som gör kontrollen träffsäker. Där
-står det addonet bygger på utan att anropa det: fönster som addonet ordnar om, funktioner
-som en egen knapp förlitar sig på, mallar vars inre funktioner addonet anropar. Gå igenom
-addonets `AGENTS.md` ("Så fungerar det", ⚠️-funktionerna) och koden (varje
-`hooksecurefunc`, `HookScript` och varje av spelets ramar som addonet rör) och lägg in det
-som saknas. En hel fil eller mapp går bra när addonet bygger på mycket i den.
+**The watch list** (`.wow-check/watch.txt`) is what makes the check accurate. It holds what
+the addon relies on without calling it: windows the addon rearranges, functions an own
+button relies on, templates whose inner functions the addon calls. Go through the addon's
+`AGENTS.md` ("How it works", the ⚠️ features) and the code (every `hooksecurefunc`,
+`HookScript` and every one of the game's frames the addon touches) and add what is
+missing. A whole file or folder is fine when the addon relies on much in it.
 
-## 2. Bedöm och rätta
+## 2. Judge and fix
 
-För varje ✖ och ⚠:
+For every ✖ and ⚠:
 
-1. **Läs skillnaden.** Rapporten visar funktionens namn, filen och raderna som ändrats.
-   Hela ändringen mellan två byggen finns på adressen som rapporten skriver ut
+1. **Read the difference.** The report shows the function's name, the file and the lines
+   that changed. The whole change between two builds is at the address the report prints
    (`github.com/Gethe/wow-ui-source/compare/…`).
-2. **Fråga vad addonet antar.** Raden i `watch.txt` säger varför saken bevakas. Stämmer
-   antagandet fortfarande? En ny rad i en funktion som addonet hakar på spelar oftast
-   ingen roll; ett nytt argument, en ny ordning på anropen eller ett omdöpt fält gör det.
-3. **Slå upp ersättaren** med `wow-api-lookup` när något är borta.
-4. **Rätta en sak i taget**, och kör `check-addon.mjs` efter varje.
-5. **Gå igenom alla ⚠️-funktioner** i `AGENTS.md` mot skillen `wow-midnight-restrictions`
-   och `wow-combat-and-taint` när ändringen rör strid, säkra ramar eller spelets fönster.
-6. **Skriv i `AGENTS.md`** vad som ändrades i spelet och vad addonet gör nu, med bygget
-   och datum.
+2. **Ask what the addon assumes.** The line in `watch.txt` says why the item is watched.
+   Does the assumption still hold? A new line in a function the addon hooks usually does
+   not matter; a new argument, a new order of the calls or a renamed field does.
+3. **Look up the replacement** with `wow-api-lookup` when something is gone.
+4. **Fix one thing at a time**, and run `check-addon.mjs` after each.
+5. **Go through all ⚠️ features** in `AGENTS.md` against the skills
+   `wow-midnight-restrictions` and `wow-combat-and-taint` when the change touches combat,
+   secure frames or the game's windows.
+6. **Write in `AGENTS.md`** what changed in the game and what the addon does now, with the
+   build and date.
 
-## 3. Uppdatera och testa
+## 3. Update and test
 
-1. Byt `## Interface:` i varje TOC-fil när spelets version har ändrats. Stöder addonet
-   flera spelversioner i samma TOC, byt bara det värde som gäller den nya patchen. Hämta
-   numret som `../../wow-new-addon/references/interview.md` beskriver, och skriv i
-   `AGENTS.md` var det kom ifrån.
-2. Låt användaren prova i spelet: först det som rör de ändrade delarna, sedan resten av
-   testlistan. Vänta på svar.
-3. Kör `check-game.mjs` med `--save` och checka in `.wow-check/game-baseline.json`
-   tillsammans med rättelserna. Spara inte läget förrän ändringarna är genomgångna –
-   annars försvinner de ur nästa rapport.
-4. **Före patchen** (valfritt): har användaren tillgång till testservern (PTR) kan addonet
-   provas där innan patchen kommer. PTR-klienten har en egen spelmapp med egen
-   `Interface/AddOns`. Använd i så fall testserverns Interface-nummer.
+1. Change `## Interface:` in every TOC file when the game's version has changed. If the
+   addon supports several game versions in the same TOC, change only the value for the new
+   patch. Get the number as `../../wow-new-addon/references/interview.md` describes, and
+   write in `AGENTS.md` where it came from.
+2. Let the user try it in the game: first what touches the changed parts, then the rest
+   of the test list. Wait for the answer.
+3. Run `check-game.mjs` with `--save` and commit `.wow-check/game-baseline.json` together
+   with the fixes. Do not save the state until the changes have been gone through –
+   otherwise they disappear from the next report.
+4. **Before the patch** (optional): if the user has access to the test server (PTR), the
+   addon can be tried there before the patch arrives. The PTR client has its own game
+   folder with its own `Interface/AddOns`. Then use the test server's Interface number.
 
-## 4. Det skriptet inte ser
+## 4. What the script does not see
 
-Skriptet läser Blizzards Lua, XML och API-dokumentation. Det ser inte:
+The script reads Blizzard's Lua, XML and API documentation. It does not see:
 
-- **Ändrat beteende i spelets motor**: ett API som har samma signatur men gör något annat,
-  nya secret values, nya spärrar. Läs sidan `Patch_<version>/API_changes` på
-  warcraft.wiki.gg för större patchar – där står också Blizzards egna anteckningar till
-  addonutvecklare.
-- **Spelets data**: bilder (atlasnamn), föremål, typer och texter. Sådant syns i spelet.
-- **Funktioner på väg bort**: `Interface/AddOns/Blizzard_Deprecated/` i källkoden har
-  gamla funktionsnamn som fortfarande fungerar en tid. Ett API som bara finns där kommer
-  att tas bort – byt det nu. Exempel: `GetAddOnMetadata` blev föråldrad i 10.1.0 och togs
-  bort helt i 11.0.2.
-- **Det som inte står i `watch.txt`.** Hittar ni ett fel i spelet efter en patch som
-  kontrollen inte varnade för: lägg till det addonet byggde på i `watch.txt`, så fångas
-  det nästa gång.
+- **Changed behaviour in the game's engine**: an API with the same signature that does
+  something else, new secret values, new blocks. Read the page
+  `Patch_<version>/API_changes` on warcraft.wiki.gg for bigger patches – Blizzard's own
+  notes to addon developers are there too.
+- **The game's data**: images (atlas names), items, types and texts. Those show in the game.
+- **Functions on their way out**: `Interface/AddOns/Blizzard_Deprecated/` in the source
+  code has old function names that still work for a while. An API that only exists there
+  will be removed – replace it now. Example: `GetAddOnMetadata` was deprecated in 10.1.0
+  and removed completely in 11.0.2.
+- **What is not in `watch.txt`.** If you find an error in the game after a patch that the
+  check did not warn about: add what the addon relied on to `watch.txt`, so that it is
+  caught next time.
 
-Med wow-MCP:n visar `wow_api_diff` också skillnader mellan spelversioner.
+With the wow MCP, `wow_api_diff` also shows differences between game versions.
 
-## 5. Släpp versionen
+## 5. Release the version
 
-Skriv t.ex. `- Updated for patch 12.2.0.` i `CHANGELOG.md` och släpp versionen enligt
-steg 9 i `wow-release`. Är det bara Interface-numret som ändrats räcker en
-rättningsversion (sista siffran höjs).
+Write e.g. `- Updated for patch 12.2.0.` in `CHANGELOG.md` and release the version as
+described in step 9 of `wow-release`. If only the Interface number changed, a fix version
+is enough (the last number is raised).

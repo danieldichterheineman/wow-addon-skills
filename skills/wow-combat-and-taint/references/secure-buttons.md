@@ -1,16 +1,18 @@
-# Säkra knappar
+# Secure buttons
 
-En säker knapp (`SecureActionButtonTemplate`) är addonets sätt att be spelet göra något
-skyddat. Addonet bestämmer i förväg *vad* knappen ska göra, med attribut. När spelaren
-klickar gör spelets egen kod jobbet, utan att addonets kod är inblandad.
+A secure button (`SecureActionButtonTemplate`) is the addon's way of asking the game to do
+something protected. The addon decides in advance *what* the button does, with attributes.
+When the player clicks, the game's own code does the work, without the addon's code being
+involved.
 
-Märkning: **[spelet]** = sett i spelet, **[källkod]** = läst i `Gethe/wow-ui-source`
-(gren `forever`, bygge 1.60.1.70938), inte provat.
+Marking: **[game]** = seen in the game, **[source]** = read in `Gethe/wow-ui-source`
+(branch `forever`, build 1.60.1.70938), not tried.
 
-## Klicka på en av spelets egna knappar [spelet]
+## Clicking one of the game's own buttons [game]
 
-Så öppnar Tidy Pack väskan från sin logga utan taint (i bruk sedan 2026-11-12, 1.60.1):
-knappen klickar på spelets ryggsäcksknapp, som finns kvar även när väskraden är dold.
+This is how Tidy Pack opens the bag from its logo without taint (in use since 2026-11-12,
+1.60.1): the button clicks the game's backpack button, which remains even when the bag bar
+is hidden.
 
 ```lua
 -- A secure button that clicks the game's own backpack button.
@@ -25,20 +27,20 @@ button:SetAttribute("type", "click")
 button:SetAttribute("clickbutton", MainMenuBarBackpackButton)
 ```
 
-- `type` = `click` med `clickbutton` = en ram: spelets kod klickar på den ramen
-  (`SECURE_ACTIONS.click` i `Blizzard_FrameXML/SecureTemplates.lua`).
-- **`useOnKeyDown` måste stämma med `RegisterForClicks`.** Annars händer inget, eller två
-  saker. Sätt den till `false` och lyssna på uppsläpp.
-- Ryggsäcksknappen öppnar bara den kombinerade väskan (`ToggleBag(0)` →
-  `ToggleBackpack_Combined`). Reagensväskans eget fönster öppnas inte – det gör bara
-  tangenten för "öppna alla väskor".
-- Kontrollera att spelets knapp finns (`if not MainMenuBarBackpackButton then …`).
+- `type` = `click` with `clickbutton` = a frame: the game's code clicks that frame
+  (`SECURE_ACTIONS.click` in `Blizzard_FrameXML/SecureTemplates.lua`).
+- **`useOnKeyDown` must match `RegisterForClicks`.** Otherwise nothing happens, or two
+  things. Set it to `false` and listen for the release.
+- The backpack button only opens the combined bag (`ToggleBag(0)` →
+  `ToggleBackpack_Combined`). The reagent bag's own window is not opened – only the key for
+  "open all bags" does that.
+- Check that the game's button exists (`if not MainMenuBarBackpackButton then …`).
 
-## Egna steg före och efter klicket
+## Own steps before and after the click
 
-`PreClick` och `PostClick` är vanliga skript och körs före och efter spelets jobb. Där kan
-addonet göra sitt eget – men bara med vanliga funktioner, och attribut får bara ändras
-utanför strid.
+`PreClick` and `PostClick` are ordinary scripts and run before and after the game's work.
+There the addon can do its own things – but only with ordinary functions, and attributes
+may only be changed outside combat.
 
 ```lua
 button:SetScript("PreClick", function(self, mouseButton)
@@ -63,18 +65,18 @@ button:SetScript("PostClick", function(self, mouseButton)
 end)
 ```
 
-**Fällan [källkod]:** ett attribut som stängs av i `PreClick` och inte slås på igen ligger
-kvar. Nästa klick i strid kör `PreClick`, som inte får ändra något, och knappen gör
-ingenting. Återställ därför alltid i `PostClick` (hittat vid granskning av Tidy Pack
+**The trap [source]:** an attribute turned off in `PreClick` and not turned on again stays
+off. The next click in combat runs `PreClick`, which may not change anything, and the
+button does nothing. So always restore in `PostClick` (found while reviewing Tidy Pack
 2026-11-14).
 
-## Regler för säkra ramar
+## Rules for secure frames
 
-1. **Skapa dem när addonet laddas**, inte när de behövs. De kan inte skapas, visas,
-   döljas, flyttas eller ändras i strid.
-2. **Vänta in stridens slut** när något måste ändras: sätt en flagga, och gör ändringen i
-   en lyssnare på `PLAYER_REGEN_ENABLED`. Registrera lyssnaren en gång när addonet laddas –
-   inte en ny varje gång något får vänta.
+1. **Create them when the addon loads**, not when they are needed. They cannot be created,
+   shown, hidden, moved or changed in combat.
+2. **Wait for the end of combat** when something must change: set a flag, and make the
+   change in a listener on `PLAYER_REGEN_ENABLED`. Register the listener once when the
+   addon loads – not a new one every time something has to wait.
 
    ```lua
    local waitingForCombat = false
@@ -92,45 +94,46 @@ ingenting. Återställ därför alltid i `PostClick` (hittat vid granskning av T
        end
    end)
    ```
-3. **En ram kan bli skyddad av det som sitter i den [källkod].** `frame:IsProtected()` ger
-   två värden: om ramen är skyddad, och om den är det uttryckligen
-   (`isProtected, isProtectedExplicitly`). En vanlig ram som har en säker knapp som barn,
-   eller som en säker knapp är ankrad till, räknas som skyddad så länge striden pågår. Då
-   kan inte heller den visas, döljas eller flyttas av osäker kod. Kontrollera i spelet:
+3. **A frame can become protected by what sits in it [source].** `frame:IsProtected()`
+   gives two values: whether the frame is protected, and whether it is so explicitly
+   (`isProtected, isProtectedExplicitly`). An ordinary frame that has a secure button as a
+   child, or that a secure button is anchored to, counts as protected while combat lasts.
+   Then it too cannot be shown, hidden or moved by insecure code. Check in the game:
    `/dump MyFrame:IsProtected()`.
-4. **Lägg därför aldrig en säker knapp i ett fönster som spelet visar och flyttar åt
-   addonet [källkod].** Exemplet: en egen sida i spelets inställningar
-   (`Settings.RegisterCanvasLayoutSubcategory`). När sidan visas kör spelet
-   `frame:SetParent(…)`, `frame:ClearAllPoints()`, `frame:SetPoint(…)` och `frame:Show()`
-   på den (`SettingsPanelMixin:DisplayLayout`,
-   `Blizzard_Settings_Shared/Blizzard_SettingsPanel.lua:933`), efter att ha läst en layout
-   som addonet registrerat. Med en säker knapp på sidan är sidan skyddad, och i strid kan
-   spelet då inte visa den. Skriv en text om hur man gör i stället för att lägga knappen
-   där, eller låt knappen vara en vanlig knapp som gör något oskyddat.
-5. **Ankra säkra knappar till `UIParent` eller till egna ramar** när det går. En säker
-   knapp som ankras till en av spelets ramar gör att den ramen räknas som skyddad i strid
-   för andra addons (regel 3). **Aldrig till en text eller textur [spelet]:** `SetPoint` mot
-   en `FontString` eller `Texture` ger felet "Action[SetPoint] failed because[Cannot anchor
-   protected frames to regions]", och koden efter raden körs inte (i Tidy Pack 2026-11-14
-   byggdes då inte inställningssidan alls). Ankra till en ram i stället.
-6. **En säker knapp kan inte ligga i spelets egna fönster** utan att följa de fönstrens
-   regler. Lägg den utanför, eller bredvid.
+4. **So never put a secure button in a window the game shows and moves for the addon
+   [source].** The example: an own page in the game's options
+   (`Settings.RegisterCanvasLayoutSubcategory`). When the page is shown the game runs
+   `frame:SetParent(…)`, `frame:ClearAllPoints()`, `frame:SetPoint(…)` and `frame:Show()`
+   on it (`SettingsPanelMixin:DisplayLayout`,
+   `Blizzard_Settings_Shared/Blizzard_SettingsPanel.lua:933`), after reading a layout the
+   addon registered. With a secure button on the page the page is protected, and in combat
+   the game then cannot show it. Write a text about how to do it instead of putting the
+   button there, or let the button be an ordinary button that does something unprotected.
+5. **Anchor secure buttons to `UIParent` or to own frames** when possible. A secure button
+   anchored to one of the game's frames makes that frame count as protected in combat for
+   other addons (rule 3). **Never to a text or texture [game]:** `SetPoint` against a
+   `FontString` or `Texture` gives the error "Action[SetPoint] failed because[Cannot anchor
+   protected frames to regions]", and the code after the line does not run (in Tidy Pack
+   2026-11-14 the options page was then not built at all). Anchor to a frame instead.
+6. **A secure button cannot sit in the game's own windows** without following those
+   windows' rules. Put it outside, or next to them.
 
-## Använda en sak från en egen knapp
+## Using an item from an own button
 
-`C_Container.UseContainerItem` får bara köras av säker kod. Två vägar:
+`C_Container.UseContainerItem` may only be run by secure code. Two ways:
 
-- **Spelets egen mall för rutor** (`ContainerFrameItemButtonTemplate`): klick, drag och
-  högerklick fungerar som i spelets väska. Det är det bästa sättet för rutor som visar
-  saker – se `bags-and-bank.md`.
-- **En säker knapp med ett makro**: `type` = `macro` och `macrotext` = `/use <väska> <plats>`
-  gör samma sak som ett högerklick. Attributen kan inte ändras i strid.
+- **The game's own template for slots** (`ContainerFrameItemButtonTemplate`): click, drag
+  and right-click work as in the game's bag. That is the best way for slots that show
+  items – see `bags-and-bank.md`.
+- **A secure button with a macro**: `type` = `macro` and `macrotext` = `/use <bag> <slot>`
+  does the same as a right-click. The attributes cannot be changed in combat.
 
-## Prova i spelet
+## Trying it in the game
 
-- Klicka på knappen direkt efter `/reload`, och gör sedan en skyddad handling (disenchant).
-- Gå in i strid (en träningsdocka räcker) och klicka: knappen ska göra sitt standardjobb.
-- Gör varje specialfall (högerklick, en sak på markören) utanför strid, gå in i strid och
-  klicka igen – knappen ska fortfarande fungera.
-- Öppna varje fönster där en säker knapp sitter medan striden pågår.
-- Ha `/console taintLog 1` påslaget och läs `Logs/taint.log` efteråt.
+- Click the button right after `/reload`, and then do a protected action (disenchant).
+- Enter combat (a training dummy is enough) and click: the button should do its default
+  job.
+- Do every special case (right-click, an item on the cursor) outside combat, enter combat
+  and click again – the button should still work.
+- Open every window where a secure button sits while combat lasts.
+- Have `/console taintLog 1` turned on and read `Logs/taint.log` afterwards.
