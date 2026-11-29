@@ -110,6 +110,26 @@ funktioner, en per bild, och en kort rubrik på engelska till varje.
 - Beskära går bra. Bilder som ändrats med AI och kan ge fel bild av addonet ska märkas.
 - Be gärna att få se bilderna innan de laddas upp.
 
+### Bilder i beskrivningen
+
+Bilderna under fliken Media visas i ett galleri bredvid beskrivningen, inte i texten. Så här
+kommer en bild in i själva beskrivningen (Tidy Pack 1.3.0, 2026-11-29 – användaren gjorde det
+själv):
+
+1. Ladda upp bilden under **Media** först, så att den ligger på CurseForges egen server.
+   Länka inte till bilder på andra sidor – de kan försvinna, och granskarna vill ha bilderna
+   på CurseForge.
+2. Öppna bilden på projektsidan, högerklicka och välj "Kopiera bildadress" (Copy image
+   address).
+3. Under fliken **Description**:
+   - Markdown: skriv `![Sorted bags](<bildadressen>)` där bilden ska stå. Texten inom
+     hakparenteserna är bildens beskrivning för den som inte ser den.
+   - WYSIWYG: använd bildknappen i verktygsraden och klistra in adressen.
+4. Spara och titta på projektsidan att bilden syns.
+
+Förbered gärna beskrivningen med en rad per bild på rätt ställe (efter avsnittet som bilden
+visar), så att användaren bara behöver byta in adresserna.
+
 ## Kategorier för WoW-addons på CurseForge
 
 CurseForges kategorier är inte samma som TOC-filens `## Category:`. Listan kommer från
