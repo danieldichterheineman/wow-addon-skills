@@ -15,6 +15,10 @@ description: >-
 
 # Developing an addon further
 
+**Core rules first.** If you have not read them in this session, read
+`../../rules/wow-core.md` (relative to this skill's folder) before anything else, and follow
+them throughout the work.
+
 An addon that other players use must keep working for them: their saved settings must
 never be lost, and every new version must be tried and described in the changelog. If
 the user does not program, explain plainly what you change and why.
@@ -32,7 +36,7 @@ Files in this skill:
 ## 1. Read the addon
 
 1. Read the addon's `AGENTS.md`, `CHANGELOG.md` and the TOC file (version, Interface and
-   SavedVariables). The core rules are already loaded, since the project has a `.toc` file.
+   SavedVariables).
 2. **Was the addon made by someone else** (e.g. downloaded from CurseForge): follow
    `references/existing-addons.md` first – the license and the choice of approach come
    before anything else.

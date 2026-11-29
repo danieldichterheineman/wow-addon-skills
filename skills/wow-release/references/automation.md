@@ -175,7 +175,7 @@ file (`gh run download <id> -n <Addon>-package-check`).
 2. **Fetch the script only after a yes**: `release.sh` from BigWigsMods/packager, in the
    same version the workflow runs (a tag such as `v2.7.0`), into a new, empty folder. Read
    it through before it runs: it should only talk to CurseForge, Wago, WoWInterface and
-   GitHub, and only delete in its own build folder. Never run it as `curl … | bash`.
+   GitHub, and only delete in its own build folder. Never pipe a downloaded script straight into a shell.
 3. **Run it in the project folder**, with the new bash:
    `/opt/homebrew/bin/bash <folder>/release.sh -d -r <out folder>`. `-d` skips the upload
    and `-r` moves the build folder, so that it does not clash with `.release/`. Compare the

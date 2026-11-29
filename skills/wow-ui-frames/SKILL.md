@@ -16,6 +16,10 @@ description: >-
 
 # Interfaces with the game's own templates
 
+**Core rules first.** If you have not read them in this session, read
+`../../rules/wow-core.md` (relative to this skill's folder) before anything else, and follow
+them throughout the work.
+
 Players judge an addon by how it looks and feels in the game. So build with Blizzard's own
 templates instead of own frames and images when possible:
 

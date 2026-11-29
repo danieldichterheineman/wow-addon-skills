@@ -17,6 +17,10 @@ description: >-
 
 # Reviewing an addon
 
+**Core rules first.** If you have not read them in this session, read
+`../../rules/wow-core.md` (relative to this skill's folder) before anything else, and follow
+them throughout the work.
+
 The review has three parts. The first script finds mechanical errors in the addon's own
 files. The second compares the addon with the game's source code. The checklist covers
 what needs judgement. Do all three in a full review; after a patch part 2 is usually

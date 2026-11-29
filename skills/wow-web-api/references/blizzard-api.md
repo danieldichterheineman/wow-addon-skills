@@ -39,8 +39,9 @@ The API needs an access token. There are two ways to get one:
 - **Token address**: `https://oauth.battle.net/token` (US, EU and Asia), China
   `https://oauth.battlenet.com.cn/token`. The login page for authorization code is
   `https://oauth.battle.net/authorize`.
-- **Client credentials** with curl:
-  `curl -u {client_id}:{client_secret} -d grant_type=client_credentials https://oauth.battle.net/token`
+- **Client credentials**: a `POST` to the token address with the client's id and secret as
+  Basic authentication and the body `grant_type=client_credentials` (see `blizzard.js` in
+  the bot template).
 - **The token is valid for 24 hours.** Keep it and reuse it, and fetch a new one when a
   call answers 401.
 - **Send the token in the header** `Authorization: Bearer {access_token}`.

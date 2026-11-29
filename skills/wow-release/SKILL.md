@@ -12,6 +12,10 @@ description: >-
 
 # Publishing an addon
 
+**Core rules first.** If you have not read them in this session, read
+`../../rules/wow-core.md` (relative to this skill's folder) before anything else, and follow
+them throughout the work.
+
 Lead the user through publishing so that the addon passes CurseForge's moderation the
 first time and follows Blizzard's rules. Do all the preparation yourself, and let the user
 do what needs their account.

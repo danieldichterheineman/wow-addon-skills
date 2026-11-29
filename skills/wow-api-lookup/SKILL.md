@@ -12,6 +12,10 @@ description: >-
 
 # Looking up WoW APIs
 
+**Core rules first.** If you have not read them in this session, read
+`../../rules/wow-core.md` (relative to this skill's folder) before anything else, and follow
+them throughout the work.
+
 WoW's API changes in almost every patch, and Midnight (12.x) has brought restrictions that
 your training data often lacks. A made-up function or a wrong argument order gives errors
 that only show in the game. So verify against sources, in this order.

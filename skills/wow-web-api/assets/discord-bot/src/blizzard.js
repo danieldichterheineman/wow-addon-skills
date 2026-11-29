@@ -8,6 +8,15 @@ const TOKEN_URLS = {
   default: "https://oauth.battle.net/token",
 };
 
+// Blizzard's API servers per region, written out so the address can never come from elsewhere.
+const API_HOSTS = {
+  us: "https://us.api.blizzard.com",
+  eu: "https://eu.api.blizzard.com",
+  kr: "https://kr.api.blizzard.com",
+  tw: "https://tw.api.blizzard.com",
+  cn: "https://gateway.battlenet.com.cn",
+};
+
 // Turns a realm name into the form the API wants: "Kel'Thuzad" → "kelthuzad",
 // "Argent Dawn" → "argent-dawn". The safest is to look up the slug in /data/wow/realm/index.
 export function realmSlug(realmName) {
@@ -29,7 +38,8 @@ export function createBlizzardClient({
   if (!clientId || !clientSecret) {
     throw new Error("BLIZZARD_CLIENT_ID and BLIZZARD_CLIENT_SECRET are missing in .env.");
   }
-  const host = region === "cn" ? "https://gateway.battlenet.com.cn" : `https://${region}.api.blizzard.com`;
+  const host = API_HOSTS[region];
+  if (!host) throw new Error(`Unknown region "${region}". Use one of: ${Object.keys(API_HOSTS).join(", ")}.`);
   const tokenUrl = TOKEN_URLS[region] || TOKEN_URLS.default;
   let token = null;
   let tokenExpiresAt = 0;

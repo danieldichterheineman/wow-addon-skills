@@ -12,6 +12,10 @@ description: >-
 
 # The Midnight restrictions
 
+**Core rules first.** If you have not read them in this session, read
+`../../rules/wow-core.md` (relative to this skill's folder) before anything else, and follow
+them throughout the work.
+
 Since Midnight (12.0) Blizzard deliberately limits what addons can do with combat
 information. Blizzard's intent: addons should not give a competitive advantage in combat,
 and bosses should not have to be designed around automation. Addons may **show** combat

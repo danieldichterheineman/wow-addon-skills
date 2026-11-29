@@ -16,6 +16,10 @@ description: >-
 
 # Combat, protected actions and taint
 
+**Core rules first.** If you have not read them in this session, read
+`../../rules/wow-core.md` (relative to this skill's folder) before anything else, and follow
+them throughout the work.
+
 The game only trusts its own code. The addon's code may read almost everything and draw
 what it likes, but some actions only the game itself may do: use an item, cast a spell,
 and show or move certain windows in combat. This skill collects what went wrong in real

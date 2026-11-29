@@ -22,9 +22,10 @@ Den ingår inte i själva pluginet när det installeras.
   - `skills/` delas av båda
 - Regler har en källa: `rules/wow-core.md`.
   - Antigravity läser den som regel med `trigger: glob` på `**/*.lua, **/*.toc`.
-  - Claude Code har ingen regelplats i plugins, så `hooks/hooks.json` kör
-    `scripts/inject-rules.mjs` vid SessionStart. Skriptet tar bort frontmattern och
-    lägger in texten som `additionalContext`, men bara om projektet har en `.toc`-fil.
+  - Claude Code har ingen regelplats i plugins. Varje SKILL.md (utom `wow-web-api`) börjar
+    därför med att läsa `../../rules/wow-core.md`. Hooken (`hooks/hooks.json` och
+    `scripts/inject-rules.mjs`) togs bort i v0.18.0, eftersom Anthropics katalog bara tar emot
+    hookar från verifierade organisationer (se Katalogen nedan).
   - Håll reglerna korta (ungefär en sida). Detaljer hör hemma i skills.
 - Skills: kort SKILL.md, fördjupning i `references/`, mallar i `assets/`.
   Beskrivningar skrivs så att de hellre aktiveras för ofta än för sällan.
@@ -42,8 +43,7 @@ Den ingår inte i själva pluginet när det installeras.
   "(outside the functions)" när filen läses, så att äldre `.wow-check/` fungerar.
 - `wow-new-addon` arbetar i ordningen: läs reglerna → intervju (högst tre rundor, alltid
   ett rekommenderat svar) → klassa funktioner ✅/⚠️/⛔ → godkänt designförslag → bygge
-  → `wow-check` → överlämning och test. Skillen läser `rules/wow-core.md` själv, eftersom
-  hooken bara laddar reglerna när projektet redan har en `.toc`-fil.
+  → `wow-check` → överlämning och test. Skillen läser `rules/wow-core.md` först, som alla skills.
 - `wow-check` har ett granskningsskript i Node (`skills/wow-check/scripts/check-addon.mjs`)
   som läser Lua med den inbäddade tolkaren luaparse 0.3.1 (MIT,
   `skills/wow-check/scripts/vendor/`). Den ger syntaxkontroll enligt Lua 5.1 och exakt
@@ -200,10 +200,19 @@ Den ingår inte i själva pluginet när det installeras.
   - Om `check-game.mjs` ändrats: kör den på testaddonet (retail och Forever) och på ett
     riktigt addon med `.wow-check/` (Tidy Pack). Gör en ändring i en kopia av spelets
     källkod och se att den syns i rapporten.
-- Lägg aldrig en `CLAUDE.md` i repots rot – Claude Codes validator varnar för det.
-  Utvecklarinstruktioner ligger här, och `.claude/CLAUDE.md` importerar den här filen.
+- Lägg aldrig en `CLAUDE.md` i repot – Claude Codes validator varnar för den i roten, och
+  katalogen tar inte emot någon. Utvecklarinstruktioner ligger här. `.claude/CLAUDE.md` (bara
+  `@../AGENTS.md`) finns lokalt men är undantagen i `.gitignore`; skapa den igen på en ny dator.
+- Katalogen (claude.ai/directory/manage, provad 2026-11-29): kontrollen körs på grenen `main`
+  vid "Validera" och sedan ungefär var sjätte timme. Konton som inte är verifierade får inte ha
+  hookar, `CLAUDE.md`-filer, nycklar som kan lämna datorn (adresser som byggs med variabler i
+  mallar) eller text med "hämta och kör"-kommandon (`curl … | bash`, `curl -u …`). Nämn inte
+  ikonfilens namn i text eller skript. Kör om valideringen efter varje sådan ändring.
 
 ## Status
+- v0.18.0: anpassat för Anthropics katalog (2026-11-29). Hooken borttagen; varje skill läser
+  reglerna själv. `.claude/CLAUDE.md` inte längre i git. Discord-botens mall har fasta adresser per
+  region, texter utan "hämta och kör"-kommandon, ikonen exporterad på nytt utan metadata.
 - v0.17.1: sista granskningen före katalogen (2026-11-29). Inga e-postadresser, nycklar eller
   sökvägar i filerna (commits har GitHubs noreply-adress). Raden om ägaren är neutral. En gammal
   sökväg med datorns användarnamn finns kvar i historiken (beslut: låt den vara). Repot görs publikt.
@@ -337,7 +346,7 @@ Den ingår inte i själva pluginet när det installeras.
   använd Uppdatera på pluginets sida. 2026-11-29 stod appen kvar på 0.13.1 från 15 nov. tills
   marknadsplatsens kopia uppdaterades; sedan installerades 0.16.0 med
   `claude plugin install wow-addon-skills@wow-addon-skills --scope user`.
-  Hooken skickar reglerna bara när projektet har en `.toc`-fil. Lägg inte till
+  Lägg inte till
   marknadsplatsen med `claude plugin` i terminalen samtidigt – namnen krockar.
 
 ## Verktygsnoteringar
@@ -345,8 +354,7 @@ Den ingår inte i själva pluginet när det installeras.
   Använd en nyare Claude Code-CLI.
 - `agy plugin validate` har ingen `--strict`-flagga och letar efter `plugin.json` i den
   mapp man anger. `agy plugin validate .antigravity-plugin` godkänner manifestet men
-  hittar inte `skills/` (de ligger i roten). Kontrollera att skills laddas vid installation,
-  och att Antigravity inte försöker tolka `hooks/hooks.json` (Claude Codes format).
+  hittar inte `skills/` (de ligger i roten). Kontrollera att skills laddas vid installation.
 - Mallarna, inklusive de bortkommenterade exemplen i `Options.lua` och `Locales.lua`,
   är kontrollerade med tolkaren: inga syntaxfel och inga globala variabler.
 - GitHubs kodsökning söker bara i standardgrenen (`live`) av `Gethe/wow-ui-source`. För
@@ -365,7 +373,7 @@ Den ingår inte i själva pluginet när det installeras.
    provade i spelet, eftersom Tidy Pack har egna filer.
 2. Installera i Antigravity: `agy plugin install https://github.com/danieldichterheineman/wow-addon-skills`
    och kontrollera att skills och regeln syns.
-3. Klart: ikonen `.claude-plugin/icon.png` (källa `.design/icon.svg`, 2026-11-29).
+3. Klart: pluginets ikon i `.claude-plugin/` (källa i `.design/`, 2026-11-29).
 4. `wow-release` är provad till slut: Tidy Pack 1.0.1–1.3.0 släpptes via GitHub Actions
    (senast 2026-11-28) och godkändes. Kvar: Wago och WoWInterface är inte provade.
 5. `wow-maintain` är använd för nya funktioner, rättningar, översättning och patchkontroller i

@@ -11,6 +11,10 @@ description: >-
 
 # How a WoW addon works
 
+**Core rules first.** If you have not read them in this session, read
+`../../rules/wow-core.md` (relative to this skill's folder) before anything else, and follow
+them throughout the work.
+
 ## The building blocks
 
 An addon is a folder in `World of Warcraft/_retail_/Interface/AddOns/`:

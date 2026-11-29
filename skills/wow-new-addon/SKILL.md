@@ -30,9 +30,8 @@ Files in this skill:
 
 ## 1. Read the rules
 
-The core rules are loaded automatically only once the project has a `.toc` file, so in a
-new project you do not have them yet. Read `../../rules/wow-core.md` (relative to this
-skill's folder) before you do anything else, and follow them throughout the work.
+Read the core rules in `../../rules/wow-core.md` (relative to this skill's folder) before
+you do anything else, and follow them throughout the work.
 
 Also read the skill `wow-addon-anatomy` if you need a reminder of how an addon is loaded.
 

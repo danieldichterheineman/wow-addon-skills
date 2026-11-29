@@ -38,7 +38,7 @@ in my bags"*. The skill `wow-new-addon` takes over:
 More than addons: the skill `wow-web-api` builds things outside the game with Blizzard's
 Web API, e.g. a Discord bot that shows characters, Mythic+ ratings or the WoW Token price.
 
-## Contents (v0.17.1)
+## Contents (v0.18.0)
 
 | Part | Path | What it does |
 |---|---|---|
@@ -58,9 +58,8 @@ Web API, e.g. a Discord bot that shows characters, Mythic+ ratings or the WoW To
 
 - **Antigravity** reads `rules/wow-core.md` as a real rule. It is activated when `.lua` or
   `.toc` files are in the context.
-- **Claude Code** has no place for rules in plugins. A SessionStart hook
-  (`hooks/hooks.json` and `scripts/inject-rules.mjs`) reads the same file and adds it to
-  the context – but only when the project contains a `.toc` file. Requires Node.js.
+- **Claude Code** has no place for rules in plugins, so every skill starts by reading the
+  same file. The plugin has no hooks and runs nothing by itself.
 
 One source, two ways of delivery: change only `rules/wow-core.md`.
 
@@ -103,7 +102,7 @@ agy plugin validate .antigravity-plugin  # Antigravity
 
 - **Hated WoW MCP**: exact API index, events and lint
 - **Context7**: documentation
-- **Node.js**: needed for the rule hook in Claude Code and for the scripts in `wow-check`
+- **Node.js**: needed for the scripts in `wow-check`
   and `wow-release`
 - **git**: needed for `check-game.mjs` to fetch the game's source code (`--fetch`)
 
