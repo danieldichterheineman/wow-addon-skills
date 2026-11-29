@@ -198,6 +198,8 @@ Den ingår inte i själva pluginet när det installeras.
   Utvecklarinstruktioner ligger här, och `.claude/CLAUDE.md` importerar den här filen.
 
 ## Status
+- v0.15.2: skärmbilder som Claude tar utan den orange ramen (användaren trycker själv, eller
+  marginal mot skärmkanten och kontroll av kanterna) i `curseforge.md` (2026-11-29).
 - v0.15.1: bilder i CurseForge-beskrivningen (ladda upp under Media, kopiera bildadressen,
   `![text](adress)` i Markdown) i `wow-release/references/curseforge.md` (2026-11-29).
 - v0.15.0: lärdomar från Tidy Pack 1.3.0 (släppt på CurseForge 2026-11-28). Ny fil

@@ -105,6 +105,17 @@ funktioner, en per bild, och en kort rubrik på engelska till varje.
   - I fönsterläge begränsar fönstrets upplösning hur stor bilden blir (Tidy Packs bilder blev
     ca 930 × 600). Vill användaren ha större bilder: helskärm, eller ett större fönster under
     Esc → Options → Graphics.
+  - **När Claude tar bilden** (computer use med full kontroll): medan Claude styr datorn
+    lyser en orange ram längs skärmens kanter, och Cmd+Skift+3 får med den. I Tidy Packs
+    bilder 2026-11-28 syntes den vid högerkanten, eftersom spelfönstret gick ända ut till
+    skärmens kant. Så undviks den:
+    1. Helst: Claude ställer i ordning det som ska synas och släpper kontrollen
+       (`release_full_control`). Användaren trycker Cmd+Skift+3 själv, och Claude beskär
+       bilden från Skrivbordet. Då finns ingen ram.
+    2. Tar Claude bilden: flytta spelfönstret så att ingen kant ligger mot skärmens kant,
+       eller beskär minst 20 pixlar innanför varje skärmkant som bilden når.
+    3. Förstora alltid alla fyra kanterna på den beskurna bilden (läs en smal remsa av
+       varje kant) och se att inget orange finns kvar, innan bilden visas.
   - Spara bilderna i addonets `.design/curseforge/`, som aldrig följer med i paketet, med
     nummer i namnet i den ordning de ska visas.
 - Beskära går bra. Bilder som ändrats med AI och kan ge fel bild av addonet ska märkas.
