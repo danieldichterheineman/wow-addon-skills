@@ -1,167 +1,169 @@
-# Mönster som får spelet att blockera ett addon
+# Patterns that make the game block an addon
 
-Varje mönster har: vad som händer, varför (med stället i Blizzards kod), vad man gör i
-stället, och hur säker uppgiften är – **[spelet]** = sett i spelet, **[källkod]** = läst i
-`Gethe/wow-ui-source`, gren `forever`, bygge 1.60.1.70938, men inte provat. Radnummer
-gäller det bygget. Samma filer finns i retail (gren `live`) om inget annat står.
+Every pattern has: what happens, why (with the place in Blizzard's code), what to do
+instead, and how certain the information is – **[game]** = seen in the game, **[source]** =
+read in `Gethe/wow-ui-source`, branch `forever`, build 1.60.1.70938, but not tried. Line
+numbers apply to that build. The same files exist in retail (branch `live`) unless stated
+otherwise.
 
-`check-addon.mjs` varnar för mönster 1–4 och 6–8.
+`check-addon.mjs` warns about patterns 1–4 and 6–8.
 
-## 1. Öppna väskan från addonets kod [spelet]
+## 1. Opening the bag from the addon's code [game]
 
-**Händer:** efter att addonet öppnat väskan (`OpenAllBags`, `ToggleAllBags`, `OpenBag`,
-`ToggleBag`, `OpenBackpack`, `ToggleBackpack`) visar spelet "blocked from an action" när
-spelaren disenchantar en sak eller använder en sak på en annan. Vanliga klick fungerar, så
-felet märks inte vid ett snabbt prov. Hittat i Tidy Pack 2026-11-12 (1.60.1).
+**Happens:** after the addon has opened the bag (`OpenAllBags`, `ToggleAllBags`,
+`OpenBag`, `ToggleBag`, `OpenBackpack`, `ToggleBackpack`) the game shows "blocked from an
+action" when the player disenchants an item or uses an item on another. Ordinary clicks
+work, so the error does not show in a quick test. Found in Tidy Pack 2026-11-12 (1.60.1).
 
-**Varför:** spelet bygger väskans rutor när den öppnas
+**Why:** the game builds the bag's slots when it opens
 (`ContainerFrame_GenerateFrame` → `frame:SetBagID`, `frame:UpdateItemSlots`,
-`Blizzard_UIPanels_Game/Mainline/ContainerFrame.lua:1295`). Körs det i addonets namn blir
-rutorna och deras värden addonets. Klicket läser dem
-(`C_Container.UseContainerItem(self:GetBagID(), self:GetID(), …)`, rad 1611), och när
-handlingen kräver säker kod – som en besvärjelse som väntar på ett mål – stoppas den.
+`Blizzard_UIPanels_Game/Mainline/ContainerFrame.lua:1295`). If that runs in the addon's
+name, the slots and their values become the addon's. The click reads them
+(`C_Container.UseContainerItem(self:GetBagID(), self:GetID(), …)`, line 1611), and when
+the action needs secure code – such as a spell waiting for a target – it is stopped.
 
-**Gör så här:**
-- En egen knapp öppnar väskan genom att klicka på spelets egen ryggsäcksknapp – se
+**Do this:**
+- An own button opens the bag by clicking the game's own backpack button – see
   `secure-buttons.md`.
-- Ett slash-kommando, addonmenyn vid minikartan och en tangentbindning kör alltid addonets
-  kod. De kan inte öppna väskan utan taint. Låt dem göra något annat: öppna addonets sida,
-  byta flik om väskan redan är öppen, eller skriva en rad om hur väskan öppnas.
-- Hos bankiren och handlaren öppnar spelet väskan själv.
-- Att **stänga** väskan från addonets kod är ofarligt (`CloseAllBags`, `frame:Hide()`).
+- A slash command, the addon menu by the minimap and a key binding always run the addon's
+  code. They cannot open the bag without taint. Let them do something else: open the
+  addon's page, switch tab if the bag is already open, or print a line about how the bag
+  is opened.
+- At the banker and the merchant the game opens the bag itself.
+- **Closing** the bag from the addon's code is harmless (`CloseAllBags`, `frame:Hide()`).
 
-**Prov i spelet:** `/reload`, öppna väskan på addonets sätt, disenchanta en sak och använd
-en sak på en annan (t.ex. en slipsten på ett vapen). Ingen ruta ska komma.
+**Test in the game:** `/reload`, open the bag the addon's way, disenchant an item and use
+an item on another (e.g. a sharpening stone on a weapon). No box should come.
 
-Samma risk gäller andra fönster vars knappar gör skyddade saker (trollboken, actionbars).
-Läs fönstrets kod innan addonet öppnar det åt spelaren.
+The same risk applies to other windows whose buttons do protected things (the spellbook,
+action bars). Read the window's code before the addon opens it for the player.
 
-## 2. StaticPopup [källkod, och välkänt bland addonutvecklare]
+## 2. StaticPopup [source, and well known among addon developers]
 
-**Händer:** spelets egna frågor (radera en sak, lämna gruppen) blockeras med "Interface
-action failed because of an AddOn".
+**Happens:** the game's own questions (delete an item, leave the group) are blocked with
+"Interface action failed because of an AddOn".
 
-**Varför:** `StaticPopupDialogs` och rutorna som `StaticPopup_Show` visar delas av hela
-spelet. Ett addon som lägger sin fråga där skriver i spelets tabell och kör sin kod i
-spelets rutor.
+**Why:** `StaticPopupDialogs` and the boxes `StaticPopup_Show` shows are shared by the
+whole game. An addon that puts its question there writes into the game's table and runs its
+code in the game's boxes.
 
-**Gör så här:** en egen ram av `DefaultPanelFlatTemplate` med `UIPanelButtonTemplate`
-(`../../wow-ui-frames/references/dialogs.md`). Den ser likadan ut.
+**Do this:** an own frame from `DefaultPanelFlatTemplate` with `UIPanelButtonTemplate`
+(`../../wow-ui-frames/references/dialogs.md`). It looks the same.
 
-## 3. HelpTip:Show [källkod]
+## 3. HelpTip:Show [source]
 
-**Händer (förväntat):** samma slags smitta som StaticPopup, i spelets tipsrutor.
+**Happens (expected):** the same kind of infection as StaticPopup, in the game's tip boxes.
 
-**Varför:** `HelpTip:Show` tar en ram ur en gemensam pool (`HelpTip.framePool`,
-`Blizzard_SharedXML/HelpTip.lua:150`) och fyller den med addonets tabell (`frame.info`,
-med addonets funktioner för `onAcknowledgeCallback`). Spelets egen kod går sedan igenom
-alla aktiva tips i poolen – t.ex. varje gång väskan visas (`HelpTip:Hide` i
-`ContainerFrame_OnShow`, `ContainerFrame.lua:834`) – och läser då addonets värden.
+**Why:** `HelpTip:Show` takes a frame from a shared pool (`HelpTip.framePool`,
+`Blizzard_SharedXML/HelpTip.lua:150`) and fills it with the addon's table (`frame.info`,
+with the addon's functions for `onAcknowledgeCallback`). The game's own code then goes
+through all active tips in the pool – e.g. every time the bag is shown (`HelpTip:Hide` in
+`ContainerFrame_OnShow`, `ContainerFrame.lua:834`) – and then reads the addon's values.
 
-**Gör så här:** skapa egna ramar av mallen `HelpTipTemplate`, utanför poolen
-(`../../wow-ui-frames/references/dialogs.md`, avsnittet Tipsrutor). Mallens kod klarar en
-ram som inte hör till poolen: `HelpTip:Release` anropar poolen med
-`canFailToFindObject = true` (rad 343).
+**Do this:** create own frames from the template `HelpTipTemplate`, outside the pool
+(`../../wow-ui-frames/references/dialogs.md`, the section Tip boxes). The template's code
+copes with a frame that does not belong to the pool: `HelpTip:Release` calls the pool with
+`canFailToFindObject = true` (line 343).
 
-Spelets tips är dessutom avstängda med handkontroll i Forever och när spelaren stängt av
-dem (`HelpTip:AreHelpTipsEnabled`).
+The game's tips are also turned off with a controller in Forever and when the player has
+turned them off (`HelpTip:AreHelpTipsEnabled`).
 
-## 4. RegisterGameMenuEscHandler [spelet]
+## 4. RegisterGameMenuEscHandler [game]
 
-**Händer:** rutan "blocked from an action" när Esc öppnar spelets meny. Hittat i Tidy Pack
-2026-11-12 (1.60.1).
+**Happens:** the box "blocked from an action" when Esc opens the game's menu. Found in Tidy
+Pack 2026-11-12 (1.60.1).
 
-**Varför:** funktionen lägger addonets funktion i spelets lista över Esc-hanterare
-(`Blizzard_UIParentPanelManager`). Spelets skyddade kod går igenom listan när Esc trycks,
-läser addonets värde och får inte längre öppna menyn.
+**Why:** the function puts the addon's function in the game's list of Esc handlers
+(`Blizzard_UIParentPanelManager`). The game's protected code goes through the list when Esc
+is pressed, reads the addon's value and may then no longer open the menu.
 
-**Gör så här:** `tinsert(UISpecialFrames, "<AddonNamn>Fönster")`. Spelet stänger sådana
-ramar via `securecall("CloseSpecialWindows")`, som håller addonets märke borta från resten
-av körningen. Behöver Esc göra något annat än att stänga (t.ex. gå tillbaka ett steg): låt
-ramens `OnHide` göra det.
+**Do this:** `tinsert(UISpecialFrames, "<AddonName>Window")`. The game closes such frames
+through `securecall("CloseSpecialWindows")`, which keeps the addon's mark away from the rest
+of the run. If Esc needs to do something other than close (e.g. go back a step): let the
+frame's `OnHide` do it.
 
-## 5. Dölja ett fönster vars OnHide gör något [källkod]
+## 5. Hiding a window whose OnHide does something [source]
 
-**Händer:** banken stängs så fort addonet döljer bankfönstret.
+**Happens:** the bank closes as soon as the addon hides the bank window.
 
-**Varför:** `BankFrameBaseMixin:OnHide` (`Mainline/BankFrameTemplates.lua:104`) kör
-`CloseAllBags(self)` och `C_Bank.CloseBankFrame()`.
+**Why:** `BankFrameBaseMixin:OnHide` (`Mainline/BankFrameTemplates.lua:104`) runs
+`CloseAllBags(self)` and `C_Bank.CloseBankFrame()`.
 
-**Gör så här:** gör fönstret osynligt och litet i stället
-(`BankFrame:SetAlpha(0)`, `BankFrame:SetScale(0.01)`), och återställ när addonets vy
-stängs. `SetAlpha` och `SetScale` är vanliga metoder och smittar inget. Läs alltid
-`OnShow` och `OnHide` för ett fönster innan addonet visar eller döljer det. Se
-`bags-and-bank.md`.
+**Do this:** make the window invisible and small instead (`BankFrame:SetAlpha(0)`,
+`BankFrame:SetScale(0.01)`), and restore it when the addon's view closes. `SetAlpha` and
+`SetScale` are ordinary methods and infect nothing. Always read `OnShow` and `OnHide` for a
+window before the addon shows or hides it. See `bags-and-bank.md`.
 
-## 6. Skriva i spelets tabeller och ramar [källkod, och välkänt]
+## 6. Writing into the game's tables and frames [source, and well known]
 
-**Händer:** en av spelets funktioner blockeras långt senare, till synes utan samband.
+**Happens:** one of the game's functions is blocked much later, seemingly unrelated.
 
-**Varför:** ett fält som addonet sätter på en av spelets ramar, eller ett värde det lägger
-i en av spelets tabeller, bär addonets märke. När spelets kod läser det smittas körningen.
-Värst är värden som spelets kod läser ofta: konstanter (`ENDING_BAG_INDEX`,
-`NUM_BAG_FRAMES`), `UIPanelWindows`, och fält som spelet själv använder (`bagID`, `Items`).
+**Why:** a field the addon sets on one of the game's frames, or a value it puts in one of
+the game's tables, carries the addon's mark. When the game's code reads it the run is
+infected. Worst are values the game's code reads often: constants (`ENDING_BAG_INDEX`,
+`NUM_BAG_FRAMES`), `UIPanelWindows`, and fields the game itself uses (`bagID`, `Items`).
 
-**Gör så här:**
-- Egen data om spelets ramar i en egen tabell: `local data = setmetatable({}, { __mode = "k" })`,
-  med ramen som nyckel.
-- Egna texturer och texter på spelets ramar går bra (`button:CreateTexture()`), så länge
-  de sparas i den egna tabellen och inte som fält på ramen.
-- `SetScript` på en av spelets ramar ersätter spelets kod. Använd `HookScript`.
-- Anropa inte mallens egna metoder som skriver fält (`SetMatchesSearch`, `SetItemButtonTexture`,
-  `UpdateQuestItem` …) på **spelets** rutor. De skriver fält (`self.matchesSearch`) som spelets kod
-  läser senare. Spelet sätter sina rutors läge självt – sökningen till exempel via spelets sökruta
-  (`C_Container.SetItemSearch` → `UpdateSearchResults`). Anropa dem bara på egna rutor (se
-  `bags-and-bank.md`), och kontrollera vems rutan är, t.ex. `button:GetParent() ~= gameFrame`.
-- Skriv aldrig över en funktion. Använd `hooksecurefunc`.
-- Tabeller som är till för addons går bra: `SlashCmdList`, `UISpecialFrames`.
+**Do this:**
+- Own data about the game's frames in an own table:
+  `local data = setmetatable({}, { __mode = "k" })`, with the frame as the key.
+- Own textures and texts on the game's frames are fine (`button:CreateTexture()`), as long
+  as they are kept in the own table and not as fields on the frame.
+- `SetScript` on one of the game's frames replaces the game's code. Use `HookScript`.
+- Do not call the template's own methods that write fields (`SetMatchesSearch`,
+  `SetItemButtonTexture`, `UpdateQuestItem` …) on **the game's** slots. They write fields
+  (`self.matchesSearch`) that the game's code reads later. The game sets its slots' state
+  itself – the search for example through the game's search box
+  (`C_Container.SetItemSearch` → `UpdateSearchResults`). Call them only on own slots (see
+  `bags-and-bank.md`), and check whose slot it is, e.g.
+  `button:GetParent() ~= gameFrame`.
+- Never overwrite a function. Use `hooksecurefunc`.
+- Tables meant for addons are fine: `SlashCmdList`, `UISpecialFrames`.
 
-## 7. Säkra ramar på fel ställe eller i fel ögonblick [källkod]
+## 7. Secure frames in the wrong place or at the wrong moment [source]
 
-Se `secure-buttons.md`: attribut som inte återställs, säkra knappar på en sida i spelets
-inställningar, och ramar som blir skyddade för att en säker knapp sitter i dem.
+See `secure-buttons.md`: attributes that are not restored, secure buttons on a page in the
+game's options, and frames that become protected because a secure button sits in them.
 
-## 8. Handkontroll i WoW Forever [källkod; delvis spelet]
+## 8. Controller in WoW Forever [source; partly game]
 
-- **Stäng inte av en ruta som markören kan stå på.** Markören lyssnar på om rutan är av
-  eller på (`TrackButtonEnabledState` i `Blizzard_GamepadSmartNavigation`) och bygger då om
-  knapptipsen i addonets namn. Sedan kan Use och Sell blockeras. Spärra i stället markörens
-  klick: `SmartNavigation_MarkFrameBlockingSmartNavClick(button)`, och släpp med
-  `SmartNavigation_ResetData(button)`.
-- **Inga egna knappbindningar på handkontrollen.** Spelets knappsystem
-  (`InputBindingManager`) delas.
-- **Markörens funktioner bara utanför strid.** `SmartNavigation:SetUseGridNavigation`,
-  `SetTargetButtonForFrame`, `RefreshButtonGroups` och
+- **Do not disable a slot the cursor can stand on.** The cursor listens to whether the slot
+  is off or on (`TrackButtonEnabledState` in `Blizzard_GamepadSmartNavigation`) and then
+  rebuilds the button hints in the addon's name. Afterwards Use and Sell can be blocked.
+  Block the cursor's click instead: `SmartNavigation_MarkFrameBlockingSmartNavClick(button)`,
+  and release with `SmartNavigation_ResetData(button)`.
+- **No own button bindings on the controller.** The game's button system
+  (`InputBindingManager`) is shared.
+- **The cursor's functions only outside combat.** `SmartNavigation:SetUseGridNavigation`,
+  `SetTargetButtonForFrame`, `RefreshButtonGroups` and
   `GamepadMode.FrameControlsManager:FrameShown`/`FrameHidden`/`HandlePopupShown`/`HandlePopupHide`
-  är inslagna med `SecureHelper:WrapFunction`
-  (`Blizzard_GamepadSmartNavigation/SecureHelper.lua`), som släpper igenom addons när
-  `C_RestrictedActions.IsAddOnRestrictionActive(Enum.AddOnRestrictionType.Combat)` är
-  falskt. I strid: vänta på `ADDON_RESTRICTION_STATE_CHANGED` eller `PLAYER_REGEN_ENABLED`.
-  Under själva eventet svarar spelet ännu att ingen spärr gäller – kontrollera en bildruta
-  senare.
-- **Resten om markören** – egna fält på knappar, hopp för D-paden, menyer, LB/RB och
-  `GetBagID` – står i `gamepad-cursor.md` (Tidy Pack 1.3.0, 2026-11-28).
+  are wrapped with `SecureHelper:WrapFunction`
+  (`Blizzard_GamepadSmartNavigation/SecureHelper.lua`), which lets addons through when
+  `C_RestrictedActions.IsAddOnRestrictionActive(Enum.AddOnRestrictionType.Combat)` is false.
+  In combat: wait for `ADDON_RESTRICTION_STATE_CHANGED` or `PLAYER_REGEN_ENABLED`. During
+  the event itself the game still answers that no block applies – check one frame later.
+- **The rest about the cursor** – own fields on buttons, jumps for the D-pad, menus, LB/RB
+  and `GetBagID` – is in `gamepad-cursor.md` (Tidy Pack 1.3.0, 2026-11-28).
 
-## 9. Anrop som kräver ett klick från spelaren
+## 9. Calls that need a click from the player
 
-Spelets dokumentation märker funktioner med `HasRestrictions = true` (kräver t.ex. en
-hårdvaruhändelse – ett klick eller en tangent) och `IsProtectedFunction = true`.
-`check-game.mjs --list` visar vilka av addonets anrop som är märkta. Kända:
+The game's documentation marks functions with `HasRestrictions = true` (needs e.g. a
+hardware event – a click or a key) and `IsProtectedFunction = true`.
+`check-game.mjs --list` shows which of the addon's calls are marked. Known ones:
 
-| Funktion | Krav |
+| Function | Requirement |
 |---|---|
-| `DeleteCursorItem` | Ett klick eller en tangent, en sak per händelse |
-| `C_Bank.PurchaseBankTab` | `HasRestrictions` – anropas i en knapps `OnClick` |
-| `C_Container.UseContainerItem` | Bara spelets egen kod, eller spelets egen mall för rutor (se `bags-and-bank.md`) |
-| `C_Item.EquipItemByName` | Inte skyddad, men spelet byter ingen utrustning i strid |
+| `DeleteCursorItem` | A click or a key, one item per event |
+| `C_Bank.PurchaseBankTab` | `HasRestrictions` – called in a button's `OnClick` |
+| `C_Container.UseContainerItem` | Only the game's own code, or the game's own template for slots (see `bags-and-bank.md`) |
+| `C_Item.EquipItemByName` | Not protected, but the game changes no equipment in combat |
 
-## Checklista vid granskning
+## Checklist when reviewing
 
-- [ ] Öppnar addonet något av spelets fönster från sin egen kod?
-- [ ] Används `StaticPopup`, `HelpTip:Show` eller `RegisterGameMenuEscHandler`?
-- [ ] Sätts fält på spelets ramar, eller ändras spelets tabeller och konstanter?
-- [ ] Döljs något av spelets fönster – och vad gör dess `OnHide`?
-- [ ] Har varje säker knapp sina attribut rätt även efter ett klick i strid?
-- [ ] Ligger någon säker knapp i ett fönster som spelet visar och flyttar?
-- [ ] Finns ett test i testlistan som gör en skyddad handling efter `/reload`?
-- [ ] Står spelets funktioner som lösningen bygger på i `.wow-check/watch.txt`?
+- [ ] Does the addon open one of the game's windows from its own code?
+- [ ] Are `StaticPopup`, `HelpTip:Show` or `RegisterGameMenuEscHandler` used?
+- [ ] Are fields set on the game's frames, or the game's tables and constants changed?
+- [ ] Is one of the game's windows hidden – and what does its `OnHide` do?
+- [ ] Does every secure button have its attributes right even after a click in combat?
+- [ ] Does any secure button sit in a window the game shows and moves?
+- [ ] Is there a test on the test list that does a protected action after `/reload`?
+- [ ] Are the game's functions the solution relies on in `.wow-check/watch.txt`?

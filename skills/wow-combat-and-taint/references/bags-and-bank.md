@@ -1,59 +1,60 @@
-# Väskor, bank och reagensväska inifrån
+# Bags, bank and the reagent bag from the inside
 
-Det som behövs för att bygga på spelets väskor och bank utan att bli blockerad. Läst i
-`Gethe/wow-ui-source`, gren `forever`, bygge 1.60.1.70938 (november 2026). Filerna ligger
-i `Blizzard_UIPanels_Game/` om inget annat står, och radnummer gäller det bygget.
-**[spelet]** = sett i spelet, **[källkod]** = läst men inte provat.
+What is needed to build on the game's bags and bank without being blocked. Read in
+`Gethe/wow-ui-source`, branch `forever`, build 1.60.1.70938 (November 2026). The files are
+in `Blizzard_UIPanels_Game/` unless stated otherwise, and line numbers apply to that build.
+**[game]** = seen in the game, **[source]** = read but not tried.
 
-Efter en patch: lägg filerna du bygger på i addonets `.wow-check/watch.txt`, så visar
-`check-game.mjs` om något av det här har ändrats.
+After a patch: add the files you build on to the addon's `.wow-check/watch.txt`, and
+`check-game.mjs` shows whether any of this has changed.
 
-## Väskornas nummer
+## The bags' numbers
 
-| Väska | Nummer |
+| Bag | Number |
 |---|---|
-| Ryggsäcken | 0 (`Enum.BagIndex.Backpack`) |
-| Väskplats 1–4 | 1–4 |
-| Reagensväskan | 5 (`Enum.BagIndex.ReagentBag`) |
-| Bankens flikar (karaktär) | 6–14 (`Enum.BagIndex.CharacterBankTab_1` … `_9`) |
-| Nyckelringen | `KEYRING_CONTAINER` (bara när `C_ActionBar.ShouldShowKeyring()`) |
+| The backpack | 0 (`Enum.BagIndex.Backpack`) |
+| Bag slots 1–4 | 1–4 |
+| The reagent bag | 5 (`Enum.BagIndex.ReagentBag`) |
+| The bank's tabs (character) | 6–14 (`Enum.BagIndex.CharacterBankTab_1` … `_9`) |
+| The keyring | `KEYRING_CONTAINER` (only when `C_ActionBar.ShouldShowKeyring()`) |
 
-Spelets egna gränser sätts när `Mainline/ContainerFrame.lua` laddas (rad 1–19):
-`NUM_BAG_FRAMES` (4), `NUM_TOTAL_BAG_FRAMES` (4 + reagensväskan), `STARTING_BAG_INDEX` (0)
-och `ENDING_BAG_INDEX`. Den sista är `NUM_BAG_FRAMES` med mus och `NUM_TOTAL_BAG_FRAMES`
-med handkontroll (`InputUtil.IsGamepadUIEnabled()` när filen laddas; med handkontroll och
-`showKeyring` börjar numren på nyckelringen). **Ändra dem aldrig** – de är spelets
-variabler, och spelets kod läser dem i varje klick.
+The game's own limits are set when `Mainline/ContainerFrame.lua` loads (lines 1–19):
+`NUM_BAG_FRAMES` (4), `NUM_TOTAL_BAG_FRAMES` (4 + the reagent bag), `STARTING_BAG_INDEX`
+(0) and `ENDING_BAG_INDEX`. The last is `NUM_BAG_FRAMES` with a mouse and
+`NUM_TOTAL_BAG_FRAMES` with a controller (`InputUtil.IsGamepadUIEnabled()` when the file
+loads; with a controller and `showKeyring` the numbers start at the keyring). **Never
+change them** – they are the game's variables, and the game's code reads them in every
+click.
 
-## Så öppnas väskan
+## How the bag is opened
 
-- Ryggsäcksknappen: `BaseBagSlotButtonMixin:BagSlotOnClick` → `ToggleBag(0)` →
-  `ToggleBackpack_Combined` (med "Combined Bags"): öppnar eller stänger
-  `ContainerFrameCombinedBags`. Reagensväskan öppnas inte.
-- "Öppna alla väskor" (bindningen `OPENALLBAGS`, tangenten B): `ToggleAllBags`. Med mus
-  öppnar den också reagensväskans fönster. Med handkontroll öppnar den bara den
-  kombinerade väskan (rad 2173).
-- Bankiren: `BankFrameBaseMixin:OnShow` kör `OpenAllBags(self)`.
-- Från addonets kod: **aldrig** – se mönster 1 i `taint-patterns.md`. Använd en säker
-  knapp (`secure-buttons.md`).
+- The backpack button: `BaseBagSlotButtonMixin:BagSlotOnClick` → `ToggleBag(0)` →
+  `ToggleBackpack_Combined` (with "Combined Bags"): opens or closes
+  `ContainerFrameCombinedBags`. The reagent bag is not opened.
+- "Open all bags" (the binding `OPENALLBAGS`, the key B): `ToggleAllBags`. With a mouse it
+  also opens the reagent bag's window. With a controller it opens only the combined bag
+  (line 2173).
+- The banker: `BankFrameBaseMixin:OnShow` runs `OpenAllBags(self)`.
+- From the addon's code: **never** – see pattern 1 in `taint-patterns.md`. Use a secure
+  button (`secure-buttons.md`).
 
-Spelet bygger väskans rutor i `ContainerFrame_GenerateFrame` (rad 1295) varje gång den
-öppnas, och lägger ut dem i `UpdateFrameSize`, `UpdateItemLayout` och `UpdateItems`. Det
-är de tre ett addon hakar på med `hooksecurefunc` för att ordna om rutorna
-(`../../wow-new-addon/references/building-blocks.md`, Ändra spelets eget fönster).
+The game builds the bag's slots in `ContainerFrame_GenerateFrame` (line 1295) every time
+it opens, and lays them out in `UpdateFrameSize`, `UpdateItemLayout` and `UpdateItems`.
+Those are the three an addon hooks with `hooksecurefunc` to rearrange the slots
+(`../../wow-new-addon/references/building-blocks.md`, Changing the game's own window).
 
-## Egna rutor som går att klicka, dra och använda [spelet 2026-11-15, Tidy Packs flik Bank]
+## Own slots that can be clicked, dragged and used [game 2026-11-15, Tidy Pack's Bank tab]
 
-Spelets mall för rutor läser själv var saken ligger:
+The game's template for slots reads by itself where the item is:
 
 ```lua
 -- ContainerFrameItemButtonMixin:GetBagID (ContainerFrame.lua:1845)
 return self.bagID or self:GetParent():GetID();
 ```
 
-Väskans nummer kommer alltså från förälderns `SetID`, och platsen från rutans egen. En
-ruta som skapas så har spelets egna klick – högerklick, drag, Shift-klick, delning av
-högar – utan att addonets kod rör `C_Container.UseContainerItem`:
+So the bag's number comes from the parent's `SetID`, and the slot from the button's own. A
+slot created this way has the game's own clicks – right-click, drag, Shift-click, splitting
+stacks – without the addon's code touching `C_Container.UseContainerItem`:
 
 ```lua
 -- One invisible holder per bag; the game's template reads the bag from its ID.
@@ -76,108 +77,114 @@ local function createItemButton(bagID, slot, parent)
 end
 ```
 
-- Sätt **inte** `button.bagID` och anropa inte `button:SetBagID` – låt mallen läsa
-  föräldern. (`SetBagID` sätter attributet `bagid` just för att numret inte ska smitta
-  klicken; en ruta utan det läser förälderns ID.)
-- Fyll rutan med samma steg som spelet (`ContainerFrameMixin:UpdateItems`):
+- Do **not** set `button.bagID` and do not call `button:SetBagID` – let the template read
+  the parent. (`SetBagID` sets the attribute `bagid` precisely so that the number does not
+  infect the clicks; a slot without it reads the parent's ID.)
+- Fill the slot with the same steps as the game (`ContainerFrameMixin:UpdateItems`):
   `button:SetHasItem(texture)`, `button:SetItemButtonTexture(texture)`,
-  `button:SyncAppearanceWithHasItem()`, `SetItemButtonQuality(button, quality, link, false, isBound)`,
+  `button:SyncAppearanceWithHasItem()`,
+  `SetItemButtonQuality(button, quality, link, false, isBound)`,
   `SetItemButtonCount(button, count)`, `SetItemButtonDesaturated(button, isLocked)`,
   `button:UpdateQuestItem(…)`, `button:UpdateJunkItem(quality, noValue)`,
   `button:UpdateCooldown(texture)`, `button:SetReadable(…)`, `button:SetMatchesSearch(…)`.
-  Data: `C_Container.GetContainerItemInfo(bagID, slot)` och
+  Data: `C_Container.GetContainerItemInfo(bagID, slot)` and
   `C_Container.GetContainerItemQuestInfo(bagID, slot)`.
-- Rutorna skapas en gång och återanvänds. Skapa dem utanför strid.
-- **Dölj butiksmarkeringen direkt** [spelet 2026-11-15]: mallens `BattlepayItemTexture`
-  (`Interface\Store\store-item-highlight`, en blå ram) syns från början. Spelet döljer den först
-  i `UpdateNewItem` eller när muspekaren varit över rutan. Anropar addonet inte `UpdateNewItem`
-  fick varje ruta en blå ram första gången. Kör `button.BattlepayItemTexture:Hide()` och
-  `button.NewItemTexture:Hide()` när rutan skapas (det är addonets egen ruta).
-- Tekniken används av addonet Baganator och i Tidy Packs flik Bank (provad i spelet
-  2026-11-15).
-- Rutor som bara ska **visa** en sak (t.ex. bankens innehåll när man inte är där): typen
-  `ItemButton` utan mall, med `SetItemButtonTexture`, `SetItemButtonCount`,
-  `SetItemButtonQuality` och tooltip via `GameTooltip:SetHyperlink(link)`.
+- The slots are created once and reused. Create them outside combat.
+- **Hide the shop marking at once** [game 2026-11-15]: the template's
+  `BattlepayItemTexture` (`Interface\Store\store-item-highlight`, a blue border) shows from
+  the start. The game hides it only in `UpdateNewItem` or when the mouse pointer has been
+  over the slot. If the addon does not call `UpdateNewItem`, every slot got a blue border
+  the first time. Run `button.BattlepayItemTexture:Hide()` and
+  `button.NewItemTexture:Hide()` when the slot is created (it is the addon's own slot).
+- The technique is used by the addon Baganator and in Tidy Pack's Bank tab (tried in the
+  game 2026-11-15).
+- Slots that should only **show** an item (e.g. the bank's content when you are not
+  there): the type `ItemButton` without a template, with `SetItemButtonTexture`,
+  `SetItemButtonCount`, `SetItemButtonQuality` and a tooltip through
+  `GameTooltip:SetHyperlink(link)`.
 
-## Banken (WoW Forever) [källkod, delar provade i spelet 2026-11-15]
+## The bank (WoW Forever) [source, parts tried in the game 2026-11-15]
 
 - Events: `BANKFRAME_OPENED`, `BANKFRAME_CLOSED`, `PLAYERBANKSLOTS_CHANGED`,
   `BANK_TABS_CHANGED`, `BAG_CONTAINER_UPDATE`.
-- Köpta flikar: `C_Bank.FetchPurchasedBankTabIDs(Enum.BankType.Character)` ger
-  behållarnas nummer (6–14). `Enum.BankType.Account` finns också (kontogemensam bank).
-- **Dölj aldrig `BankFrame`.** `BankFrameBaseMixin:OnHide`
-  (`Mainline/BankFrameTemplates.lua:104`) stänger banken. Gör det osynligt:
-  `BankFrame:SetAlpha(0)` och `BankFrame:SetScale(0.01)`, och återställ (`SetAlpha(1)`,
-  den sparade skalan) när addonets vy inte visas. Fönstret tar fortfarande en plats bland
-  spelets paneler till vänster.
-- **Gör det osynligt i samma bildruta som det visas** [spelet 2026-11-15]:
-  `BankFrame:HookScript("OnShow", …)` och `HookScript("OnHide", …)`. Att vänta tills addonets
-  vy är ritad (en bildruta senare) fick det gamla fönstret att blinka till. Behåll ett
-  skyddsnät: blir det fel när vyn ritas, eller är den inte ritad inom en sekund, visas spelets
-  fönster igen. Byt vy direkt vid `BANKFRAME_OPENED` och en gång till en bildruta senare (spelet
-  kan stänga och öppna väskorna under tiden), utan övertoning.
-- **Spelet krymper väskorna vid banken** [spelet 2026-11-15]: `GetContainerScale`
-  (lokal i `ContainerFrame.lua`) räknar `leftLimit = BankFrame:GetRight() - 25` när
-  `BankFrame` visas, och minskar skalan (ned till 0,75) tills väskorna inte når in över det.
-  Det sker bara när spelet placerar väskorna, så de blev mindre när banken öppnade dem och inte
-  när de redan var öppna. Med ett osynligt bankfönster: efter `UpdateContainerFrameAnchors`
-  (`hooksecurefunc`) och när fönstret blir osynligt, räkna ut skalan utan banken – högsta
-  skalan ≤ 1 där `frame:GetHeight(true) <= (GetScreenHeight() - CONTAINER_OFFSET_Y) / skala`
-  – och sätt den, med punktens förskjutning gånger `gammal / ny`. Bevaka `GetContainerScale` i
+- Bought tabs: `C_Bank.FetchPurchasedBankTabIDs(Enum.BankType.Character)` gives the
+  containers' numbers (6–14). `Enum.BankType.Account` exists too (the account-wide bank).
+- **Never hide `BankFrame`.** `BankFrameBaseMixin:OnHide`
+  (`Mainline/BankFrameTemplates.lua:104`) closes the bank. Make it invisible:
+  `BankFrame:SetAlpha(0)` and `BankFrame:SetScale(0.01)`, and restore it (`SetAlpha(1)`,
+  the saved scale) when the addon's view is not shown. The window still takes a place
+  among the game's panels to the left.
+- **Make it invisible in the same frame as it is shown** [game 2026-11-15]:
+  `BankFrame:HookScript("OnShow", …)` and `HookScript("OnHide", …)`. Waiting until the
+  addon's view had been drawn (one frame later) made the old window flash. Keep a safety
+  net: if something goes wrong when the view is drawn, or it has not been drawn within a
+  second, the game's window is shown again. Switch view at once at `BANKFRAME_OPENED` and
+  once more one frame later (the game may close and open the bags in between), without a
+  fade.
+- **The game shrinks the bags at the bank** [game 2026-11-15]: `GetContainerScale` (local
+  in `ContainerFrame.lua`) works out `leftLimit = BankFrame:GetRight() - 25` when
+  `BankFrame` is shown, and lowers the scale (down to 0.75) until the bags do not reach
+  over it. That happens only when the game places the bags, so they got smaller when the
+  bank opened them and not when they were already open. With an invisible bank window:
+  after `UpdateContainerFrameAnchors` (`hooksecurefunc`) and when the window becomes
+  invisible, work out the scale without the bank – the highest scale ≤ 1 where
+  `frame:GetHeight(true) <= (GetScreenHeight() - CONTAINER_OFFSET_Y) / scale` – and set
+  it, with the point's offset times `old / new`. Watch `GetContainerScale` in
   `.wow-check/watch.txt`.
-- **Bankens platser** [spelet 2026-11-15]: flik 1 är själva banken (48 platser i spelet),
-  flikarna 2 till `C_Bank.FetchMaxNumBankTabs(typ)` är platser för bankväskor, köpta en i taget.
-  `C_Bank.FetchPurchasedBankTabData(typ)` tar med köpta platser utan väska (0 platser).
-  Flikens nummer = `tab.ID - Enum.BagIndex.CharacterBankTab_1 + 1`. Spelets namn och ikon är
-  platshållare ("Tab 1" och ett frågetecken) – visa "Bank" och väskans namn. Väskan själv ligger
-  i `Enum.BagIndex.Characterbanktab` på platsen = fliknumret: `ItemLocation:CreateFromBagAndSlot`,
-  `C_Container.PickupContainerItem` för att ta eller byta väska och `GameTooltip:SetBagItem` för
-  tooltipen (som spelets `BankItemButtonBagMixin`). Nästa plats kostar
-  `C_Bank.FetchNextPurchasableBankTabData(typ).tabCost` (koppar).
-- Stäng banken med `C_Bank.CloseBankFrame()`.
-- **Högerklick i väskan hos bankiren**: spelets klick skickar med vilken bank som visas,
-  `C_Container.UseContainerItem(bag, slot, nil, BankFrame:GetActiveBankType(), false)`
-  (`ContainerFrame.lua:1611`). `GetActiveBankType` är `nil` när bankens panel inte visas.
-  Bankens egna rutor anropar `C_Container.UseContainerItem(flik, plats)` (rad 454). Vart
-  ett högerklick skickar en sak när bankfönstret är osynligt men öppet måste provas i
-  spelet.
-- Köpa en bankflik: `C_Bank.PurchaseBankTab` har `HasRestrictions = true` – anropa den i
-  ett klick från spelaren.
-- Borta från banken går innehållet inte att läsa. Spara det när banken är öppen, per
-  karaktär (`SavedVariablesPerCharacter`), och visa det med rutor som bara visar.
+- **The bank's slots** [game 2026-11-15]: tab 1 is the bank itself (48 slots in the game),
+  tabs 2 to `C_Bank.FetchMaxNumBankTabs(type)` are places for bank bags, bought one at a
+  time. `C_Bank.FetchPurchasedBankTabData(type)` includes bought places without a bag (0
+  slots). The tab's number = `tab.ID - Enum.BagIndex.CharacterBankTab_1 + 1`. The game's
+  name and icon are placeholders ("Tab 1" and a question mark) – show "Bank" and the bag's
+  name. The bag itself is in `Enum.BagIndex.Characterbanktab` at the slot = the tab number:
+  `ItemLocation:CreateFromBagAndSlot`, `C_Container.PickupContainerItem` to take or swap a
+  bag and `GameTooltip:SetBagItem` for the tooltip (like the game's
+  `BankItemButtonBagMixin`). The next place costs
+  `C_Bank.FetchNextPurchasableBankTabData(type).tabCost` (copper).
+- Close the bank with `C_Bank.CloseBankFrame()`.
+- **Right-click in the bag at the banker**: the game's click sends along which bank is
+  shown, `C_Container.UseContainerItem(bag, slot, nil, BankFrame:GetActiveBankType(), false)`
+  (`ContainerFrame.lua:1611`). `GetActiveBankType` is `nil` when the bank's panel is not
+  shown. The bank's own slots call `C_Container.UseContainerItem(tab, slot)` (line 454).
+  Where a right-click sends an item when the bank window is invisible but open must be
+  tried in the game.
+- Buying a bank tab: `C_Bank.PurchaseBankTab` has `HasRestrictions = true` – call it in a
+  click from the player.
+- Away from the bank the content cannot be read. Save it while the bank is open, per
+  character (`SavedVariablesPerCharacter`), and show it with slots that only show.
 
-## Reagensväskan tillsammans med de andra [källkod – inte byggt]
+## The reagent bag together with the others [source – not built]
 
-Med mus visar spelet reagensväskan (väska 5) i ett eget fönster. Skälet är
-`ENDING_BAG_INDEX`, som sätts när spelets fil laddas och inte får ändras.
+With a mouse the game shows the reagent bag (bag 5) in its own window. The reason is
+`ENDING_BAG_INDEX`, which is set when the game's file loads and must not be changed.
 
-**Det går ändå att visa den i samma fönster**, med samma teknik som bankens rutor:
+**It can still be shown in the same window**, with the same technique as the bank's slots:
 
-1. Rita reagensväskans platser med egna rutor av `ContainerFrameItemButtonTemplate`, på en
-   förälder med `SetID(Enum.BagIndex.ReagentBag)`. Antal platser:
-   `C_Container.GetContainerNumSlots(5)` (0 när ingen reagensväska sitter på plats).
-2. Spelets eget fönster för reagensväskan öppnas av "öppna alla väskor". Flytta det ur
-   bild (eller gör det osynligt som bankfönstret) i stället för att dölja det, och öppna
-   det aldrig från addonets kod.
-3. Addonets egen knapp öppnar bara den kombinerade väskan (se ovan). Rutorna för
-   reagensväskan fungerar ändå, eftersom de är addonets egna.
-4. Med handkontroll ligger reagensväskan redan i den kombinerade väskan – gör inget då.
+1. Draw the reagent bag's slots with own slots from `ContainerFrameItemButtonTemplate`, on a
+   parent with `SetID(Enum.BagIndex.ReagentBag)`. Number of slots:
+   `C_Container.GetContainerNumSlots(5)` (0 when no reagent bag is equipped).
+2. The game's own window for the reagent bag is opened by "open all bags". Move it out of
+   sight (or make it invisible like the bank window) instead of hiding it, and never open
+   it from the addon's code.
+3. The addon's own button opens only the combined bag (see above). The reagent bag's slots
+   still work, since they are the addon's own.
+4. With a controller the reagent bag is already in the combined bag – do nothing then.
 
-Måste provas i spelet med `/console taintLog 1`: klick, drag och att använda en reagens
-från de egna rutorna, och att spelets fönster inte dyker upp.
+Must be tried in the game with `/console taintLog 1`: clicking, dragging and using a reagent
+from the own slots, and that the game's window does not show up.
 
-Det andra sättet – att flytta spelets egna rutor ur reagensväskans fönster – fungerar bara
-medan det fönstret är öppet, och rör spelets ramar mer. Välj egna rutor.
+The other way – moving the game's own slots out of the reagent bag's window – works only
+while that window is open, and touches the game's frames more. Choose own slots.
 
-## Vad som går och inte går
+## What can and cannot be done
 
-| Önskemål | Går det? |
+| Wish | Possible? |
 |---|---|
-| Sortera och gruppera det som syns i spelets väska | ✅ flytta spelets rutor efter spelets utläggning |
-| Egna rutor för bank och reagensväska | ✅ spelets mall på en förälder med väskans nummer |
-| Öppna väskan från en egen knapp | ✅ säker knapp som klickar på spelets ryggsäcksknapp |
-| Öppna väskan från ett slash-kommando eller en egen tangent | ⛔ ger taint – gör något annat |
-| Ändra hur många väskor spelets fönster visar | ⛔ spelets konstanter får inte ändras |
-| Dölja bankfönstret | ⛔ stänger banken – gör det osynligt |
-| Visa bankens innehåll borta från banken | ⚠️ bara det som sparades senast |
-| Köpa bankplats eller byta väska i banken från egna knappar | ⚠️ `C_Bank.PurchaseBankTab` i ett klick; annars spelets fönster |
+| Sort and group what shows in the game's bag | ✅ move the game's slots after the game's layout |
+| Own slots for the bank and the reagent bag | ✅ the game's template on a parent with the bag's number |
+| Open the bag from an own button | ✅ a secure button that clicks the game's backpack button |
+| Open the bag from a slash command or an own key | ⛔ gives taint – do something else |
+| Change how many bags the game's window shows | ⛔ the game's constants must not be changed |
+| Hide the bank window | ⛔ closes the bank – make it invisible |
+| Show the bank's content away from the bank | ⚠️ only what was saved last |
+| Buy a bank place or swap a bag in the bank from own buttons | ⚠️ `C_Bank.PurchaseBankTab` in a click; otherwise the game's window |
