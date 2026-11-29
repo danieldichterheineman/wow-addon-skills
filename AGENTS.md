@@ -8,7 +8,7 @@ Den ingår inte i själva pluginet när det installeras.
   Claude Code och Google Antigravity.
 - Bara kunskap: regler och skills. Inga MCP-servrar, inga verktyg. Verktyg som
   Hated WoW MCP och Context7 rekommenderas i README men installeras separat.
-- Ägare: Daniel Dichter Heineman. Han programmerar inte själv – förklara ändringar
+- Ägare: Daniel Dichter Heineman. Ägaren programmerar inte själv – förklara ändringar
   pedagogiskt, på svenska.
 
 ## Beslut som redan är tagna
@@ -204,6 +204,9 @@ Den ingår inte i själva pluginet när det installeras.
   Utvecklarinstruktioner ligger här, och `.claude/CLAUDE.md` importerar den här filen.
 
 ## Status
+- v0.17.1: sista granskningen före katalogen (2026-11-29). Inga e-postadresser, nycklar eller
+  sökvägar i filerna (commits har GitHubs noreply-adress). Raden om ägaren är neutral. En gammal
+  sökväg med datorns användarnamn finns kvar i historiken (beslut: låt den vara). Repot görs publikt.
 - v0.17.0: hela pluginet översatt till engelska inför Anthropics katalog (2026-11-29). Provat:
   `claude plugin validate --strict`, testaddon från mallarna (`check-addon` med och utan
   `--release`: 0 fel, 0 varningar; `package-addon`, `find-unused`, `check-game` mot retail och
