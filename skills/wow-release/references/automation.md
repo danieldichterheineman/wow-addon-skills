@@ -1,78 +1,78 @@
-# Automatisk publicering med GitHub Actions
+# Automatic releases with GitHub Actions
 
-När automatiken är på släpps en ny version så här: du skriver ändringsloggen, och när
-användaren säger ja skapar du en versionstagg (t.ex. `v1.1.0`) och pushar den. GitHub
-bygger då zip-filen med BigWigs packager och laddar upp den till CurseForge. Användaren
-behöver inte ladda upp något själv. Arbetsflödet lägger också en release med zip-filen och
-ändringsloggen på GitHub.
+When the automation is on, a new version is released like this: you write the changelog,
+and when the user says yes you create a version tag (e.g. `v1.1.0`) and push it. GitHub
+then builds the zip file with the BigWigs packager and uploads it to CurseForge. The user
+does not need to upload anything. The workflow also adds a release with the zip file and
+the changelog on GitHub.
 
-Mallen startar bara för **rena versionstaggar** (`v1.1.0`). Testversioner (`v1.1.0-alpha1`)
-läggs för hand som förhandsversioner på GitHub (se "Två spår på GitHub" nedan och
-`test-releases.md`) och går inte till CurseForge.
+The template starts only for **clean version tags** (`v1.1.0`). Test versions
+(`v1.1.0-alpha1`) are added by hand as pre-releases on GitHub (see "Two tracks on GitHub"
+below and `test-releases.md`) and do not go to CurseForge.
 
-Förutsättningar: projektet finns på CurseForge (den första filen kan ha laddats upp för
-hand), användaren har ett GitHub-konto och `gh` är inloggat (`gh auth status`).
+Prerequisites: the project exists on CurseForge (the first file may have been uploaded by
+hand), the user has a GitHub account and `gh` is logged in (`gh auth status`).
 
-Uppgifterna gäller BigWigs packager v2 (release v2.7.0, november 2026). Kontrollera
-packagerns README och wiki om något inte stämmer.
+The facts apply to the BigWigs packager v2 (release v2.7.0, November 2026). Check the
+packager's README and wiki if something does not match.
 
-## 1. Lägg addonet i git och på GitHub
+## 1. Put the addon in git and on GitHub
 
-Hoppa över det som redan är gjort.
+Skip what is already done.
 
-1. Skapa `.gitignore` från `assets/gitignore.template`. Den håller zip-filer och
-   hemligheter utanför git.
-2. `git init -b main`, `git add -A` och en första commit.
-3. **Fråga användaren** om repot ska vara privat eller offentligt och om du får skapa
-   det. Båda fungerar: Blizzards krav på läsbar kod uppfylls redan av att zip-filen
-   innehåller koden. Privata repon har en månadsgräns för GitHub Actions i gratisplanen,
-   som räcker gott för addons.
-4. Skapa repot: `gh repo create <AddonName> --private --source . --push` (eller
+1. Create `.gitignore` from `assets/gitignore.template`. It keeps zip files and secrets out
+   of git.
+2. `git init -b main`, `git add -A` and a first commit.
+3. **Ask the user** whether the repository should be private or public and whether you may
+   create it. Both work: Blizzard's demand for readable code is already met by the zip file
+   containing the code. Private repositories have a monthly limit for GitHub Actions in the
+   free plan, which is plenty for addons.
+4. Create the repository: `gh repo create <AddonName> --private --source . --push` (or
    `--public`).
 
-## 2. Lägg till filerna för paketeringen
+## 2. Add the files for the packaging
 
-| Fil | Mall | Vad den gör |
+| File | Template | What it does |
 |---|---|---|
-| `.pkgmeta` | `pkgmeta.template` | Säger vad paketet heter, vilka filer som utesluts och att `CHANGELOG.md` är ändringsloggen |
-| `.github/workflows/release.yml` | `release.yml.template` | Kör packagern på GitHub när en tagg pushas. Byt `{{ADDON_NAME}}` mot addonets namn. |
-| `.github/workflows/package-check.yml` | `package-check.yml.template` | Provbygge som startas för hand och inte laddar upp något (se "Prova bygget utan att ladda upp") |
+| `.pkgmeta` | `pkgmeta.template` | Says what the package is called, which files are left out and that `CHANGELOG.md` is the changelog |
+| `.github/workflows/release.yml` | `release.yml.template` | Runs the packager on GitHub when a tag is pushed. Replace `{{ADDON_NAME}}` with the addon's name. |
+| `.github/workflows/package-check.yml` | `package-check.yml.template` | A test build started by hand that uploads nothing (see "Trying the build without uploading") |
 
-Ändra sedan i TOC-filen:
+Then change the TOC file:
 
-- **Versionen** – välj ett av två sätt:
-  - **Ett fast nummer** (`## Version: 1.1.0`, rekommenderas): du höjer numret före varje
-    version, och kontrollsteget i arbetsflödet stoppar körningen om taggen inte stämmer med
-    det. Då fungerar `package-addon.mjs` och `wow-check --release` som förut, och spelet
-    visar rätt nummer även när du kör från projektmappen.
-  - **`## Version: @project-version@`**: packagern ersätter den med taggens namn, så att
-    numret aldrig kan bli fel. Ta då bort kontrollsteget i arbetsflödet. Zip-filer byggs
-    inte längre för hand (`package-addon.mjs` stannar med ett meddelande), eftersom
-    TOC-filen annars visar texten `@project-version@` i spelet – också när du kör från
-    projektmappen.
-- `## X-Curse-Project-ID: <id>` – om raden inte redan finns.
+- **The version** – choose one of two ways:
+  - **A fixed number** (`## Version: 1.1.0`, recommended): you raise the number before every
+    version, and the check step in the workflow stops the run if the tag does not match it.
+    Then `package-addon.mjs` and `wow-check --release` work as before, and the game shows
+    the right number even when you run from the project folder.
+  - **`## Version: @project-version@`**: the packager replaces it with the tag's name, so
+    the number can never be wrong. Then remove the check step in the workflow. Zip files are
+    no longer built by hand (`package-addon.mjs` stops with a message), since the TOC file
+    would otherwise show the text `@project-version@` in the game – also when you run from
+    the project folder.
+- `## X-Curse-Project-ID: <id>` – if the line does not exist already.
 
-Kör `wow-check --release` och committa. Fråga innan du pushar.
+Run `wow-check --release` and commit. Ask before you push.
 
-## 3. Låt användaren lägga in nyckeln
+## 3. Let the user add the key
 
-Gå igenom stegen med användaren. Be aldrig om nyckeln i chatten.
+Go through the steps with the user. Never ask for the key in the chat.
 
-1. Öppna `https://authors.curseforge.com/#/settings/api-tokens` och skapa en nyckel, t.ex.
-   med namnet "GitHub <AddonName>". Kopiera den.
-2. Öppna repot på GitHub → Settings → Secrets and variables → Actions → New repository
-   secret.
-3. Name: `CF_API_TOKEN`. Secret: den kopierade nyckeln. Spara.
+1. Open `https://authors.curseforge.com/#/settings/api-tokens` and create a key, e.g. with
+   the name "GitHub <AddonName>". Copy it.
+2. Open the repository on GitHub → Settings → Secrets and variables → Actions → New
+   repository secret.
+3. Name: `CF_API_TOKEN`. Secret: the copied key. Save.
 
-`GITHUB_TOKEN` skapas automatiskt av GitHub och behöver inte läggas in. Arbetsflödet
-använder den för att också lägga zip-filen som en release på GitHub.
+`GITHUB_TOKEN` is created automatically by GitHub and does not need to be added. The
+workflow uses it to also add the zip file as a release on GitHub.
 
-## 4. Släpp en version
+## 4. Release a version
 
-1. Lägg till versionen överst i `CHANGELOG.md` och committa.
-2. **Fråga användaren**: "Ska jag släppa version 1.1.0 nu? Den laddas upp till CurseForge
-   direkt."
-3. Skapa en annoterad tagg och pusha den:
+1. Add the version at the top of `CHANGELOG.md` and commit.
+2. **Ask the user**: "Shall I release version 1.1.0 now? It is uploaded to CurseForge right
+   away."
+3. Create an annotated tag and push it:
 
    ```bash
    git push
@@ -80,136 +80,141 @@ använder den för att också lägga zip-filen som en release på GitHub.
    git push origin v1.1.0
    ```
 
-4. Följ körningen: `gh run list --limit 1`, sedan `gh run watch <id>`. När den är klar:
-   kontrollera att filen syns under Files på CurseForge (den granskas först).
+4. Follow the run: `gh run list --limit 1`, then `gh run watch <id>`. When it is done:
+   check that the file shows under Files on CurseForge (it is reviewed first).
 
-5. Läs loggen, inte bara den gröna bocken: `gh run view <id> --log` ska ha raden
-   `Uploading ... to https://wow.curseforge.com/projects/<id>` följd av `Success!`. Säg till
-   användaren vad du inte kan se härifrån: om filen redan är godkänd och synlig.
+5. Read the log, not only the green tick: `gh run view <id> --log` should have the line
+   `Uploading ... to https://wow.curseforge.com/projects/<id>` followed by `Success!`. Tell
+   the user what you cannot see from here: whether the file is already approved and
+   visible.
 
-**Det här gör uppladdningen, och det här gör den inte** (Tidy Pack 1.0.1, 2026-11-10):
+**What the upload does, and what it does not** (Tidy Pack 1.0.1, 2026-11-10):
 
 | | |
 |---|---|
-| Filen och spelversionen | laddas upp |
-| Ändringsloggen | laddas upp – hela `CHANGELOG.md`, om `.pkgmeta` har `manual-changelog` |
-| Filens namn på CurseForge | sätts av `-n` (se nedan) |
-| Summary, Description, bilder, Source och Issues | **ändras inte** – användaren klistrar själv in nya `README.md` |
-| Granskning | varje ny fil granskas ("Processing"), även i ett godkänt projekt |
+| The file and the game version | are uploaded |
+| The changelog | is uploaded – the whole `CHANGELOG.md`, if `.pkgmeta` has `manual-changelog` |
+| The file's name on CurseForge | set by `-n` (see below) |
+| Summary, Description, images, Source and Issues | **are not changed** – the user pastes the new `README.md` themselves |
+| Review | every new file is reviewed ("Processing"), even in an approved project |
 
-**Filens namn.** Utan flaggan `-n` heter filen taggen och speltypen, t.ex. `v1.0.1-forever`
-(zip-filen `TidyPack-v1.0.1-forever.zip`). Mallen sätter därför
-`-n "<Addon>-<version>:<Addon>-<version>"` – delen före kolon är zip-filens namn, delen efter
-är namnet som visas på CurseForge. Versionen läses ur TOC-filen i kontrollsteget, eftersom
-packagerns egen `{project-version}` är taggen med sitt `v`. Ett mellanslag i visningsnamnet
-blir ett understreck (`TidyPack_1.0.1`), så använd bindestreck. Namnet på en fil som redan
-laddats upp kan användaren byta för hand (Display name); zip-filens namn går inte att ändra.
-Provbygget visar båda namnen i loggen: `Creating archive: TidyPack-1.0.1.zip (TidyPack-1.0.1)`.
+**The file's name.** Without the flag `-n` the file is named after the tag and the game
+type, e.g. `v1.0.1-forever` (the zip file `TidyPack-v1.0.1-forever.zip`). So the template
+sets `-n "<Addon>-<version>:<Addon>-<version>"` – the part before the colon is the zip
+file's name, the part after is the name shown on CurseForge. The version is read from the
+TOC file in the check step, since the packager's own `{project-version}` is the tag with
+its `v`. A space in the display name becomes an underscore (`TidyPack_1.0.1`), so use
+hyphens. The user can rename an already uploaded file by hand (Display name); the zip
+file's name cannot be changed. The test build shows both names in the log:
+`Creating archive: TidyPack-1.0.1.zip (TidyPack-1.0.1)`.
 
-Taggens namn styr filtypen. Med mallens filter (`vN.N.N`) startar bara den första raden;
-byt filtret till `'**'` om taggar med alpha och beta också ska laddas upp till CurseForge
-(packagern markerar då också GitHub-releasen som förhandsversion):
+The tag's name decides the file type. With the template's filter (`vN.N.N`) only the first
+row starts; change the filter to `'**'` if tags with alpha and beta should also be uploaded
+to CurseForge (the packager then also marks the GitHub release as a pre-release):
 
-| Taggen innehåller | Filtyp på CurseForge |
+| The tag contains | File type on CurseForge |
 |---|---|
-| varken "alpha" eller "beta", t.ex. `v1.1.0` | Release |
-| "beta", t.ex. `v1.1.0-beta1` | Beta |
-| "alpha", t.ex. `v1.1.0-alpha1` | Alpha |
+| neither "alpha" nor "beta", e.g. `v1.1.0` | Release |
+| "beta", e.g. `v1.1.0-beta1` | Beta |
+| "alpha", e.g. `v1.1.0-alpha1` | Alpha |
 
-Commits utan tagg byggs inte av arbetsflödet, eftersom det bara startar för taggar.
+Commits without a tag are not built by the workflow, since it only starts for tags.
 
-## Två spår på GitHub: testversioner och riktiga versioner
+## Two tracks on GitHub: test versions and real versions
 
-Båda ligger i samma repo, på samma sida (Releases). En release kan markeras som
-förhandsversion (pre-release), och det är skillnaden mellan spåren:
+Both are in the same repository, on the same page (Releases). A release can be marked as a
+pre-release, and that is the difference between the tracks:
 
-| Spår | Tagg | Skapas av | Till CurseForge? |
+| Track | Tag | Created by | To CurseForge? |
 |---|---|---|---|
-| Riktiga versioner | `v1.1.0` | Arbetsflödet, som lägger releasen med zip-filen på GitHub och laddar upp till CurseForge | Ja |
-| Testversioner | `v1.1.0-alpha1` | Du, med `gh release create … --prerelease` (se `test-releases.md`) | Nej, med mallens filter |
+| Real versions | `v1.1.0` | The workflow, which adds the release with the zip file on GitHub and uploads to CurseForge | Yes |
+| Test versions | `v1.1.0-alpha1` | You, with `gh release create … --prerelease` (see `test-releases.md`) | No, with the template's filter |
 
-- GitHubs märke "Latest" och adressen `…/releases/latest` pekar alltid på den senaste
-  riktiga versionen, aldrig på en förhandsversion. Ett repo som bara har förhandsversioner
-  svarar "Not Found" på `releases/latest` (kontrollerat).
-- Låt arbetsflödet skapa riktiga releaser: skapa taggen med `git tag -a` och `git push`, inte
-  med `gh release create`. Packagern ersätter texten och zip-filen i en release som redan
-  finns för taggen.
-- Vill du hellre ha ett enda arbetsflöde för båda spåren: byt filtret till `'**'`. Då blir
-  också alpha- och beta-taggar CurseForge-filer (Alpha och Beta), och packagern markerar
-  GitHub-releasen som förhandsversion. Det kräver att projektet redan är godkänt och att
-  testarna vet att Alpha-filer finns.
+- GitHub's "Latest" mark and the address `…/releases/latest` always point to the latest
+  real version, never to a pre-release. A repository that only has pre-releases answers
+  "Not Found" on `releases/latest` (checked).
+- Let the workflow create real releases: create the tag with `git tag -a` and `git push`,
+  not with `gh release create`. The packager replaces the text and the zip file in a release
+  that already exists for the tag.
+- If you rather want one workflow for both tracks: change the filter to `'**'`. Then alpha
+  and beta tags also become CurseForge files (Alpha and Beta), and the packager marks the
+  GitHub release as a pre-release. That requires the project to be approved already and the
+  testers to know that Alpha files exist.
 
-## Prova bygget utan att ladda upp
+## Trying the build without uploading
 
-Gör det före första släppet, så att zip-filen blir rätt.
+Do it before the first release, so that the zip file comes out right.
 
-**Enklast: på GitHub.** Lägg `package-check.yml` (från mallen) i repot, pusha (fråga först) och
-starta den: `gh workflow run package-check.yml --ref main`, sedan `gh run watch <id>`.
-Inget behöver installeras. Flaggan `-d` hoppar över uppladdningen och ingen nyckel skickas med,
-så ingenting kan laddas upp. Zip-filen sparas som en nedladdningsbar fil (`gh run download
-<id> -n <Addon>-package-check`).
+**Simplest: on GitHub.** Put `package-check.yml` (from the template) in the repository, push
+(ask first) and start it: `gh workflow run package-check.yml --ref main`, then
+`gh run watch <id>`. Nothing needs to be installed. The flag `-d` skips the upload and no
+key is passed along, so nothing can be uploaded. The zip file is saved as a downloadable
+file (`gh run download <id> -n <Addon>-package-check`).
 
-- Läs i loggen: `Current version`, `Build type` och `Game version`. Provet för Tidy Pack gav
-  `1.60.1` (WoW Forever, ur `## Interface: 16001`) och byggtypen `version-forever`.
-- Byggtypen följer taggen: en ren `vN.N.N` ger Release, annars Alpha eller Beta. Körs provet
-  på en commit efter en alpha-tagg (`git describe`) blir det Alpha; det ändras inte av
-  arbetsflödet utan av vad som är närmast föregående tagg.
-- Zip-filen heter `<Addon>-<tagg>-forever.zip` för Forever (suffixet följer spelversionen).
-- **Jämför** den med zip-filen från `package-addon.mjs`: samma filer, och byte för byte lika
-  när flaggan `-u` används. Utan `-u` skriver packagern Windows-radslut (CRLF) i alla
-  textfiler. Spelet läser båda, men `-u` gör att spelare får samma filer som du provat.
-- `upload-artifact` hoppar över dolda mappar som standard, och `.release` är en dold mapp.
-  Utan `include-hidden-files: true` blir artefakten tom ("No files were found") fast bygget
-  lyckades.
+- Read in the log: `Current version`, `Build type` and `Game version`. The test for Tidy
+  Pack gave `1.60.1` (WoW Forever, from `## Interface: 16001`) and the build type
+  `version-forever`.
+- The build type follows the tag: a clean `vN.N.N` gives Release, otherwise Alpha or Beta.
+  If the test runs on a commit after an alpha tag (`git describe`) it becomes Alpha; that is
+  changed not by the workflow but by which tag comes closest before.
+- The zip file is named `<Addon>-<tag>-forever.zip` for Forever (the suffix follows the
+  game version).
+- **Compare** it with the zip file from `package-addon.mjs`: the same files, and byte for
+  byte equal when the flag `-u` is used. Without `-u` the packager writes Windows line
+  endings (CRLF) in all text files. The game reads both, but `-u` means players get the same
+  files you tried.
+- `upload-artifact` skips hidden folders by default, and `.release` is a hidden folder.
+  Without `include-hidden-files: true` the artifact is empty ("No files were found") even
+  though the build succeeded.
 
-**Alternativ: på Macen.**
+**Alternative: on the Mac.**
 
-1. **bash 4.3 eller nyare krävs.** Macens egen bash är 3.2, och skriptet stannar då med
-   "bash version 4.3 or above is required". `brew install bash` ger en nyare i
-   `/opt/homebrew/bin/bash`. Det ändrar datorn, så fråga först.
-2. **Hämta skriptet bara efter ett ja**: `release.sh` ur BigWigsMods/packager, i samma
-   version som arbetsflödet kör (en tagg som `v2.7.0`), till en ny, tom mapp. Läs igenom det
-   innan det körs: det ska bara tala med CurseForge, Wago, WoWInterface och GitHub, och bara
-   radera i sin egen byggmapp. Kör det aldrig som `curl … | bash`.
-3. **Kör i projektmappen**, med den nya bash:
-   `/opt/homebrew/bin/bash <mapp>/release.sh -d -r <utmapp>`. `-d` hoppar över uppladdningen
-   och `-r` flyttar byggmappen, så att den inte krockar med `.release/`. Jämför filerna i
-   zip-filen med den som `package-addon.mjs` bygger.
-4. **Spelversionen** läser packagern ur `## Interface:` i TOC-filen: `16xxx` blir WoW Forever
-   (spelversionstyp `88568`), annars retail eller Classic efter numret. Provkörningen visar
-   vilken typ det blev.
+1. **bash 4.3 or newer is required.** The Mac's own bash is 3.2, and the script then stops
+   with "bash version 4.3 or above is required". `brew install bash` gives a newer one in
+   `/opt/homebrew/bin/bash`. It changes the computer, so ask first.
+2. **Fetch the script only after a yes**: `release.sh` from BigWigsMods/packager, in the
+   same version the workflow runs (a tag such as `v2.7.0`), into a new, empty folder. Read
+   it through before it runs: it should only talk to CurseForge, Wago, WoWInterface and
+   GitHub, and only delete in its own build folder. Never run it as `curl … | bash`.
+3. **Run it in the project folder**, with the new bash:
+   `/opt/homebrew/bin/bash <folder>/release.sh -d -r <out folder>`. `-d` skips the upload
+   and `-r` moves the build folder, so that it does not clash with `.release/`. Compare the
+   files in the zip file with the one `package-addon.mjs` builds.
+4. **The game version** the packager reads from `## Interface:` in the TOC file: `16xxx`
+   becomes WoW Forever (game version type `88568`), otherwise retail or Classic by the
+   number. The test run shows which type it became.
 
-Uppladdning med API:t till ett projekt som ännu inte är godkänt är inte verifierad. Vänta
-med första riktiga taggen tills projektet är godkänt, om du inte provar och ser vad som
-händer.
+Uploading with the API to a project that is not yet approved is not verified. Wait with the
+first real tag until the project is approved, unless you try it and see what happens.
 
-## Felsökning
+## Troubleshooting
 
-Läs loggen med `gh run view <id> --log-failed`.
+Read the log with `gh run view <id> --log-failed`.
 
-| Fel i loggen | Orsak och åtgärd |
+| Error in the log | Cause and fix |
 |---|---|
-| Inget laddas upp till CurseForge, men körningen lyckas | `CF_API_TOKEN` saknas som hemlighet, eller `## X-Curse-Project-ID` saknas i TOC-filen |
-| `401` | Nyckeln är fel eller borttagen – låt användaren skapa en ny och byta ut hemligheten |
-| `Error! No project for "..." found.` (404) | Fel projekt-id i TOC-filen |
-| `Resource not accessible by integration` | GitHub-nyckeln får inte skriva. Settings → Actions → General → Workflow permissions → Read and write permissions |
-| `No CurseForge game version match` | Interface-numret matchar ingen version på CurseForge än – kontrollera numret, eller vänta tills CurseForge har lagt in den nya patchen |
-| `The tag is v1.1.0, but … says version …` | Kontrollsteget stoppade körningen: taggen stämmer inte med `## Version:` i TOC-filen. Inget har laddats upp. Höj numret, committa och skapa taggen igen (ta bort den felaktiga taggen först, med användarens ja) |
-| Ändringsloggen saknas eller är fel | `.pkgmeta` pekar inte på `CHANGELOG.md`, eller filen heter något annat |
+| Nothing is uploaded to CurseForge, but the run succeeds | `CF_API_TOKEN` is missing as a secret, or `## X-Curse-Project-ID` is missing in the TOC file |
+| `401` | The key is wrong or deleted – let the user create a new one and replace the secret |
+| `Error! No project for "..." found.` (404) | Wrong project id in the TOC file |
+| `Resource not accessible by integration` | The GitHub key may not write. Settings → Actions → General → Workflow permissions → Read and write permissions |
+| `No CurseForge game version match` | The Interface number matches no version on CurseForge yet – check the number, or wait until CurseForge has added the new patch |
+| `The tag is v1.1.0, but … says version …` | The check step stopped the run: the tag does not match `## Version:` in the TOC file. Nothing has been uploaded. Raise the number, commit and create the tag again (delete the wrong tag first, with the user's yes) |
+| The changelog is missing or wrong | `.pkgmeta` does not point to `CHANGELOG.md`, or the file has another name |
 
-## Mer som packagern kan
+## More the packager can do
 
-- **Wago Addons och WoWInterface**: lägg till `## X-Wago-ID:` eller `## X-WoWI-ID:` i
-  TOC-filen och hemligheterna `WAGO_API_TOKEN` eller `WOWI_API_TOKEN`, och lägg till dem
-  under `env:` i arbetsflödet. Användaren skapar nycklarna på respektive webbplats.
-- **Nyckelord i koden**: `@project-version@` blir versionen. Kod mellan `--@debug@` och
-  `--@end-debug@` kommenteras bort i paketet, och kod mellan `--@do-not-package@` och
-  `--@end-do-not-package@` tas bort helt. Se wikisidan "Repository Keyword Substitutions".
-- **Bibliotek**: `externals` i `.pkgmeta` hämtar bibliotek vid paketeringen, och
-  `embedded-libraries`, `required-dependencies` och `optional-dependencies` visar
-  relationerna på CurseForge.
-- **Flera spelversioner**: en TOC-fil per spelversion, eller flera värden i
-  `## Interface:`. Packagern sätter rätt spelversioner på CurseForge utifrån dem.
-- **Lokalt**: packagern (`release.sh`) kan också köras på datorn och läser då nycklar ur
-  en `.env`-fil. Det kräver bash 4.3 eller nyare (inte Macens egen), git, curl, jq och zip. Föredra GitHub Actions, så
-  ligger nyckeln bara hos GitHub.
+- **Wago Addons and WoWInterface**: add `## X-Wago-ID:` or `## X-WoWI-ID:` to the TOC file
+  and the secrets `WAGO_API_TOKEN` or `WOWI_API_TOKEN`, and add them under `env:` in the
+  workflow. The user creates the keys on each website.
+- **Keywords in the code**: `@project-version@` becomes the version. Code between
+  `--@debug@` and `--@end-debug@` is commented out in the package, and code between
+  `--@do-not-package@` and `--@end-do-not-package@` is removed completely. See the wiki
+  page "Repository Keyword Substitutions".
+- **Libraries**: `externals` in `.pkgmeta` fetches libraries at packaging, and
+  `embedded-libraries`, `required-dependencies` and `optional-dependencies` show the
+  relations on CurseForge.
+- **Several game versions**: one TOC file per game version, or several values in
+  `## Interface:`. The packager sets the right game versions on CurseForge from them.
+- **Locally**: the packager (`release.sh`) can also run on the computer and then reads keys
+  from a `.env` file. It needs bash 4.3 or newer (not the Mac's own), git, curl, jq and zip.
+  Prefer GitHub Actions, so that the key lives only with GitHub.
