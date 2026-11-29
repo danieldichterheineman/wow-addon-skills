@@ -1,223 +1,225 @@
 ---
 name: wow-release
 description: >-
-  Publicerar ett World of Warcraft-addon på CurseForge, steg för steg: kontroll före
-  publicering, licens, ändringslogg och projektbeskrivning, zip-filen, projektsidan och
-  första uppladdningen, moderering, och sedan nya versioner – för hand eller automatiskt
-  med GitHub Actions och BigWigs packager. Använd den här skillen när användaren vill
-  publicera, dela, ladda upp eller släppa ett addon, lägga ut det på CurseForge (eller
-  Wago eller WoWInterface), släppa en ny version, uppdatera addonet för en ny patch,
-  eller frågar hur andra spelare kan ladda ner det.
+  Publishes a World of Warcraft addon on CurseForge, step by step: the check before
+  publishing, license, changelog and project description, the zip file, the project page
+  and the first upload, moderation, and then new versions – by hand or automatically with
+  GitHub Actions and the BigWigs packager. Use this skill when the user wants to publish,
+  share, upload or release an addon, put it on CurseForge (or Wago or WoWInterface),
+  release a new version, update the addon for a new patch, or asks how other players can
+  download it.
 ---
 
-# Publicera ett addon
+# Publishing an addon
 
-Användaren programmerar inte. Led dem genom publiceringen så att addonet klarar
-CurseForges moderering första gången och följer Blizzards regler. Gör allt förarbete
-själv, och låt användaren göra det som kräver deras konto.
+Lead the user through publishing so that the addon passes CurseForge's moderation the
+first time and follows Blizzard's rules. Do all the preparation yourself, and let the user
+do what needs their account.
 
-Filer i den här skillen:
+Files in this skill:
 
-| Fil | När du läser den |
+| File | When you read it |
 |---|---|
-| `references/curseforge.md` | Alltid – regler, fält, kategorier, filkrav och Upload API:t |
-| `references/automation.md` | När nya versioner ska släppas automatiskt via GitHub |
-| `assets/*.template` | Licens, ändringslogg, beskrivning, `.pkgmeta`, arbetsflöde och `.gitignore` |
-| `references/test-releases.md` | När addonet ska provas på en annan dator eller av en vän före publiceringen |
-| `scripts/package-addon.mjs` | Bygger zip-filen för uppladdning för hand |
+| `references/curseforge.md` | Always – rules, fields, categories, file requirements and the Upload API |
+| `references/automation.md` | When new versions are to be released automatically through GitHub |
+| `assets/*.template` | License, changelog, description, `.pkgmeta`, workflow and `.gitignore` |
+| `references/test-releases.md` | When the addon is to be tried on another computer or by a friend before publishing |
+| `scripts/package-addon.mjs` | Builds the zip file for uploading by hand |
 
-## Säkerhet – gäller hela tiden
+## Safety – applies all the time
 
-- **Användaren gör själv**: skapar konton, godkänner villkor, skapar API-nycklar och
-  klistrar in dem på CurseForge och GitHub. Be aldrig om en nyckel i chatten. Klistrar
-  användaren ändå in en: använd den inte, och be dem ta bort den och skapa en ny.
-- **Fråga först, varje gång**, innan något blir offentligt eller lämnar datorn: skapa ett
-  GitHub-repo, pusha, pusha en versionstagg (det släpper en version) eller ladda upp.
-- **Aldrig betalt**: slå aldrig på Premium, early access eller andra betalfunktioner för
-  ett WoW-addon. Det bryter mot Blizzards policy
-  (`../wow-new-addon/references/blizzard-policy.md`).
-- **Lova aldrig** att CurseForge godkänner addonet.
-- **Hämta eller kör inget utifrån utan ett ja**, t.ex. packagerns skript
-  (`references/automation.md`, "Prova bygget utan att ladda upp"). Läs det först.
+- **The user does it themselves**: creates accounts, accepts terms, creates API keys and
+  pastes them into CurseForge and GitHub. Never ask for a key in the chat. If the user
+  pastes one anyway: do not use it, and ask them to delete it and create a new one.
+- **Ask first, every time**, before anything becomes public or leaves the computer:
+  creating a GitHub repository, pushing, pushing a version tag (that releases a version)
+  or uploading.
+- **Never paid**: never turn on Premium, early access or other paid features for a WoW
+  addon. It breaks Blizzard's policy (`../wow-new-addon/references/blizzard-policy.md`).
+- **Never promise** that CurseForge approves the addon.
+- **Fetch or run nothing from outside without a yes**, e.g. the packager's script
+  (`references/automation.md`, "Trying the build without uploading"). Read it first.
 
-## 1. Ta reda på läget
+## 1. Find out the state
 
-Läs avsnittet Publicering i addonets `AGENTS.md`, och kontrollera om TOC-filen har
-`## X-Curse-Project-ID:` och om `.github/workflows/release.yml` finns.
+Read the section Publishing in the addon's `AGENTS.md`, and check whether the TOC file has
+`## X-Curse-Project-ID:` and whether `.github/workflows/release.yml` exists.
 
-- **Aldrig publicerat** → steg 2–8.
-- **Redan publicerat** → steg 9.
+- **Never published** → steps 2–8.
+- **Already published** → step 9.
 
-## 2. Kontrollera addonet
+## 2. Check the addon
 
-1. Kör skillen `wow-check` med publiceringsläget. Skriptet ligger i
-   `../wow-check/scripts/` relativt den här skillens mapp:
-   `node "<wow-check-mappen>/scripts/check-addon.mjs" "<addonmapp>" --release`.
-   Rätta alla fel.
-2. Fråga: "Har du provat den här versionen i spelet, och fungerar allt i testlistan?"
-   Publicera inte förrän svaret är ja. Ska fler prova först (en vän, en annan dator):
-   gör en testversion enligt `references/test-releases.md`.
-   Räkna inte svaret förrän addonet också är provat med olika slags karaktärer och lägen
-   (`../wow-new-addon/references/test-loop.md`, "Prova olika lägen"): ett fel som bara drabbar
-   vissa karaktärer, t.ex. de med en specialväska, syns inte på testkaraktären. Är första
-   uppladdningen angelägen innan testet är klart: kryssa i "publish manually once approved"
-   (steg 7) hellre än att släppa en otestad fil.
-3. Gå igenom Blizzards policy och CurseForges regler i `references/curseforge.md`. Inget
-   får kräva betalning, och donationslänkar hör bara hemma längst ned på projektsidan,
-   aldrig i spelet.
+1. Run the skill `wow-check` in release mode. The script is in `../wow-check/scripts/`
+   relative to this skill's folder:
+   `node "<wow-check folder>/scripts/check-addon.mjs" "<addon folder>" --release`.
+   Fix all errors.
+2. Ask: "Have you tried this version in the game, and does everything on the test list
+   work?" Do not publish until the answer is yes. If more people should try it first (a
+   friend, another computer): make a test version as described in
+   `references/test-releases.md`. Do not count the answer until the addon has also been
+   tried with different kinds of characters and situations
+   (`../wow-new-addon/references/test-loop.md`, "Try different situations"): an error that
+   only hits some characters, e.g. those with a special bag, does not show on the test
+   character. If the first upload is urgent before the test is done: tick "publish
+   manually once approved" (step 7) rather than releasing an untested file.
+3. Go through Blizzard's policy and CurseForge's rules in `references/curseforge.md`.
+   Nothing may require payment, and donation links belong only at the bottom of the
+   project page, never in the game.
 
-## 3. Förbered filerna
+## 3. Prepare the files
 
-Skapa eller uppdatera följande i addonmappen. Visa texterna för användaren innan du
-sparar dem.
+Create or update the following in the addon folder. Show the texts to the user before you
+save them.
 
-| Fil | Mall | Innehåll |
+| File | Template | Content |
 |---|---|---|
-| `LICENSE` | `LICENSE.template` | MIT om användaren inte vill något annat |
-| `CHANGELOG.md` | `CHANGELOG.md.template` | En rad per ändring, nyaste versionen först, på engelska |
-| `README.md` | `README.md.template` | Projektbeskrivningen på engelska – används på både CurseForge och GitHub |
-| TOC-filen | – | `## Version:` satt till versionen som släpps, t.ex. `1.0.0` |
+| `LICENSE` | `LICENSE.template` | MIT unless the user wants something else |
+| `CHANGELOG.md` | `CHANGELOG.md.template` | One line per change, newest version first, in English |
+| `README.md` | `README.md.template` | The project description in English – used on both CurseForge and GitHub |
+| The TOC file | – | `## Version:` set to the version being released, e.g. `1.0.0` |
 
-- **Versionsnummer**: föreslå `1.0.0` för den första offentliga versionen. Förklara
-  sedan formatet: sista siffran för rättningar (`1.0.1`), mittensiffran för nya
-  funktioner (`1.1.0`) och första siffran för stora förändringar (`2.0.0`).
-- **Namnet**: kontrollera det mot CurseForges namnregler i `references/curseforge.md` och
-  sök på CurseForge efter namnet, så att det inte redan finns.
-- **Ändringsloggen för den första versionen**: har addonet bara funnits som testversioner,
-  slå ihop allt under `## Unreleased` och äldre avsnitt som aldrig släppts till ett enda
-  avsnitt, t.ex. `## 1.0.0 (2026-11-09)` med raden "First public release." och en kort
-  lista över vad addonet gör. Spelare bryr sig inte om ändringar mellan testversioner.
-- **Logga**: CurseForge kräver en egen kvadratisk PNG-bild, minst 400×400 pixlar.
-  WoW-ikoner, spelets logga, andras bilder och bilder som bara är en färg eller en
-  färgövergång godkänns inte. Har användaren ingen: erbjud dig att rita ett förslag enligt
-  `references/curseforge.md` (avsnittet Logga). Spara den i addonets `.design/`.
-- **Skärmbilder** (rekommenderas): se avsnittet Skärmbilder i `references/curseforge.md`.
+- **Version number**: suggest `1.0.0` for the first public version. Then explain the
+  format: the last number for fixes (`1.0.1`), the middle number for new features
+  (`1.1.0`) and the first number for big changes (`2.0.0`).
+- **The name**: check it against CurseForge's naming rules in `references/curseforge.md`
+  and search CurseForge for the name, so that it does not exist already.
+- **The changelog for the first version**: if the addon has only existed as test versions,
+  merge everything under `## Unreleased` and older sections that were never released into
+  one section, e.g. `## 1.0.0 (2026-11-09)` with the line "First public release." and a
+  short list of what the addon does. Players do not care about changes between test
+  versions.
+- **Logo**: CurseForge needs an own square PNG image, at least 400×400 pixels. WoW icons,
+  the game's logo, other people's images and images that are only one color or a gradient
+  are not approved. If the user has none: offer to draw a proposal as described in
+  `references/curseforge.md` (the section Logo). Save it in the addon's `.design/`.
+- **Screenshots** (recommended): see the section Screenshots in `references/curseforge.md`.
 
-## 4. Skriv texterna till projektsidan
+## 4. Write the texts for the project page
 
-Sammanställ allt användaren ska fylla i, i ett block som går att kopiera:
+Put together everything the user is to fill in, in a block that can be copied:
 
 ```
-Name:        <unikt engelskt namn, utan "WoW", "Addon" eller versionsnummer>
-Summary:     <en mening om vad addonet gör>
+Name:        <unique English name, without "WoW", "Addon" or version numbers>
+Summary:     <one sentence about what the addon does>
 Class:       Addons
-Main category:        <från listan i curseforge.md>
-Additional categories: <högst fyra, eller inga>
+Main category:        <from the list in curseforge.md>
+Additional categories: <at most four, or none>
 License:     MIT License
-Description: <innehållet i README.md>
+Description: <the contents of README.md>
 ```
 
-Kontrollera texterna mot modereringsreglerna i `references/curseforge.md`. Spara blocket
-också i addonets `.design/curseforge-page.md`, tillsammans med fälten för den första
-filen (steg 7), så att användaren kan öppna det medan de fyller i.
+Check the texts against the moderation rules in `references/curseforge.md`. Also save the
+block in the addon's `.design/curseforge-page.md`, together with the fields for the first
+file (step 7), so that the user can open it while filling in.
 
-## 5. Bygg zip-filen
+## 5. Build the zip file
 
 ```bash
-node "<den här skillens mapp>/scripts/package-addon.mjs" "<addonmapp>"
+node "<this skill's folder>/scripts/package-addon.mjs" "<addon folder>"
 ```
 
-Skriptet lägger `<AddonName>-<version>.zip` i `<addonmapp>/.release/`. Addonmappen ligger
-direkt i zip-filen, och utvecklingsfiler (`AGENTS.md`, `CLAUDE.md`, dolda filer) följer
-inte med. Visa listan över filer som skriptet skriver ut, och berätta var zip-filen
-ligger.
+The script puts `<AddonName>-<version>.zip` in `<addon folder>/.release/`. The addon
+folder lies directly in the zip file, and development files (`AGENTS.md`, `CLAUDE.md`,
+hidden files) are left out. Show the list of files the script prints, and say where the
+zip file is.
 
-**På en Mac** syns mappar som börjar med en punkt (`.release`, `.design`) inte i Finder
-eller i webbläsarens filväljare. Erbjud dig att kopiera zip-filen och loggan till
-användarens mapp Hämtade filer (`~/Downloads`) – skriptet gör det med `--downloads`.
-Tips till användaren: ⌘ + Shift + G i en filväljare tar emot en hel sökväg, även till
-dolda mappar.
+**On a Mac** folders starting with a dot (`.release`, `.design`) do not show in Finder or
+in the browser's file picker. Offer to copy the zip file and the logo to the user's
+Downloads folder (`~/Downloads`) – the script does that with `--downloads`. Tip for the
+user: ⌘ + Shift + G in a file picker accepts a whole path, even to hidden folders.
 
-## 6. Låt användaren skapa projektet
+## 6. Let the user create the project
 
-Gå igenom stegen med användaren, ett i taget. Be om en skärmbild när de är osäkra, och
-svara med exakt vad de ska skriva i varje fält. Formuläret ändras ibland – utgå från
-skärmbilden, och rätta `references/curseforge.md` om något har bytt namn.
+Go through the steps with the user, one at a time. Ask for a screenshot when they are
+unsure, and answer with exactly what to write in each field. The form changes sometimes –
+go by the screenshot, and correct `references/curseforge.md` if something has been
+renamed.
 
-1. Logga in eller skapa ett konto på curseforge.com och godkänn villkoren för
-   författare.
-2. Öppna Authors Console (authors.curseforge.com) och klicka **Create A Project**.
-   Formuläret har fyra steg: **Choose Game** (World of Warcraft), **General**,
-   **Description** och **License**.
-3. **General**: namn, logga, sammanfattning, kategori, **Allow Comments** påslaget och
-   **Unlisted project** avslaget (annars syns addonet inte i sökningen). Hoppa över
-   Social Links om repot är privat.
-4. **Description**: välj Markdown om det går, och klistra in `README.md`. Ge texten i ett
-   kodblock i chatten, så att den är lätt att kopiera.
-5. **License**: MIT License eller det användaren valt.
+1. Log in or create an account on curseforge.com and accept the terms for authors.
+2. Open the Authors Console (authors.curseforge.com) and click **Create A Project**. The
+   form has four steps: **Choose Game** (World of Warcraft), **General**, **Description**
+   and **License**.
+3. **General**: name, logo, summary, category, **Allow Comments** on and **Unlisted
+   project** off (otherwise the addon does not show in search). Skip Social Links if the
+   repository is private.
+4. **Description**: choose Markdown if possible, and paste `README.md`. Give the text in a
+   code block in the chat, so that it is easy to copy.
+5. **License**: MIT License or what the user chose.
 
-När projektet är skapat har det flikarna Description, General, License, Files, Source,
-Media, Default Relations, Members och Issues. Projektet syns inte för andra förrän det är
-godkänt.
+When the project is created it has the tabs Description, General, License, Files, Source,
+Media, Default Relations, Members and Issues. The project is not visible to others until
+it is approved.
 
-- **Media**: skärmbilderna (se `references/curseforge.md`).
-- **Source**: länk till GitHub-repot, bara om repot är publikt.
-- **Default Relations**: beroenden som gäller alla filer (se steg 7).
-- **Members** och **Issues** behövs oftast inte.
+- **Media**: the screenshots (see `references/curseforge.md`).
+- **Source**: a link to the GitHub repository, only if the repository is public.
+- **Default Relations**: dependencies that apply to all files (see step 7).
+- **Members** and **Issues** are usually not needed.
 
-## 7. Låt användaren ladda upp den första filen
+## 7. Let the user upload the first file
 
-Under fliken Files, **Add File**:
+Under the tab Files, **Add File**:
 
-| Fält | Värde |
+| Field | Value |
 |---|---|
-| File | zip-filen från steg 5 |
-| Display name | `<AddonName> <version>`, t.ex. `BagCounter 1.0.0` |
-| Publicering | "I would like to publish this file manually once approved" – kryssa i om användaren inte har provat färdigt. Filen granskas, men släpps först när användaren själv publicerar den. |
-| Game version | versionen från `## Interface:`, t.ex. `120105` → `12.1.5`, `16001` → `1.60.1` (WoW Forever) |
-| Release type | **Release** – projektet syns i appen först när det finns en Release-fil |
-| Changelog | avsnittet för versionen i `CHANGELOG.md`, i ett kodblock i chatten |
-| Related projects | **Add related project** → sök på namnet → välj typ. Se nedan. |
+| File | the zip file from step 5 |
+| Display name | `<AddonName> <version>`, e.g. `BagCounter 1.0.0` |
+| Publishing | "I would like to publish this file manually once approved" – tick it if the user has not finished trying it. The file is reviewed, but released only when the user publishes it. |
+| Game version | the version from `## Interface:`, e.g. `120105` → `12.1.5`, `16001` → `1.60.1` (WoW Forever) |
+| Release type | **Release** – the project shows in the app only once there is a Release file |
+| Changelog | the section for the version in `CHANGELOG.md`, in a code block in the chat |
+| Related projects | **Add related project** → search for the name → choose the type. See below. |
 
-Typen av beroende:
+The type of dependency:
 
-- **Optional Dependency** – addonet använder det andra addonet om det finns (t.ex.
-  `## OptionalDeps:` i TOC-filen). Det vanliga.
-- **Required Dependency** – CurseForge-appen installerar det andra addonet åt alla som
-  laddar ner ditt. Bara när addonet inte fungerar utan det (`## Dependencies:`).
-- **Embedded Library** – ett bibliotek som ligger i addonets `Libs/`.
+- **Optional Dependency** – the addon uses the other addon if it is there (e.g.
+  `## OptionalDeps:` in the TOC file). The usual one.
+- **Required Dependency** – the CurseForge app installs the other addon for everyone who
+  downloads yours. Only when the addon does not work without it (`## Dependencies:`).
+- **Embedded Library** – a library in the addon's `Libs/`.
 
-Kontrollera att det är rätt projekt (namn, upphovsperson och id) innan användaren väljer
-det.
+Check that it is the right project (name, author and id) before the user picks it.
 
-Filen får sedan statusen "Under Review". Förklara att modereringen kan ta några dagar,
-och att CurseForge skickar en notis om något behöver ändras. Ber de om ändringar:
-hjälp användaren att rätta det som efterfrågas. Ta aldrig bort projektet för att ladda
-upp det igen.
+The file then gets the status "Under Review". Explain that moderation can take a few days,
+and that CurseForge sends a notice if something needs to change. If they ask for changes:
+help the user fix what is asked. Never delete the project to upload it again.
 
-## 8. Efter godkännandet
+## 8. After approval
 
-1. Be användaren om projektets id. Det står i rutan "About Project" på projektsidan.
-2. Lägg till `## X-Curse-Project-ID: <id>` i TOC-filen.
-3. Fyll i avsnittet Publicering i `AGENTS.md`: adress, id, datum och hur nya versioner
-   släpps.
-4. Erbjud automatisk publicering enligt `references/automation.md`. Rekommendera den om
-   användaren har addonet på GitHub eller vill ha det där, och att bygget provas utan
-   uppladdning först. Förklara de två spåren på GitHub: rena versioner (`v1.1.0`) laddas upp
-   av arbetsflödet, testversioner (`v1.1.0-alpha1`) läggs för hand som förhandsversioner.
+1. Ask the user for the project's id. It is in the box "About Project" on the project
+   page.
+2. Add `## X-Curse-Project-ID: <id>` to the TOC file.
+3. Fill in the section Publishing in `AGENTS.md`: address, id, date and how new versions
+   are released.
+4. Offer automatic releases as described in `references/automation.md`. Recommend it if
+   the user has the addon on GitHub or wants it there, and that the build is first tried
+   without uploading. Explain the two tracks on GitHub: clean versions (`v1.1.0`) are
+   uploaded by the workflow, test versions (`v1.1.0-alpha1`) are added by hand as
+   pre-releases.
 
-## 9. Släpp en ny version
+## 9. Release a new version
 
-Gör så här för varje ny version, även när det bara gäller en ny patch:
+Do this for every new version, even when it is only about a new patch:
 
-1. **Ändringarna är provade i spelet** och `wow-check --release` ger inga fel.
-   Har addonet `.wow-check/`: kör `check-game.mjs --save` och checka in
-   `game-baseline.json` med versionen, så att nästa patchkontroll jämför mot det som släpptes.
-   (Tidy Pack 1.3.0 släpptes utan det, och nästa körning visade 17 namn som "nytt i addonet".)
-2. **Ny patch?** Följ `../wow-maintain/references/patch-update.md`: nytt Interface-nummer,
-   kontroll av ändrade API:er och test i spelet.
-3. **Ändringsloggen**: byt rubriken `## Unreleased` i `CHANGELOG.md` mot versionsnumret
-   och datumet, t.ex. `## 1.1.0 (2026-11-20)`, eller skriv ett nytt avsnitt om det saknas.
-   Läs igenom avsnittet som en spelare innan du byter rubriken: efter många små ändringar säger
-   raderna ofta emot varandra (en knapp som först lades till och sedan byttes ut, en inställning
-   som bytt namn). Skriv då om avsnittet så att det beskriver versionen som den är, gärna
-   under New, Changed och Fixed.
-   CurseForge kräver en ändringslogg för varje fil. Samla små rättningar till en version
-   i stället för att släppa många små – CurseForge tillåter inte uppdateringar som
-   knappt ändrar något.
-4. **Släpp versionen**:
-   - **För hand**: höj `## Version:` i TOC-filen, bygg zip-filen (steg 5) och låt
-     användaren ladda upp den under Files (steg 7).
-   - **Automatiskt**: fråga användaren och skapa sedan versionstaggen enligt
-     `references/automation.md`. Följ körningen tills den är klar.
-5. **Kontrollera** att den nya filen syns på CurseForge och uppdatera `AGENTS.md`.
+1. **The changes are tried in the game** and `wow-check --release` gives no errors.
+   If the addon has `.wow-check/`: run `check-game.mjs --save` and commit
+   `game-baseline.json` with the version, so that the next patch check compares against
+   what was released. (Tidy Pack 1.3.0 was released without it, and the next run showed
+   17 names as "new in the addon".)
+2. **New patch?** Follow `../wow-maintain/references/patch-update.md`: new Interface
+   number, check of changed APIs and a test in the game.
+3. **The changelog**: replace the heading `## Unreleased` in `CHANGELOG.md` with the
+   version number and the date, e.g. `## 1.1.0 (2026-11-20)`, or write a new section if it
+   is missing. Read the section as a player would before you replace the heading: after
+   many small changes the lines often contradict each other (a button first added and
+   then replaced, a setting that was renamed). Then rewrite the section so that it
+   describes the version as it is, preferably under New, Changed and Fixed. CurseForge
+   requires a changelog for every file. Gather small fixes into one version instead of
+   releasing many small ones – CurseForge does not allow updates that barely change
+   anything.
+4. **Release the version**:
+   - **By hand**: raise `## Version:` in the TOC file, build the zip file (step 5) and let
+     the user upload it under Files (step 7).
+   - **Automatically**: ask the user and then create the version tag as described in
+     `references/automation.md`. Follow the run until it is done.
+5. **Check** that the new file shows on CurseForge and update `AGENTS.md`.

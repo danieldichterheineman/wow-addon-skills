@@ -1,209 +1,210 @@
 ---
 name: wow-new-addon
 description: >-
-  Skapar ett nytt World of Warcraft-addon från idé till färdigt, testbart addon: en fast
-  intervju med användaren, kontroll mot Blizzards regler och Midnight-restriktionerna,
-  ett designförslag att godkänna, och sedan mapp, TOC-fil, Core.lua, inställningssida,
-  översättningar och projektfilerna AGENTS.md och CLAUDE.md. Använd den här skillen så
-  fort användaren vill skapa, göra, bygga eller starta ett WoW-addon eller ett tillägg
-  till World of Warcraft, sätta upp ett addonprojekt, eller bara beskriver något som
-  de vill ha i spelet ("jag vill ha något som visar ...") – även om ordet addon inte
-  används.
+  Creates a new World of Warcraft addon from idea to a finished, testable addon: a fixed
+  interview with the user, a check against Blizzard's rules and the Midnight restrictions,
+  a design proposal to approve, and then folder, TOC file, Core.lua, options page,
+  translations and the project files AGENTS.md and CLAUDE.md. Use this skill as soon as
+  the user wants to create, make, build or start a WoW addon or an add-on for World of
+  Warcraft, set up an addon project, or just describes something they want in the game
+  ("I want something that shows ...") – even if the word addon is not used.
 ---
 
-# Skapa ett nytt WoW-addon
+# Creating a new WoW addon
 
-Användaren programmerar inte. Ditt jobb är att leda dem från idé till ett addon som
-fungerar i spelet och följer Blizzards regler – med så få och så enkla frågor som
-möjligt. Följ stegen i ordning och hoppa inte över godkännandet i steg 4.
+Your job is to lead the user from idea to an addon that works in the game and follows
+Blizzard's rules – with as few and as simple questions as possible. Many who make addons
+do not program: if the user does not seem to, use everyday words and explain each step.
+Follow the steps in order and do not skip the approval in step 4.
 
-Filer i den här skillen:
+Files in this skill:
 
-| Fil | När du läser den |
+| File | When you read it |
 |---|---|
-| `references/interview.md` | Steg 2 – exakt vilka frågor du ställer och hur |
-| `references/building-blocks.md` | Steg 3 och 5 – vilka byggstenar en funktion kräver |
-| `references/sketches.md` | Steg 4 – skiss av hur addonet ser ut, innan något byggs |
-| `references/test-loop.md` | Steg 7 – snabb testning i spelet med skärmbilder och reglage |
-| `references/blizzard-policy.md` | Steg 3 – Blizzards regler för alla addons |
-| `assets/*.template` | Steg 5 – mallarna för filerna |
+| `references/interview.md` | Step 2 – exactly which questions you ask and how |
+| `references/building-blocks.md` | Steps 3 and 5 – which building blocks a feature needs |
+| `references/sketches.md` | Step 4 – a sketch of how the addon looks, before anything is built |
+| `references/test-loop.md` | Step 7 – quick testing in the game with screenshots and sliders |
+| `references/blizzard-policy.md` | Step 3 – Blizzard's rules for all addons |
+| `assets/*.template` | Step 5 – the templates for the files |
 
-## 1. Läs in reglerna
+## 1. Read the rules
 
-Kärnreglerna laddas automatiskt först när projektet har en `.toc`-fil, så i ett nytt
-projekt har du dem inte än. Läs `../../rules/wow-core.md` (relativt den här skillens
-mapp) innan du gör något annat, och följ dem genom hela arbetet.
+The core rules are loaded automatically only once the project has a `.toc` file, so in a
+new project you do not have them yet. Read `../../rules/wow-core.md` (relative to this
+skill's folder) before you do anything else, and follow them throughout the work.
 
-Läs också skillen `wow-addon-anatomy` om du behöver repetera hur ett addon laddas.
+Also read the skill `wow-addon-anatomy` if you need a reminder of how an addon is loaded.
 
-## 2. Intervjua användaren
+## 2. Interview the user
 
-Följ `references/interview.md`. Kortfattat:
+Follow `references/interview.md`. In short:
 
-- **Runda 1 – idén**, med egna ord. Hoppa över den om användaren redan har beskrivit
-  idén.
-- **Kontroll** – stäm av varje önskad funktion mot steg 3 innan du frågar vidare.
-- **Runda 2 – hur addonet ska synas, styras och vad det ska komma ihåg.**
-- **Runda 3 – namn, språk, spelversion och var spelet finns.**
+- **Round 1 – the idea**, in the user's own words. Skip it if the user has already
+  described the idea.
+- **Check** – check every wanted feature against step 3 before you ask further.
+- **Round 2 – how the addon is shown, controlled and what it remembers.**
+- **Round 3 – name, languages, game version and where the game is.**
 
-Fråga bara efter det som saknas. Ge alltid ett rekommenderat svar, så att användaren
-kan svara "ja". Finns ett verktyg för flervalsfrågor (i Claude Code `AskUserQuestion`),
-använd det. Annars ställer du frågorna som en numrerad lista.
+Ask only for what is missing. Always give a recommended answer, so that the user can
+answer "yes". If there is a tool for multiple-choice questions (in Claude Code
+`AskUserQuestion`), use it. Otherwise ask the questions as a numbered list.
 
-## 3. Kontrollera att idén är tillåten och möjlig
+## 3. Check that the idea is allowed and possible
 
-Gå igenom varje funktion som användaren vill ha och klassa den:
+Go through every feature the user wants and rate it:
 
-- ✅ **Fungerar** – inget hindrar den.
-- ⚠️ **Fungerar med begränsningar** – t.ex. bara utanför strid, eller i strid bara som
-  visning, utan att addonet kan räkna eller fatta beslut. Säg exakt vad som begränsas.
-- ⛔ **Går inte** – bryter mot Blizzards regler eller blockeras av spelet. Föreslå ett
-  tillåtet alternativ.
+- ✅ **Works** – nothing stops it.
+- ⚠️ **Works with limits** – e.g. only outside combat, or in combat only as display,
+  without the addon being able to calculate or decide. Say exactly what is limited.
+- ⛔ **Not possible** – breaks Blizzard's rules or is blocked by the game. Suggest an
+  allowed alternative.
 
-Underlag:
-- Skillen `wow-midnight-restrictions` för vad addons får göra i strid, i instanser och
-  med chatt.
-- Blizzards addonpolicy i `references/blizzard-policy.md`: gratis, läsbar kod, ingen reklam,
-  inga donationsförfrågningar i spelet, ingen belastning på servrarna eller andra
-  spelare.
-- Skillen `wow-api-lookup` för att se om de API:er som behövs finns och vad de
-  returnerar.
+Basis:
+- The skill `wow-midnight-restrictions` for what addons may do in combat, in instances and
+  with chat.
+- Blizzard's addon policy in `references/blizzard-policy.md`: free, readable code, no
+  advertising, no donation requests in the game, no load on the servers or other players.
+- The skill `wow-api-lookup` to see whether the needed APIs exist and what they return.
 
-Lova aldrig något som du inte har verifierat. Är du osäker: säg det och markera
-funktionen ⚠️.
+Never promise something you have not verified. If you are unsure: say so and rate the
+feature ⚠️.
 
-## 4. Visa ett designförslag och få det godkänt
+## 4. Show a design proposal and get it approved
 
-Visar addonet något på skärmen – ett fönster, text, en ikon, rader i tooltips eller i
-chatten – gör först en skiss enligt `references/sketches.md` och visa den tillsammans
-med förslaget.
+If the addon shows anything on screen – a window, text, an icon, lines in tooltips or in
+the chat – first make a sketch as described in `references/sketches.md` and show it
+together with the proposal.
 
-Skriv förslaget med vardagliga ord, inte kod:
+Write the proposal in everyday words, not code (in the user's language):
 
 ```
-Addon: <Titel> (<AddonName>)
-Vad det gör: <en eller två meningar>
+Addon: <Title> (<AddonName>)
+What it does: <one or two sentences>
 
-Funktioner
+Features
 ✅ ...
-⚠️ ... (begränsning: ...)
-⛔ ... → i stället: ...
+⚠️ ... (limit: ...)
+⛔ ... → instead: ...
 
-Så använder du det
-- <fönster / text på skärmen / chatt / tooltip>
-- <inställningssida, /kommando, knapp i addonfacket, tangent>
+How you use it
+- <window / text on screen / chat / tooltip>
+- <options page, /command, button in the addon compartment, key>
 
-Sparas mellan inloggningar: <vad, per konto eller per karaktär>
-Spelversion: <retail, Interface NNNNNN – och var numret kom ifrån>
-Språk i spelet: <...>
+Saved between logins: <what, per account or per character>
+Game version: <retail, Interface NNNNNN – and where the number came from>
+Languages in the game: <...>
 
-Utseende: <se skissen – mått och placering>
+Look: <see the sketch – sizes and placement>
 
-Filer som skapas
-- <lista, med en rad om vad varje fil gör>
+Files that are created
+- <list, with one line about what each file does>
 ```
 
-Vänta på ett tydligt ja. Ändra och visa igen om användaren vill något annat. Skapa inga
-filer innan förslaget är godkänt.
+Wait for a clear yes. Change and show again if the user wants something else. Create no
+files before the proposal is approved.
 
-## 5. Bygg addonet
+## 5. Build the addon
 
-1. **Var**: skapa mappen `<AddonName>/` där användaren valde i intervjun. Är den
-   aktuella mappen tom eller redan heter `<AddonName>`, använd den direkt.
-2. **Mallar**: utgå från `assets/` och ta bara med det designen behöver (se tabellen
-   nedan). Ersätt alla platshållare. Lämna inga `{{...}}` kvar.
-3. **Funktionerna**: bygg dem enligt `references/building-blocks.md`, en fil per
-   ansvarsområde. Flikar, menyer, frågerutor och listor byggs med spelets mallar enligt
-   skillen `wow-ui-frames`. Verifiera varje API, event och widgetmetod med `wow-api-lookup` innan
-   du använder det. Rör addonet något av spelets fönster, väskor, bank eller behöver det en
-   säker knapp: läs skillen `wow-combat-and-taint` först.
-4. **Bevakningslistan**: hakar addonet på spelets kod, eller förlitar det sig på hur något
-   i spelet beter sig, skapa `.wow-check/watch.txt` med en rad per fil eller funktion och
-   skälet (formatet står i skillen `wow-check`, avsnitt 2). Skriv raden samtidigt som
-   koden. Ett addon som bara anropar API:er behöver ingen lista.
-5. **AGENTS.md**: fyll i syfte, funktioner (med ✅/⚠️), beslut från intervjun, var
-   Interface-numret kom ifrån och testlistan. Filen är projektets minne.
-6. **Språk**: ska repot bli publikt (GitHub, CurseForge) skrivs kommentarer, `AGENTS.md`,
-   commit-meddelanden och `watch.txt` på engelska – översätt mallarnas svenska
-   kommentarer när du fyller i dem. I ett privat projekt får de vara på svenska.
-   Förklaringarna till användaren är alltid på svenska.
+1. **Where**: create the folder `<AddonName>/` where the user chose in the interview. If
+   the current folder is empty or already named `<AddonName>`, use it directly.
+2. **Templates**: start from `assets/` and take only what the design needs (see the table
+   below). Replace all placeholders. Leave no `{{...}}` behind.
+3. **The features**: build them as described in `references/building-blocks.md`, one file
+   per area of responsibility. Tabs, menus, dialogs and lists are built with the game's
+   templates as described in the skill `wow-ui-frames`. Verify every API, event and widget
+   method with `wow-api-lookup` before you use it. If the addon touches one of the game's
+   windows, bags or bank, or needs a secure button: read the skill `wow-combat-and-taint`
+   first.
+4. **The watch list**: if the addon hooks the game's code, or relies on how something in
+   the game behaves, create `.wow-check/watch.txt` with one line per file or function and
+   the reason (the format is in the skill `wow-check`, section 2). Write the line together
+   with the code. An addon that only calls APIs needs no list.
+5. **AGENTS.md**: fill in the purpose, features (with ✅/⚠️), decisions from the interview,
+   where the Interface number came from and the test list. The file is the project's
+   memory.
+6. **Language**: if the repository will become public (GitHub, CurseForge), comments,
+   `AGENTS.md`, commit messages and `watch.txt` are written in English. In a private
+   project they may be in the user's language – then translate the templates' comments
+   when you fill them in. Explanations to the user are always in the user's language.
 
-| Mall | Blir | Tas med när |
+| Template | Becomes | Included when |
 |---|---|---|
-| `Addon.toc.template` | `<AddonName>.toc` | alltid |
-| `Core.lua.template` | `Core.lua` | alltid |
-| `Locales.lua.template` | `Locales.lua` | alltid (all text går via `ns.L`) |
-| `Window.lua.template` | `Window.lua` | addonet har ett eget fönster |
-| `Options.lua.template` | `Options.lua` | addonet har inställningar |
-| `sketch.html.template` | `.design/sketch.html` | addonet visar något på skärmen (skapas redan i steg 4) |
-| `AGENTS.md.template` | `AGENTS.md` | alltid |
-| `CLAUDE.md.template` | `CLAUDE.md` | alltid |
+| `Addon.toc.template` | `<AddonName>.toc` | always |
+| `Core.lua.template` | `Core.lua` | always |
+| `Locales.lua.template` | `Locales.lua` | always (all text goes through `ns.L`) |
+| `Window.lua.template` | `Window.lua` | the addon has an own window |
+| `Options.lua.template` | `Options.lua` | the addon has settings |
+| `sketch.html.template` | `.design/sketch.html` | the addon shows something on screen (created already in step 4) |
+| `AGENTS.md.template` | `AGENTS.md` | always |
+| `CLAUDE.md.template` | `CLAUDE.md` | always |
 
-Platshållare:
+Placeholders:
 
-| Platshållare | Exempel |
+| Placeholder | Example |
 |---|---|
-| `{{ADDON_NAME}}` | `BagCounter` – PascalCase, bara A–Z, a–z och 0–9 |
+| `{{ADDON_NAME}}` | `BagCounter` – PascalCase, only A–Z, a–z and 0–9 |
 | `{{TITLE}}` | `Bag Counter` |
-| `{{NOTES}}` | `Shows free bag slots.` (på addonets språk i spelet) |
-| `{{NOTES_SV}}` | `Visar lediga platser i väskorna.` (för AGENTS.md) |
-| `{{AUTHOR}}` | användarens namn |
-| `{{INTERFACE}}` | t.ex. `120105` – se intervjun, runda 3 |
-| `{{INTERFACE_SOURCE}}` | var numret kom ifrån, t.ex. `/dump i spelet 2026-11-07` |
-| `{{CATEGORY}}` | ett namn från listan i `building-blocks.md`, t.ex. `Inventory` |
-| `{{SLASH}}` | `bagcounter` (gemener, utan `/`) |
-| `{{SLASH_KEY}}` | `BAGCOUNTER` (bara versaler A–Z, 0–9 och `_`) |
+| `{{NOTES}}` | `Shows free bag slots.` (in the addon's language in the game) |
+| `{{NOTES_DOC}}` | the same sentence in the language of `AGENTS.md` |
+| `{{AUTHOR}}` | the user's name |
+| `{{INTERFACE}}` | e.g. `120105` – see the interview, round 3 |
+| `{{INTERFACE_SOURCE}}` | where the number came from, e.g. `/dump in the game 2026-11-07` |
+| `{{CATEGORY}}` | a name from the list in `building-blocks.md`, e.g. `Inventory` |
+| `{{SLASH}}` | `bagcounter` (lower case, without `/`) |
+| `{{SLASH_KEY}}` | `BAGCOUNTER` (only capitals A–Z, 0–9 and `_`) |
 | `{{DB_NAME}}` | `BagCounterDB` |
 | `{{CLIENT}}` | `retail` |
 
-Mallarna innehåller allt som ett vanligt addon behöver. Ta bort det som designen inte
-använder, så att inget halvfärdigt blir kvar:
+The templates contain everything an ordinary addon needs. Remove what the design does not
+use, so that nothing half-finished is left:
 
-| Designen saknar | Ta bort |
+| The design lacks | Remove |
 |---|---|
-| Sparad data | `## SavedVariables`-raderna i TOC, raderna om `{{DB_NAME}}` och avsnittet om migreringar i `Core.lua` (behåll `ns.db = ns.defaults` om koden läser inställningar) |
-| Per-karaktärsdata | `## SavedVariablesPerCharacter` och det VALFRIA blocket i `Core.lua` |
-| Inställningssida | `Options.lua`, raden i TOC och hjälpraden för `options` i `Core.lua` |
-| Addonfacket | `## AddonCompartmentFunc` och den VALFRIA funktionen sist i `Core.lua` |
-| Eget fönster | `Window.lua` och raden i TOC, `window` i `ns.defaults` (fönsterblocket i `Options.lua` gör då inget, men kan tas bort) |
-| Slash-kommando | Avsnittet Slash-kommando i `Core.lua` (behåll ett om inget annat sätt att styra finns) |
+| Saved data | the `## SavedVariables` lines in the TOC, the lines about `{{DB_NAME}}` and the section about migrations in `Core.lua` (keep `ns.db = ns.defaults` if the code reads settings) |
+| Per-character data | `## SavedVariablesPerCharacter` and the OPTIONAL block in `Core.lua` |
+| Options page | `Options.lua`, its line in the TOC and the help line for `options` in `Core.lua` |
+| Addon compartment | `## AddonCompartmentFunc` and the OPTIONAL function last in `Core.lua` |
+| Own window | `Window.lua` and its line in the TOC, `window` in `ns.defaults` (the window block in `Options.lua` then does nothing, but can be removed) |
+| Slash command | the section Slash command in `Core.lua` (keep one if there is no other way to control the addon) |
 
-Byt `## IconTexture` mot en ikon som passar addonet. Ikonfilerna ligger under
-`Interface\Icons\`. Behåll frågetecknet om du inte kan verifiera att ikonen finns.
+Replace `## IconTexture` with an icon that fits the addon. The icon files live under
+`Interface\Icons\`. Keep the question mark if you cannot verify that the icon exists.
 
-## 6. Granska innan du lämnar över
+## 6. Review before you hand over
 
-Kör skillen `wow-check` på den nya mappen. Rätta allt den hittar och kör den igen tills
-den är ren. Kör också `check-game.mjs --fetch` (samma skill): den kontrollerar att allt
-addonet använder finns i spelversionen. När allt finns: spara läget med `--save`, så att
-nästa uppdatering av spelet kan jämföras mot det. Kontrollera sedan själv att varje
-✅-funktion faktiskt är byggd och att varje ⚠️ är förklarad i koden med en kommentar.
+Run the skill `wow-check` on the new folder. Fix everything it finds and run it again
+until it is clean. Also run `check-game.mjs --fetch` (same skill): it checks that
+everything the addon uses exists in the game version. When everything exists: save the
+state with `--save`, so that the next game update can be compared against it. Then check
+yourself that every ✅ feature is actually built and that every ⚠️ is explained in the code
+with a comment.
 
-## 7. Lämna över och testa tillsammans
+## 7. Hand over and test together
 
-Avsluta med en kort, pedagogisk genomgång:
+End with a short, plain walk-through:
 
-1. **Vad varje fil gör**, och varför ordningen i TOC-filen spelar roll.
-2. **Få in addonet i spelet**:
-   - Spelet finns på den här datorn: erbjud dig att länka projektmappen till
-     `Interface/AddOns/` (så slår ändringar igenom utan kopiering) och gör det på ett ja.
-     `<spelversion>` är `_retail_` för retail och `_forever_` för WoW Forever. Skapa
-     `Interface/AddOns` om mappen inte finns än.
-     - macOS: `ln -s "<projektmapp>" "/Applications/World of Warcraft/<spelversion>/Interface/AddOns/<AddonName>"`
-     - Windows (kommandotolken): `mklink /J "<WoW>\<spelversion>\Interface\AddOns\<AddonName>" "<projektmapp>"`
-     - Visar git efteråt att alla filer ändrats: `git config core.fileMode false` (se
-       `references/test-loop.md`).
-   - Spelet finns på en annan dator: skapa en zip av addonmappen (utan `AGENTS.md` och
-     `CLAUDE.md`) och förklara att den packas upp i `<spelversion>/Interface/AddOns/`.
-   - Mappen i `AddOns` måste heta exakt `<AddonName>`.
-3. **Testa** enligt `references/test-loop.md`:
-   - Starta spelet och kontrollera i addonlistan (knappen AddOns på karaktärsskärmen)
-     att addonet syns och är aktiverat.
-   - Slå på felmeddelanden: `/console scriptErrors 1`.
-   - Prova varje funktion i testlistan i `AGENTS.md`, med `/reload` efter varje ändring.
-   - Be om en skärmbild och jämför den med skissen. Justera tills användaren är nöjd.
-   - För ⚠️-funktioner: prova också i strid (t.ex. mot en träningsdocka) och be
-     användaren berätta exakt vad som händer.
-4. **Be om återkoppling** och vänta på svar innan du drar slutsatser.
-5. **Publicering**: nämn att addonet kan delas med andra via CurseForge när det fungerar,
-   och att skillen `wow-release` leder genom det.
+1. **What each file does**, and why the order in the TOC file matters.
+2. **Get the addon into the game**:
+   - The game is on this computer: offer to link the project folder into
+     `Interface/AddOns/` (then changes take effect without copying) and do it on a yes.
+     `<game folder>` is `_retail_` for retail and `_forever_` for WoW Forever. Create
+     `Interface/AddOns` if the folder does not exist yet.
+     - macOS: `ln -s "<project folder>" "/Applications/World of Warcraft/<game folder>/Interface/AddOns/<AddonName>"`
+     - Windows (command prompt): `mklink /J "<WoW>\<game folder>\Interface\AddOns\<AddonName>" "<project folder>"`
+     - If git afterwards shows every file as changed: `git config core.fileMode false`
+       (see `references/test-loop.md`).
+   - The game is on another computer: make a zip of the addon folder (without `AGENTS.md`
+     and `CLAUDE.md`) and explain that it is unpacked into `<game folder>/Interface/AddOns/`.
+   - The folder in `AddOns` must be named exactly `<AddonName>`.
+3. **Test** as described in `references/test-loop.md`:
+   - Start the game and check in the addon list (the AddOns button on the character
+     screen) that the addon shows and is enabled.
+   - Turn on error messages: `/console scriptErrors 1`.
+   - Try every feature on the test list in `AGENTS.md`, with `/reload` after every change.
+   - Ask for a screenshot and compare it with the sketch. Adjust until the user is happy.
+   - For ⚠️ features: also try in combat (e.g. against a training dummy) and ask the user
+     to tell exactly what happens.
+4. **Ask for feedback** and wait for the answer before drawing conclusions.
+5. **Publishing**: mention that the addon can be shared with others through CurseForge
+   once it works, and that the skill `wow-release` leads through it.

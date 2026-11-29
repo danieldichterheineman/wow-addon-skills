@@ -1,125 +1,123 @@
 ---
 name: wow-midnight-restrictions
 description: >-
-  Vad World of Warcraft-addons får och inte får göra sedan Midnight (12.x): secret
-  values, när restriktionerna gäller (strid, bossar, Mythic+, PvP, dungeons och raider,
-  chatt), vad addons kan visa men inte räkna på, stridsloggen, addonmeddelanden och hur
-  man testar restriktionerna. Använd den här skillen när du bedömer om en addonidé går
-  att genomföra, när en funktion rör strid, hälsa, auror, cooldowns, besvärjelser,
-  fiender, bossar, chatt eller kommunikation mellan spelare, när ett fel nämner "secret"
-  eller blockerade handlingar, eller när någon frågar "är det här tillåtet".
+  What World of Warcraft addons may and may not do since Midnight (12.x): secret values,
+  when the restrictions apply (combat, bosses, Mythic+, PvP, dungeons and raids, chat),
+  what addons can show but not calculate with, the combat log, addon messages and how to
+  test the restrictions. Use this skill when you judge whether an addon idea can be done,
+  when a feature touches combat, health, auras, cooldowns, spells, enemies, bosses, chat
+  or communication between players, when an error mentions "secret" or blocked actions,
+  or when someone asks "is this allowed".
 ---
 
-# Midnight-restriktionerna
+# The Midnight restrictions
 
-Sedan Midnight (12.0) begränsar Blizzard medvetet vad addons kan göra med
-stridsinformation. Avsikten enligt Blizzard: addons ska inte ge en konkurrensfördel i
-strid, och bossar ska inte behöva designas runt automatisering. Addons får **visa**
-stridsinformation, men inte **veta** den – alltså inte räkna på den, jämföra den eller
-fatta beslut utifrån den. Kosmetisk anpassning av gränssnittet är inte tänkt att stoppas.
+Since Midnight (12.0) Blizzard deliberately limits what addons can do with combat
+information. Blizzard's intent: addons should not give a competitive advantage in combat,
+and bosses should not have to be designed around automation. Addons may **show** combat
+information, but not **know** it – that is, not calculate with it, compare it or make
+decisions based on it. Cosmetic customization of the interface is not meant to be stopped.
 
-Restriktionerna ändras i nästan varje patch. Allt nedan gäller 12.1.5 (november 2026).
-Kontrollera varje enskilt API med `wow-api-lookup` – Blizzards genererade dokumentation
-anger per API om det kan returnera secret values (`SecretArguments`, och villkor som
-`SecretWhenInCombat`) – och läs sidan `Patch_<version>/API_changes` på warcraft.wiki.gg
-för patchar efter 12.1.5.
+The restrictions change in almost every patch. Everything below applies to 12.1.5
+(November 2026). Check every single API with `wow-api-lookup` – Blizzard's generated
+documentation states per API whether it can return secret values (`SecretArguments`, and
+conditions such as `SecretWhenInCombat`) – and read the page `Patch_<version>/API_changes`
+on warcraft.wiki.gg for patches after 12.1.5.
 
-## När restriktionerna gäller
+## When the restrictions apply
 
-`Enum.AddOnRestrictionType` beskriver lägena:
+`Enum.AddOnRestrictionType` describes the states:
 
-| Typ | När |
+| Type | When |
 |---|---|
-| `Combat` | Spelaren påverkar en strid |
-| `Encounter` | Spelaren deltar i en bossstrid i en instans |
-| `ChallengeMode` | En Mythic+-dungeon pågår och är inte klar |
-| `PvPMatch` | En PvP-match pågår |
-| `Map` | Spelaren är på en karta med addon-restriktioner, t.ex. dungeons och raider |
-| `Chat` | Addonkommunikation i chatten är begränsad |
+| `Combat` | The player affects a fight |
+| `Encounter` | The player takes part in a boss fight in an instance |
+| `ChallengeMode` | A Mythic+ dungeon is running and not done |
+| `PvPMatch` | A PvP match is running |
+| `Map` | The player is on a map with addon restrictions, e.g. dungeons and raids |
+| `Chat` | Addon communication in chat is restricted |
 
-Läs läget med `C_RestrictedActions.IsAddOnRestrictionActive(type)` eller
-`C_RestrictedActions.GetAddOnRestrictionState(type)`, och lyssna på eventet
-`ADDON_RESTRICTION_STATE_CHANGED` (argument: `type`, `state`). För chatt finns också
+Read the state with `C_RestrictedActions.IsAddOnRestrictionActive(type)` or
+`C_RestrictedActions.GetAddOnRestrictionState(type)`, and listen to the event
+`ADDON_RESTRICTION_STATE_CHANGED` (arguments: `type`, `state`). For chat there is also
 `C_ChatInfo.InChatMessagingLockdown()`.
 
 ## Secret values
 
-När en restriktion är aktiv returnerar vissa API:er och events ett *secret value* i
-stället för det vanliga värdet. Addonkod kan:
+When a restriction is active, some APIs and events return a *secret value* instead of the
+normal value. Addon code can:
 
-- spara värdet i variabler och tabellfält och skicka det vidare till funktioner
-- sätta ihop det med text (`..`, `string.format`, `string.join`)
-- visa det med vissa widgetmetoder, bland annat `FontString:SetText`,
-  `FontString:SetFormattedText`, `StatusBar:SetValue`, `StatusBar:SetMinMaxValues`,
-  färg- och alfametoder och `Cooldown:SetCooldown`
-- färglägga utifrån värdet med `C_CurveUtil.CreateCurve` och
-  `C_CurveUtil.CreateColorCurve`, och visa tid med `C_DurationUtil.CreateDuration`
+- store the value in variables and table fields and pass it on to functions
+- join it with text (`..`, `string.format`, `string.join`)
+- show it with certain widget methods, among them `FontString:SetText`,
+  `FontString:SetFormattedText`, `StatusBar:SetValue`, `StatusBar:SetMinMaxValues`, color
+  and alpha methods and `Cooldown:SetCooldown`
+- color based on the value with `C_CurveUtil.CreateCurve` and
+  `C_CurveUtil.CreateColorCurve`, and show time with `C_DurationUtil.CreateDuration`
 
-Addonkod kan **inte** – försöket ger ett Lua-fel direkt:
+Addon code can **not** – the attempt gives a Lua error at once:
 
-- räkna (`+`, `-`, `*`, `/`), jämföra (`<`, `==`) eller testa värdet i `if`
-- mäta längden (`#`), använda värdet som tabellnyckel eller indexera det
+- calculate (`+`, `-`, `*`, `/`), compare (`<`, `==`) or test the value in `if`
+- measure the length (`#`), use the value as a table key or index it
 
-`type(value)` fungerar. Kontrollera värden med `issecretvalue(value)` och
-`canaccessvalue(value)`, och tabeller med `issecrettable(t)` och `canaccesstable(t)`.
-En widget som har tagit emot ett secret value kan själv börja returnera secret values
-från andra metoder.
+`type(value)` works. Check values with `issecretvalue(value)` and `canaccessvalue(value)`,
+and tables with `issecrettable(t)` and `canaccesstable(t)`. A widget that has received a
+secret value can itself start returning secret values from other methods.
 
-Exempel på data som kan bli secret: hälsa och kraft för andra enheter (`UnitHealth`),
-auror, cooldowns, besvärjelser som kastas, hot, namn och klass på enheter i strid samt
-chattmeddelanden under chattlåsning.
+Examples of data that can become secret: health and power for other units
+(`UnitHealth`), auras, cooldowns, spells being cast, threat, names and classes of units in
+combat, and chat messages during chat lockdown.
 
-## Annat som är spärrat
+## Other things that are blocked
 
-- **Stridsloggen**: att registrera `COMBAT_LOG_EVENT` eller
-  `COMBAT_LOG_EVENT_UNFILTERED` ger ett fel. Bygg inga funktioner på stridsloggen.
-- **Chatt och addonmeddelanden**: under chattlåsning (i instanser, bossstrider,
-  Mythic+ och PvP) kan addons inte läsa chatten som vanligt, och
-  `C_ChatInfo.SendAddonMessage` tar inte emot secret values. Planera kommunikation
-  mellan spelare till lägen utan låsning.
-- **Skyddade funktioner i strid** gäller som förut: säkra ramar får inte visas, döljas,
-  flyttas eller ändras medan `InCombatLockdown()` är sant. Det är en separat regel från
-  secret values. Hur ett addon undviker att spelet blockerar det – taint, säkra knappar
-  och spelets delade rutor – står i skillen `wow-combat-and-taint`.
+- **The combat log**: registering `COMBAT_LOG_EVENT` or `COMBAT_LOG_EVENT_UNFILTERED` gives
+  an error. Build no features on the combat log.
+- **Chat and addon messages**: during chat lockdown (in instances, boss fights, Mythic+ and
+  PvP) addons cannot read the chat as usual, and `C_ChatInfo.SendAddonMessage` does not
+  accept secret values. Plan communication between players for states without lockdown.
+- **Protected functions in combat** apply as before: secure frames may not be shown,
+  hidden, moved or changed while `InCombatLockdown()` is true. That is a separate rule from
+  secret values. How an addon avoids being blocked by the game – taint, secure buttons and
+  the game's shared boxes – is in the skill `wow-combat-and-taint`.
 
-## Blizzards egna ersättare
+## Blizzard's own replacements
 
-För en del av det som addons tidigare gjorde har Blizzard byggt egna system som addons
-kan läsa eller visa på sitt sätt. Verifiera API:erna innan du använder dem:
+For some of what addons used to do, Blizzard has built its own systems that addons can
+read or show in their own way. Verify the APIs before you use them:
 
-- skademätare: `C_DamageMeter`
-- tidslinje för bossförmågor: `C_EncounterTimeline`
-- bossvarningar: `C_EncounterWarnings`
-- Blizzards cooldownhanterare (Cooldown Manager) i standardgränssnittet
+- damage meter: `C_DamageMeter`
+- timeline for boss abilities: `C_EncounterTimeline`
+- boss warnings: `C_EncounterWarnings`
+- Blizzard's Cooldown Manager in the default interface
 
-## Bedöma en idé
+## Judging an idea
 
-| Idétyp | Bedömning |
+| Kind of idea | Judgement |
 |---|---|
-| Väskor, bank, samlingar, yrken, auktioner, kartor, quests, utseende, chattens utseende | ✅ Oftast utan hinder |
-| Visa egen hälsa, kraft, auror eller cooldowns i ett eget utseende | ⚠️ Går som visning med widgetmetoderna ovan, men addonet kan inte räkna eller välja utifrån värdena i strid |
-| Visa information om fiender eller bossar | ⚠️ Begränsat – kontrollera varje API, eller använd Blizzards egna system |
-| Varningar som bygger på att addonet tolkar stridsdata | ⛔ Går normalt inte. Alternativ: Blizzards bossvarningar och tidslinje |
-| Rotationshjälp, "tryck på den här knappen nu", automatiska val i strid | ⛔ Går inte, och strider mot syftet |
-| Skademätare byggd på stridsloggen | ⛔ Stridsloggen är spärrad. Alternativ: visa `C_DamageMeter` |
-| Synka data mellan spelare i dungeons och raider | ⚠️ Begränsat av chattlåsningen – synka före eller efter |
+| Bags, bank, collections, professions, auctions, maps, quests, looks, the chat's look | ✅ Usually no obstacles |
+| Show own health, power, auras or cooldowns in an own look | ⚠️ Works as display with the widget methods above, but the addon cannot calculate or choose based on the values in combat |
+| Show information about enemies or bosses | ⚠️ Limited – check every API, or use Blizzard's own systems |
+| Warnings that rely on the addon interpreting combat data | ⛔ Normally not possible. Alternative: Blizzard's boss warnings and timeline |
+| Rotation help, "press this button now", automatic choices in combat | ⛔ Not possible, and against the purpose |
+| Damage meter built on the combat log | ⛔ The combat log is blocked. Alternative: show `C_DamageMeter` |
+| Syncing data between players in dungeons and raids | ⚠️ Limited by the chat lockdown – sync before or after |
 
-Är en idé ⛔: säg det rakt, förklara varför med en mening och föreslå det närmaste som
-är tillåtet. Försök aldrig kringgå restriktionerna.
+If an idea is ⛔: say so plainly, explain why in one sentence and suggest the closest
+thing that is allowed. Never try to get around the restrictions.
 
-## Testa restriktionerna
+## Testing the restrictions
 
-Restriktionerna kan simuleras utan att gå in i strid, med konsolvariabler som inte sparas
-mellan omstarter, t.ex. `/console addonCombatRestrictionsForced 1` (och `0` för att stänga
-av). Motsvarande finns för `Map`, `Chat`, `PvPMatch`, `Encounter` och `ChallengeMode`:
-`addonMapRestrictionsForced`, `addonChatRestrictionsForced`,
-`addonPvPMatchRestrictionsForced`, `addonEncounterRestrictionsForced` och
-`addonChallengeModeRestrictionsForced`. Testa ändå alltid i riktig strid också, t.ex.
-mot en träningsdocka.
+The restrictions can be simulated without entering combat, with console variables that
+are not saved between restarts, e.g. `/console addonCombatRestrictionsForced 1` (and `0`
+to turn it off). The same exists for `Map`, `Chat`, `PvPMatch`, `Encounter` and
+`ChallengeMode`: `addonMapRestrictionsForced`, `addonChatRestrictionsForced`,
+`addonPvPMatchRestrictionsForced`, `addonEncounterRestrictionsForced` and
+`addonChallengeModeRestrictionsForced`. Still always test in real combat too, e.g. against
+a training dummy.
 
-## Källor
+## Sources
 
-- warcraft.wiki.gg: "Secret Values", "Patch 12.0.0/API changes" och senare
+- warcraft.wiki.gg: "Secret Values", "Patch 12.0.0/API changes" and later
   `Patch_<version>/API_changes`
-- Blizzards genererade API-dokumentation (`/api` i spelet, wow-MCP:n eller
-  `Blizzard_APIDocumentationGenerated` i GitHub-repot `Gethe/wow-ui-source`)
+- Blizzard's generated API documentation (`/api` in the game, the wow MCP or
+  `Blizzard_APIDocumentationGenerated` in the GitHub repository `Gethe/wow-ui-source`)

@@ -1,152 +1,154 @@
 ---
 name: wow-check
 description: >-
-  Granskar ett World of Warcraft-addon innan det lämnas över, testas eller publiceras,
-  och kontrollerar det mot spelets egen källkod efter en patch. Ett granskningsskript
-  hittar fel i TOC-filen, filer som saknas eller inte laddas, syntaxfel i Lua 5.1,
-  oavsiktliga globala variabler, borttagna API:er, spärrad stridslogg, kvarlämnade
-  mallplatshållare och kod som får spelet att blockera addonet (taint). Ett andra skript
-  läser Blizzards källkod: det kontrollerar att allt addonet använder finns i
-  spelversionen, och visar efter en uppdatering av spelet bara det som ändrats i det
-  addonet bygger på. Sedan följer en checklista för Blizzards regler, strid, Midnight,
-  prestanda och tydlighet. Använd den här skillen efter varje större ändring i ett addon,
-  när ett nytt addon är klart, innan något publiceras, när spelet har uppdaterats eller
-  användaren frågar om något har ändrats i spelet, och när användaren ber om en
-  granskning, kontroll eller "kolla att allt stämmer".
+  Reviews a World of Warcraft addon before it is handed over, tested or published, and
+  checks it against the game's own source code after a patch. A review script finds
+  errors in the TOC file, files that are missing or not loaded, syntax errors in Lua 5.1,
+  accidental global variables, removed APIs, the blocked combat log, leftover template
+  placeholders and code that makes the game block the addon (taint). A second script reads
+  Blizzard's source code: it checks that everything the addon uses exists in the game
+  version, and after a game update shows only what changed in what the addon relies on.
+  Then follows a checklist for Blizzard's rules, combat, Midnight, performance and
+  clarity. Use this skill after every larger change to an addon, when a new addon is
+  done, before anything is published, when the game has been updated or the user asks
+  whether something changed in the game, and when the user asks for a review, a check or
+  to "make sure everything is right".
 ---
 
-# Granska ett addon
+# Reviewing an addon
 
-Granskningen har tre delar. Det första skriptet hittar mekaniska fel i addonets egna
-filer. Det andra jämför addonet med spelets källkod. Checklistan täcker det som kräver
-omdöme. Gör alla tre vid en full granskning; efter en patch räcker oftast del 2.
+The review has three parts. The first script finds mechanical errors in the addon's own
+files. The second compares the addon with the game's source code. The checklist covers
+what needs judgement. Do all three in a full review; after a patch part 2 is usually
+enough.
 
-| Skript | Frågan det svarar på | Behöver |
+| Script | The question it answers | Needs |
 |---|---|---|
-| `scripts/check-addon.mjs` | Är addonets filer rätt skrivna? | Bara addonmappen |
-| `scripts/check-game.mjs` | Finns allt addonet använder i spelet, och vad har ändrats sedan sist? | Spelets källkod (hämtas med `--fetch`) |
-| `scripts/find-unused.mjs` | Finns kod som inte används? | Bara addonmappen |
-| `scripts/check-locales.mjs` | Stämmer översättningarna med texterna i koden? | Bara addonmappen (mappen `Locales/`) |
+| `scripts/check-addon.mjs` | Are the addon's files written correctly? | Only the addon folder |
+| `scripts/check-game.mjs` | Does everything the addon uses exist in the game, and what has changed since last time? | The game's source code (fetched with `--fetch`) |
+| `scripts/find-unused.mjs` | Is there code that is not used? | Only the addon folder |
+| `scripts/check-locales.mjs` | Do the translations match the texts in the code? | Only the addon folder (the `Locales/` folder) |
 
-## 1. Kör skriptet
-
-```bash
-node "<den här skillens mapp>/scripts/check-addon.mjs" "<addonmapp>"
-```
-
-`<addonmapp>` är mappen som innehåller `.toc`-filen. Skriptet kräver Node.js och skriver
-ut fel (✖), varningar (⚠) och tips (ℹ). Slutkoden är 1 om det finns fel.
-
-Spelversionen läses från `## Interface:` och TOC-filernas namn och står i rubriken:
-retail (110000 och uppåt), WoW Forever (16001 i 1.60.1, eller TOC-filer som slutar på
-`_Forever` eller `_Camelot`) eller Classic. Forever körs på retail-klienten och granskas
-som retail: de borttagna funktionerna och den spärrade stridsloggen gäller där också.
-
-Lägg till `--release` före en publicering. Då kontrolleras också licens, ändringslogg
-för versionen i TOC-filen (och att rubriken `## Unreleased` är bytt), titeln mot
-CurseForges namnregler, projekt-id:t, sparad speldata och zip-filer i mappen, och att
-`.pkgmeta` utesluter utvecklingsfilerna.
-
-Lägg till `--names` för att få en lista över alla namn som addonet gör globala: mappen
-och TOC-filen, titeln, sparade inställningar, projekt-id på webbplatserna,
-slash-kommandon, globala funktioner och variabler, namngivna ramar (i Lua och XML),
-addonmeddelanden och tangentbindningar. Det är det som måste döpas om i en egen kopia av
-någon annans addon. Bibliotek i `Libs/` räknas inte, och deras globala variabler varnas
-det inte heller för.
-
-Lägg till `--apis` för att få en lista över varje funktion, namnrymd (t.ex.
-`C_Timer.After`), metod, `Enum`/`Constants` och event som addonet använder, med antal och
-var de först förekommer. Använd listan för att verifiera API:erna och vid uppdatering
-för en ny patch.
-
-- **Fel** ska rättas innan addonet lämnas över.
-- **Varningar** ska rättas, eller förklaras i `AGENTS.md` om de är avsiktliga.
-- **Tips** är saker att tänka på.
-
-**Varningar om taint.** Skriptet varnar för kod som gör spelets egna delar till addonets,
-så att spelet senare blockerar något ("blocked from an action"): spelets väskor som öppnas
-från addonets kod (`OpenAllBags`, `ToggleAllBags`, `ToggleBag` m.fl.), `StaticPopup`,
-`HelpTip:Show`, `RegisterGameMenuEscHandler`, `SetScript` på en av spelets ramar och
-funktioner som skrivs över. Fält som sätts i spelets tabeller och varje säker ram ger ett
-tips. Skälen och vad man gör i stället står i skillen `wow-combat-and-taint`.
-
-Skriptet läser Lua-koden med tolkaren luaparse (`scripts/vendor/luaparse.cjs`), som
-följer samma grammatik som WoW (Lua 5.1). Därför hittar det syntaxfel – t.ex. ett `end`
-som saknas, ett felstavat ord eller en text utan slutcitattecken – och varje tilldelning
-till en global variabel, exakt och med radnummer. Det varnar också när ett namn används
-innan raden där det deklareras med `local` längre ner i samma fil (t.ex. en funktion som
-anropar `local function updateMarker` som står under den). Koden går att läsa, men Lua
-läser då den globala variabeln, som är nil i spelet. Rätta genom att flytta deklarationen
-högre upp, eller skriv `local updateMarker` överst och `updateMarker = function(...)`
-längre ner. Det kör inte koden: logiska fel och fel användning av API:er syns först i
-spelet.
-
-Kör skriptet igen efter rättningarna, tills det inte hittar några fel.
-
-### Städa: hitta oanvänd kod
-
-När användaren vill rensa upp, eller efter att funktioner har tagits bort eller bytt namn:
+## 1. Run the script
 
 ```bash
-node "<den här skillens mapp>/scripts/find-unused.mjs" "<addonmapp>"
+node "<this skill's folder>/scripts/check-addon.mjs" "<addon folder>"
 ```
 
-Skriptet listar medlemmar i addonets delade tabell (`ns`) som definieras men aldrig används,
-sådana som används men aldrig definieras, och lokala variabler och funktioner som bara
-förekommer en gång. Det ändrar ingenting. Ett fynd är en fråga och inget facit: ett värde kan
-vara en mall eller användas av ett annat addon. Läs koden
-runt varje fynd, ta bort det som är säkert och skriv i `AGENTS.md` vad som städades och vad som
-lämnades med avsikt. Sök också efter kommentarer och namn som beskriver sådant som inte finns
-längre (`grep` på gamla funktionsnamn), och efter sparade inställningar som inte läses
-(`ns.defaults` mot var nycklarna används). En nyckel som tas bort ur sparad data får en migrering
-(`../wow-maintain/references/saved-data.md`).
+`<addon folder>` is the folder that contains the `.toc` file. The script needs Node.js
+and prints errors (✖), warnings (⚠) and tips (ℹ). The exit code is 1 if there are errors.
 
-### Översättningar
+The game version is read from `## Interface:` and the TOC files' names and is shown in the
+heading: retail (110000 and up), WoW Forever (16001 in 1.60.1, or TOC files ending in
+`_Forever` or `_Camelot`) or Classic. Forever runs on the retail client and is reviewed
+as retail: the removed functions and the blocked combat log apply there too.
 
-Har addonet en mapp `Locales/` med översättningar, kör efter varje ändring av en text i koden:
+Add `--release` before publishing. Then it also checks the license, the changelog for the
+version in the TOC file (and that the `## Unreleased` heading has been replaced), the
+title against CurseForge's naming rules, the project id, saved game data and zip files in
+the folder, and that `.pkgmeta` leaves out the development files.
+
+Add `--names` to get a list of every name the addon makes global: the folder and TOC file,
+the title, saved settings, project ids on the websites, slash commands, global functions
+and variables, named frames (in Lua and XML), addon messages and key bindings. That is
+what has to be renamed in your own copy of someone else's addon. Libraries in `Libs/` are
+not counted, and their global variables are not warned about either.
+
+Add `--apis` to get a list of every function, namespace (e.g. `C_Timer.After`), method,
+`Enum`/`Constants` and event the addon uses, with counts and where each first occurs. Use
+the list to verify the APIs and when updating for a new patch.
+
+- **Errors** must be fixed before the addon is handed over.
+- **Warnings** must be fixed, or explained in `AGENTS.md` if they are intended.
+- **Tips** are things to keep in mind.
+
+**Taint warnings.** The script warns about code that makes the game's own parts the
+addon's, so that the game later blocks something ("blocked from an action"): the game's
+bags opened from the addon's code (`OpenAllBags`, `ToggleAllBags`, `ToggleBag` and more),
+`StaticPopup`, `HelpTip:Show`, `RegisterGameMenuEscHandler`, `SetScript` on one of the
+game's frames, and functions that are overwritten. Fields set in the game's tables and
+every secure frame give a tip. The reasons and what to do instead are in the skill
+`wow-combat-and-taint`.
+
+The script reads the Lua code with the parser luaparse (`scripts/vendor/luaparse.cjs`),
+which follows the same grammar as WoW (Lua 5.1). So it finds syntax errors – e.g. a
+missing `end`, a misspelled keyword or a string without a closing quote – and every
+assignment to a global variable, exactly and with line numbers. It also warns when a name
+is used before the line where it is declared with `local` further down in the same file
+(e.g. a function that calls `local function updateMarker` declared below it). The code
+parses, but Lua then reads the global variable, which is nil in the game. Fix it by moving
+the declaration up, or write `local updateMarker` at the top and
+`updateMarker = function(...)` further down. It does not run the code: logic errors and
+wrong use of APIs only show in the game.
+
+Run the script again after the fixes, until it finds no errors.
+
+### Cleaning up: finding unused code
+
+When the user wants to tidy up, or after features have been removed or renamed:
 
 ```bash
-node "<den här skillens mapp>/scripts/check-locales.mjs" "<addonmapp>"
+node "<this skill's folder>/scripts/find-unused.mjs" "<addon folder>"
 ```
 
-Skriptet jämför varje fil i `Locales/` med texterna i koden (`L["..."]`). Fel: syntaxfel och
-`%s`/`%d` i en annan ordning än i engelskan (texten blir fel i spelet). Varningar: texter som
-saknas (visas på engelska) och översättningar av texter som inte finns i koden längre (engelskan
-har ändrats – översätt igen). `--keys` skriver ut alla engelska texter, som underlag för en ny
-översättning. Hur översättningar byggs: `../wow-maintain/references/translations.md`.
+The script lists members of the addon's shared table (`ns`) that are defined but never
+used, those used but never defined, and local variables and functions that occur only
+once. It changes nothing. A finding is a question, not a verdict: a value may be a template
+or used by another addon. Read the code around each finding, remove what is safe and write
+in `AGENTS.md` what was cleaned up and what was left on purpose. Also search for comments
+and names that describe things that no longer exist (`grep` for old function names), and
+for saved settings that are never read (`ns.defaults` against where the keys are used). A
+key removed from saved data gets a migration (`../wow-maintain/references/saved-data.md`).
 
-## 2. Kontrollera mot spelets källkod
+### Translations
+
+If the addon has a `Locales/` folder with translations, run after every change to a text in
+the code:
 
 ```bash
-node "<den här skillens mapp>/scripts/check-game.mjs" "<addonmapp>" --fetch
+node "<this skill's folder>/scripts/check-locales.mjs" "<addon folder>"
 ```
 
-Skriptet läser Blizzards gränssnittskod (GitHub-repot `Gethe/wow-ui-source`, gren `live`
-för retail och `forever` för WoW Forever – valet följer `## Interface:` i TOC-filen).
-`--fetch` hämtar eller uppdaterar koden med git till en mapp i hemmappens `.cache`
-(ungefär 60 MB första gången). Utan nätverk: ange en egen kopia med `--source <mapp>`.
+The script compares every file in `Locales/` with the texts in the code (`L["..."]`).
+Errors: syntax errors and `%s`/`%d` in a different order than in the English (the text
+comes out wrong in the game). Warnings: missing texts (shown in English) and translations
+of texts that no longer exist in the code (the English has changed – translate again).
+`--keys` prints all English texts, as a basis for a new translation. How translations are
+built: `../wow-maintain/references/translations.md`.
 
-Skriptet gör tre saker:
+## 2. Check against the game's source code
 
-1. **Finns allt?** Det räknar ut vilka av Blizzards filer spelversionen faktiskt laddar
-   (TOC-filernas villkor, t.ex. `[AllowLoadGameType camelot]`) och letar där upp varje
-   funktion, API, event, `Enum`, mall, ramtyp, typsnitt, hook och CVar som addonet
-   använder. Det som inte finns står under **✖ SAKNAS**. En metod som Blizzards
-   dokumentation inte tar upp (t.ex. `GameTooltip:AddDoubleLine` och `:SetBagItem`) räknas
-   som befintlig om spelets egen kod anropar den med kolon (`x:Namn(...)`) i en av de
-   laddade filerna. Den står då under **ℹ BARA I SPELETS EGNA ANROP**, med var spelet
-   anropar den, och behöver ingen `ignore`-rad.
-2. **Vad har ändrats?** Varje sak får ett fingeravtryck av sin kod eller dokumentation.
-   `--save` sparar dem i addonets `.wow-check/game-baseline.json`. Nästa körning jämför,
-   och visar bara det som är borta eller ändrat – med raderna som skiljer:
-   - **⚠ ÄNDRAT I SPELET** – API:er (argument, returvärden, strukturer, flaggor), events,
-     `Enum`-värden, mallar, funktioner som addonet hakar på, och allt i bevakningslistan.
-     Läs varje ändring och bedöm om addonet påverkas.
-   - **ℹ Ändrad kod i funktioner som addonet bara anropar** – oftast ofarligt. `--full`
-     visar skillnaden.
-3. **Bevakning.** `.wow-check/watch.txt` listar det addonet bygger på *utan att anropa
-   det*: en funktion vars beteende en egen knapp förlitar sig på, eller en hel fil eller
-   mapp som addonet ändrar fönstret för. En rad per sak, med skälet efter ` -- `:
+```bash
+node "<this skill's folder>/scripts/check-game.mjs" "<addon folder>" --fetch
+```
+
+The script reads Blizzard's interface code (the GitHub repository `Gethe/wow-ui-source`,
+branch `live` for retail and `forever` for WoW Forever – the choice follows `## Interface:`
+in the TOC file). `--fetch` fetches or updates the code with git into a folder in the home
+folder's `.cache` (about 60 MB the first time). Without a network: give your own copy with
+`--source <folder>`.
+
+The script does three things:
+
+1. **Does everything exist?** It works out which of Blizzard's files the game version
+   actually loads (the TOC files' conditions, e.g. `[AllowLoadGameType camelot]`) and looks
+   up there every function, API, event, `Enum`, template, frame type, font, hook and CVar
+   the addon uses. What does not exist is listed under **✖ MISSING**. A method that
+   Blizzard's documentation does not cover (e.g. `GameTooltip:AddDoubleLine` and
+   `:SetBagItem`) counts as existing if the game's own code calls it with a colon
+   (`x:Name(...)`) in one of the loaded files. It is then listed under **ℹ ONLY IN THE
+   GAME'S OWN CALLS**, with where the game calls it, and needs no `ignore` line.
+2. **What has changed?** Every item gets a fingerprint of its code or documentation.
+   `--save` saves them in the addon's `.wow-check/game-baseline.json`. The next run
+   compares, and shows only what is gone or changed – with the lines that differ:
+   - **⚠ CHANGED IN THE GAME** – APIs (arguments, return values, structures, flags),
+     events, `Enum` values, templates, functions the addon hooks, and everything on the
+     watch list. Read every change and judge whether the addon is affected.
+   - **ℹ Changed code in functions the addon only calls** – usually harmless. `--full`
+     shows the difference.
+3. **Watching.** `.wow-check/watch.txt` lists what the addon relies on *without calling
+   it*: a function whose behaviour an own button relies on, or a whole file or folder whose
+   window the addon changes. One line per item, with the reason after ` -- `:
 
    ```
    # Paths are relative to Interface/AddOns in the game's UI source.
@@ -156,101 +158,103 @@ Skriptet gör tre saker:
    ignore LibQuestieDB -- an optional dependency, called inside pcall
    ```
 
-   För en bevakad fil visar rapporten vilka funktioner som är nya, borta eller ändrade.
-   `ignore <namn>` tystar ett namn som inte kan finnas i spelets kod (ett annat addons
-   globala namn, eller en text som spelets Lua aldrig använder, eller en metod som varken
-   står i dokumentationen eller anropas av spelet men fungerar i spelet). Skriv filen på
-   engelska om repot är publikt.
+   For a watched file the report shows which functions are new, gone or changed.
+   `ignore <name>` silences a name that cannot exist in the game's code (another addon's
+   global name, a text the game's Lua never uses, or a method that is neither in the
+   documentation nor called by the game but works in the game). Write the file in English
+   if the repository is public.
 
-Flaggor: `--list` skriver ut allt addonet använder och var i spelets kod det finns, och
-vilka anrop spelet märkt som skyddade eller begränsade. `--game forever|retail` väljer
-spelversion när TOC-filen har flera. Slutkoden är 1 om något saknas.
+Flags: `--list` prints everything the addon uses and where in the game's code it lives,
+and which calls the game marks as protected or restricted. `--game forever|retail` picks
+the game version when the TOC file has several. The exit code is 1 if something is
+missing.
 
-**Arbetsgång efter en uppdatering av spelet** (hela rutinen står i
+**Routine after a game update** (the whole routine is in
 `../wow-maintain/references/patch-update.md`):
 
-1. Kör med `--fetch`. Står det "Inget nytt i spelet" eller "inget av det addonet bygger på
-   har ändrats" är du klar – spara med `--save` om bygget är nytt.
-2. Annars: gå igenom ✖ och ⚠, rätta addonet, och låt användaren prova i spelet.
-3. Kör med `--save` och checka in `.wow-check/game-baseline.json` tillsammans med
-   rättelserna.
+1. Run with `--fetch`. If it says "Nothing new in the game" or "nothing the addon relies
+   on has changed", you are done – save with `--save` if the build is new.
+2. Otherwise: go through ✖ and ⚠, fix the addon, and let the user try it in the game.
+3. Run with `--save` and commit `.wow-check/game-baseline.json` together with the fixes.
 
-**När bevakningslistan ska fyllas på:** varje gång addonet börjar förlita sig på hur något
-i spelet beter sig – en hook, en mall vars funktioner anropas, ett fönster som görs
-osynligt, en av spelets knappar som en säker knapp klickar på. Skriv raden samtidigt som
-koden.
+**When the watch list is filled in:** every time the addon starts relying on how something
+in the game behaves – a hook, a template whose functions are called, a window made
+invisible, one of the game's buttons that a secure button clicks. Write the line together
+with the code.
 
-Skriptet läser kod utan att köra den. Det ser att något finns och om det har ändrats, men
-inte om addonet fungerar. Det kan inte kontrollera bilder (atlasnamn ligger i spelets
-data), fält på tabeller som en funktion lämnar tillbaka, eller metoder på lokala variabler
-mer än till namnet. Mappen `.wow-check/` följer aldrig med i paketet till spelarna.
+The script reads code without running it. It sees that something exists and whether it
+changed, but not whether the addon works. It cannot check images (atlas names live in the
+game's data), fields on tables a function returns, or methods on local variables beyond
+the name. The `.wow-check/` folder never goes into the package for the players.
 
-## 3. Gå igenom checklistan
+## 3. Go through the checklist
 
-Gå igenom varje punkt mot koden. Skriv kort vad du kontrollerade.
+Go through every item against the code. Write briefly what you checked.
 
-**API:er**
-- [ ] Varje API, event och widgetmetod är verifierad med `wow-api-lookup` för målklienten.
-- [ ] Inga funktioner används som du bara "minns".
+**APIs**
+- [ ] Every API, event and widget method is verified with `wow-api-lookup` for the target
+      client.
+- [ ] No functions are used that you only "remember".
 
-**Strid och Midnight** (skillen `wow-midnight-restrictions`)
-- [ ] Inga säkra ramar visas, döljs, flyttas eller ändras medan `InCombatLockdown()` är sant.
-- [ ] Värden som kan vara secret räknas, jämförs eller testas aldrig – de visas bara.
-- [ ] Ingen funktion bygger på stridsloggen.
-- [ ] Addonmeddelanden och chatt fungerar även när chattlåsningen är aktiv, eller väntar
-      tills den är över.
-- [ ] Varje begränsning (⚠) står i `AGENTS.md` och har en kommentar i koden.
+**Combat and Midnight** (skill `wow-midnight-restrictions`)
+- [ ] No secure frames are shown, hidden, moved or changed while `InCombatLockdown()` is
+      true.
+- [ ] Values that may be secret are never calculated with, compared or tested – only shown.
+- [ ] No feature relies on the combat log.
+- [ ] Addon messages and chat work even when the chat lockdown is active, or wait until it
+      is over.
+- [ ] Every limitation (⚠) is in `AGENTS.md` and has a comment in the code.
 
-**Taint och säkra ramar** (skillen `wow-combat-and-taint`)
-- [ ] Addonet öppnar inga av spelets fönster med skyddade knappar (väskor, bank) från sin
-      egen kod. En säker knapp klickar på spelets egen knapp.
-- [ ] Inga av spelets delade rutor används: `StaticPopup`, `HelpTip:Show`,
+**Taint and secure frames** (skill `wow-combat-and-taint`)
+- [ ] The addon opens none of the game's windows with protected buttons (bags, bank) from
+      its own code. A secure button clicks the game's own button.
+- [ ] None of the game's shared boxes are used: `StaticPopup`, `HelpTip:Show`,
       `RegisterGameMenuEscHandler`.
-- [ ] Inga fält sätts på spelets ramar, och spelets tabeller och konstanter ändras inte.
-- [ ] Inget av spelets fönster döljs utan att dess `OnHide` är läst.
-- [ ] Varje säker knapp har rätt attribut även efter ett klick i strid, och ingen ligger i
-      ett fönster som spelet själv visar och flyttar.
-- [ ] Det addonet bygger på i spelets kod står i `.wow-check/watch.txt`, med skälet.
+- [ ] No fields are set on the game's frames, and the game's tables and constants are not
+      changed.
+- [ ] None of the game's windows is hidden without its `OnHide` having been read.
+- [ ] Every secure button has the right attributes even after a click in combat, and none
+      sits in a window that the game itself shows and moves.
+- [ ] What the addon relies on in the game's code is in `.wow-check/watch.txt`, with the
+      reason.
 
-**Robusthet**
-- [ ] Inget kan bli osynligt: en okänd typ eller grupp hamnar i en reservgrupp.
-- [ ] Listor som spelet kan svara på (typer, klasser, flikar) frågas efter, med en reserv.
+**Robustness**
+- [ ] Nothing can become invisible: an unknown type or group goes to a fallback group.
+- [ ] Lists the game can answer (types, classes, tabs) are asked for, with a fallback.
 
-**Struktur**
-- [ ] Inga globala variabler utom SavedVariables, `SLASH_*`, `SlashCmdList`,
-      `BINDING_*`, funktioner som TOC-filen pekar på och namngivna ramar som börjar
-      med addonets namn.
-- [ ] Blizzards funktioner skrivs aldrig över. `hooksecurefunc` används för att reagera
-      på dem.
-- [ ] SavedVariables används först efter `ADDON_LOADED` för det egna addonet, och nya
-      standardvärden skriver inte över sparad data.
-- [ ] All text som visas i spelet går via `ns.L`.
+**Structure**
+- [ ] No global variables except SavedVariables, `SLASH_*`, `SlashCmdList`, `BINDING_*`,
+      functions the TOC file points to and named frames that start with the addon's name.
+- [ ] Blizzard's functions are never overwritten. `hooksecurefunc` is used to react to them.
+- [ ] SavedVariables are used only after `ADDON_LOADED` for the addon itself, and new
+      defaults do not overwrite saved data.
+- [ ] All text shown in the game goes through `ns.L`.
 
-**Blizzards policy** (`../wow-new-addon/references/blizzard-policy.md`)
-- [ ] Ingen betalfunktion, reklam eller donationsförfrågan i spelet.
-- [ ] Koden är läsbar – inget dolt, packat eller obfuskerat.
-- [ ] Inga automatiska meddelanden till andra spelare, och inget som belastar servrarna.
-- [ ] Inget automatiserar spelandet åt spelaren.
+**Blizzard's policy** (`../wow-new-addon/references/blizzard-policy.md`)
+- [ ] No paid feature, advertising or donation request in the game.
+- [ ] The code is readable – nothing hidden, packed or obfuscated.
+- [ ] No automatic messages to other players, and nothing that puts load on the servers.
+- [ ] Nothing automates playing for the player.
 
-**Prestanda**
-- [ ] Addonet reagerar på events i stället för att fråga spelet hela tiden.
-- [ ] `OnUpdate` och timers gör bara något när det behövs.
-- [ ] Events som inte längre behövs avregistreras.
+**Performance**
+- [ ] The addon reacts to events instead of asking the game all the time.
+- [ ] `OnUpdate` and timers only do something when needed.
+- [ ] Events no longer needed are unregistered.
 
-**Tydlighet**
-- [ ] Varje fil har en kort kommentar högst upp om vad den gör.
-- [ ] Identifierarna är på engelska. Kommentarer och dokument är på engelska om repot är
-      eller ska bli publikt, annars på svenska – aldrig blandat i samma fil.
-- [ ] `AGENTS.md` beskriver funktionerna, besluten och testlistan som de ser ut nu.
+**Clarity**
+- [ ] Every file has a short comment at the top about what it does.
+- [ ] Identifiers are in English. Comments and documents are in English if the repository
+      is or will become public, otherwise in the user's language – never mixed in one file.
+- [ ] `AGENTS.md` describes the features, decisions and test list as they are now.
 
-**Inför publicering** (skillen `wow-release`)
-- [ ] Den här versionen är provad i spelet av användaren.
-- [ ] `CHANGELOG.md` beskriver versionen med ord som spelare förstår.
-- [ ] `README.md` beskriver vad addonet gör och nämner alla begränsningar (⚠).
+**Before publishing** (skill `wow-release`)
+- [ ] This version has been tried in the game by the user.
+- [ ] `CHANGELOG.md` describes the version in words players understand.
+- [ ] `README.md` describes what the addon does and mentions every limitation (⚠).
 
-## 4. Rapportera
+## 4. Report
 
-Berätta för användaren med vardagliga ord:
-- vad som var fel och hur du rättade det
-- vad som inte gick att kontrollera härifrån och därför måste testas i spelet
-- vilka punkter i testlistan som användaren ska prova
+Tell the user in everyday words:
+- what was wrong and how you fixed it
+- what could not be checked from here and therefore must be tested in the game
+- which items on the test list the user should try

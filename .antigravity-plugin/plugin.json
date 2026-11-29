@@ -3,7 +3,7 @@
   "name": "wow-addon-skills",
   "displayName": "WoW Addon Skills",
   "version": "0.16.1",
-  "description": "Regler och skills för att bygga World of Warcraft-addons med AI-agenter.",
+  "description": "Rules and skills for building World of Warcraft addons with AI agents.",
   "author": {
     "name": "Daniel Dichter Heineman"
   },
@@ -15,10 +15,10 @@
     "lua"
   ],
   "suggestedPrompts": [
-    "Skapa ett nytt WoW-addon åt mig",
-    "Granska mitt addon innan jag testar det",
-    "Går det här att göra i Midnight?",
-    "Publicera mitt addon på CurseForge",
-    "Lägg till en funktion i mitt addon"
+    "Create a new WoW addon for me",
+    "Review my addon before I test it",
+    "Can this be done in Midnight?",
+    "Publish my addon on CurseForge",
+    "Add a feature to my addon"
   ]
 }

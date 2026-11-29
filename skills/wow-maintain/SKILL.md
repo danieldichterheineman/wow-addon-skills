@@ -1,114 +1,117 @@
 ---
 name: wow-maintain
 description: >-
-  Vidareutvecklar och underhåller ett befintligt World of Warcraft-addon: nya funktioner
-  och ändringar, fel och felrapporter från spelare, uppdatering för en ny patch, och
-  sparad data som byter form (migrering) – utan att spelarnas inställningar går
-  förlorade. Använd den här skillen när användaren vill lägga till, ändra eller ta bort
-  något i ett addon som redan finns, när något har slutat fungera, när en spelare har
-  rapporterat ett fel eller önskat något, när en ny patch har kommit, när addonet visas
-  som "out of date", när ett addon som inte gjorts med det här pluginet ska tas över,
-  när användaren vill ladda ner någon annans addon och ändra det, rädda det eller
-  göra en egen version av det, och när addonet ska översättas till spelets språk eller
-  få ett språkval – även om användaren bara beskriver vad som ska bli annorlunda.
+  Develops and maintains an existing World of Warcraft addon: new features and changes,
+  bugs and bug reports from players, updating for a new patch, and saved data that changes
+  shape (migration) – without losing the players' settings. Use this skill when the user
+  wants to add, change or remove something in an addon that already exists, when
+  something has stopped working, when a player has reported a bug or asked for something,
+  when a new patch has arrived, when the addon shows as "out of date", when an addon not
+  made with this plugin is to be taken over, when the user wants to download someone
+  else's addon and change it, rescue it or make their own version of it, and when the
+  addon is to be translated into the game's languages or get a language choice – even if
+  the user only describes what should be different.
 ---
 
-# Vidareutveckla ett addon
+# Developing an addon further
 
-Användaren programmerar inte. Ett addon som andra spelare använder måste fortsätta
-fungera för dem: deras sparade inställningar får aldrig gå förlorade, och varje ny
-version ska vara provad och beskriven i ändringsloggen.
+An addon that other players use must keep working for them: their saved settings must
+never be lost, and every new version must be tried and described in the changelog. If
+the user does not program, explain plainly what you change and why.
 
-Filer i den här skillen:
+Files in this skill:
 
-| Fil | När du läser den |
+| File | When you read it |
 |---|---|
-| `references/saved-data.md` | Så fort en ändring rör det addonet sparar mellan inloggningar |
-| `references/bug-reports.md` | Vid fel, felmeddelanden och felrapporter från spelare |
-| `references/patch-update.md` | När spelet har uppdaterats, en ny patch är på väg, eller användaren undrar om något har ändrats i spelet |
-| `references/existing-addons.md` | När addonet är gjort av någon annan: licens, nedladdning och valet mellan att ändra direkt, göra en egen kopia eller bygga ett tilläggsaddon |
-| `references/translations.md` | När addonet ska översättas, spelaren ska kunna välja språk, eller en text i koden ändras i ett översatt addon |
+| `references/saved-data.md` | As soon as a change touches what the addon saves between logins |
+| `references/bug-reports.md` | For errors, error messages and bug reports from players |
+| `references/patch-update.md` | When the game has been updated, a new patch is on the way, or the user wonders whether something changed in the game |
+| `references/existing-addons.md` | When the addon was made by someone else: license, download and the choice between changing it directly, making an own copy or building an add-on addon |
+| `references/translations.md` | When the addon is to be translated, the player should be able to choose a language, or a text in the code changes in a translated addon |
 
-## 1. Läs in addonet
+## 1. Read the addon
 
-1. Läs addonets `AGENTS.md`, `CHANGELOG.md` och TOC-filen (version, Interface och
-   SavedVariables). Kärnreglerna är redan inlästa, eftersom projektet har en `.toc`-fil.
-2. **Är addonet gjort av någon annan** (t.ex. nedladdat från CurseForge): följ
-   `references/existing-addons.md` först – licensen och valet av sätt kommer före allt
-   annat.
-3. **Saknas `AGENTS.md`**: kartlägg addonet först. Läs varje fil i TOC-ordning och skriv
-   en `AGENTS.md` utifrån mallen i `../wow-new-addon/assets/AGENTS.md.template`: syfte,
-   funktioner, filer, vad som sparas och hur, events, kommandon och en testlista. Visa
-   sammanfattningen för användaren.
-4. Kör skillen `wow-check` för att se läget innan du ändrar något. Finns `.wow-check/`
-   i addonet: kör också `check-game.mjs --fetch`, så vet du om spelet har ändrats sedan
-   läget sparades. Finns mappen inte: skapa den enligt `references/patch-update.md`.
-5. Använder projektet git: kontrollera att inget är oincheckat. Använder det inte git:
-   föreslå `git init` och en första commit, så att varje ändring går att ångra. Fråga
-   först.
+1. Read the addon's `AGENTS.md`, `CHANGELOG.md` and the TOC file (version, Interface and
+   SavedVariables). The core rules are already loaded, since the project has a `.toc` file.
+2. **Was the addon made by someone else** (e.g. downloaded from CurseForge): follow
+   `references/existing-addons.md` first – the license and the choice of approach come
+   before anything else.
+3. **Is `AGENTS.md` missing**: map the addon first. Read every file in TOC order and write
+   an `AGENTS.md` based on the template in `../wow-new-addon/assets/AGENTS.md.template`:
+   purpose, features, files, what is saved and how, events, commands and a test list. Show
+   the summary to the user.
+4. Run the skill `wow-check` to see the state before you change anything. If the addon has
+   `.wow-check/`: also run `check-game.mjs --fetch`, so you know whether the game has
+   changed since the state was saved. If the folder is missing: create it as described in
+   `references/patch-update.md`.
+5. If the project uses git: check that nothing is uncommitted. If it does not use git:
+   suggest `git init` and a first commit, so that every change can be undone. Ask first.
 
-## 2. Vad gäller det?
+## 2. What is it about?
 
-| Användaren vill | Gör så här |
+| The user wants | Do this |
 |---|---|
-| En ny funktion, eller ändra eller ta bort något | Steg 3 |
-| Rätta något som inte fungerar, eller svara på en felrapport | `references/bug-reports.md`, sedan steg 4–6 |
-| Ändra, rädda eller göra en egen version av någon annans addon | `references/existing-addons.md`, sedan steg 3–6 |
-| Uppdatera för en ny patch | `references/patch-update.md`, sedan steg 5–6 |
-| Översätta addonet, eller låta spelaren välja språk | `references/translations.md`, sedan steg 4–6 |
-| Publicera en ny version | Steg 6 |
+| A new feature, or to change or remove something | Step 3 |
+| To fix something that does not work, or answer a bug report | `references/bug-reports.md`, then steps 4–6 |
+| To change, rescue or make an own version of someone else's addon | `references/existing-addons.md`, then steps 3–6 |
+| To update for a new patch | `references/patch-update.md`, then steps 5–6 |
+| To translate the addon, or let the player choose a language | `references/translations.md`, then steps 4–6 |
+| To publish a new version | Step 6 |
 
-## 3. Ändra eller lägg till en funktion
+## 3. Change or add a feature
 
-1. **Förstå önskemålet.** Ställ bara de frågor som behövs, med ett rekommenderat svar,
-   som i `../wow-new-addon/references/interview.md`. Kommer önskemålet från en spelare:
-   användaren bestämmer om det ska göras.
-2. **Klassa** den nya eller ändrade funktionen ✅/⚠️/⛔ som i steg 3 i `wow-new-addon`,
-   med skillen `wow-midnight-restrictions` för allt som rör strid, instanser och chatt.
-3. **Ge ett kort förslag** med vardagliga ord: vad spelaren märker, vilka filer som
-   ändras, och om sparad data påverkas. Ändras utseendet: uppdatera eller gör en skiss
-   enligt `../wow-new-addon/references/sketches.md` och visa den. Vänta på ett ja.
-4. **Sparad data påverkas?** Följ `references/saved-data.md`. En ny inställning med ett
-   standardvärde räcker oftast. Ändras eller försvinner något som redan sparas behövs en
-   migrering.
-5. Gå vidare till steg 4.
+1. **Understand the wish.** Ask only the questions needed, with a recommended answer, as
+   in `../wow-new-addon/references/interview.md`. If the wish comes from a player: the user
+   decides whether it is done.
+2. **Rate** the new or changed feature ✅/⚠️/⛔ as in step 3 of `wow-new-addon`, with the
+   skill `wow-midnight-restrictions` for everything that touches combat, instances and chat.
+3. **Give a short proposal** in everyday words: what the player notices, which files
+   change, and whether saved data is affected. If the look changes: update or make a
+   sketch as described in `../wow-new-addon/references/sketches.md` and show it. Wait for
+   a yes.
+4. **Is saved data affected?** Follow `references/saved-data.md`. A new setting with a
+   default is usually enough. If something already saved changes or disappears, a
+   migration is needed.
+5. Go on to step 4.
 
-## 4. Bygg och granska
+## 4. Build and review
 
-1. Gör en sak i taget. Verifiera varje API med skillen `wow-api-lookup`. Rör ändringen
-   spelets fönster, säkra knappar, väskor eller bank: läs skillen `wow-combat-and-taint`
-   först, och lägg det i spelets kod som ändringen bygger på i `.wow-check/watch.txt`.
-2. Kör `wow-check` och rätta det den hittar. `check-game.mjs` visar om något nytt som
-   addonet använder saknas i spelversionen; spara läget med `--save` när ändringen är
-   klar.
-3. Uppdatera `AGENTS.md`: funktionslistan, beslut med datum, avsnittet Sparad data och
-   testlistan (lägg till ett test för varje ny funktion och varje rättat fel).
-4. Skriv ändringen i `CHANGELOG.md` under rubriken `## Unreleased` överst, på engelska och
-   med ord som spelare förstår. Rubriken byts mot versionsnumret när versionen släpps.
-5. Använder projektet git: committa med ett tydligt meddelande. Pusha bara efter ett ja.
+1. Do one thing at a time. Verify every API with the skill `wow-api-lookup`. If the change
+   touches the game's windows, secure buttons, bags or bank: read the skill
+   `wow-combat-and-taint` first, and add what the change relies on in the game's code to
+   `.wow-check/watch.txt`.
+2. Run `wow-check` and fix what it finds. `check-game.mjs` shows whether something new the
+   addon uses is missing in the game version; save the state with `--save` when the change
+   is done.
+3. Update `AGENTS.md`: the feature list, decisions with dates, the section Saved data and
+   the test list (add a test for every new feature and every fixed bug).
+4. Write the change in `CHANGELOG.md` under the heading `## Unreleased` at the top, in
+   English and in words players understand. The heading is replaced by the version number
+   when the version is released.
+5. If the project uses git: commit with a clear message. Push only after a yes.
 
-## 5. Testa i spelet
+## 5. Test in the game
 
-Följ `../wow-new-addon/references/test-loop.md`: be om en skärmbild när utseendet har
-ändrats, och jämför den med skissen. Be användaren göra `/reload` och prova:
-- det som är nytt eller rättat
-- resten av testlistan i `AGENTS.md`, så att inget annat har gått sönder
-- med de sparade inställningarna från förra versionen, om sparad data påverkas (se
+Follow `../wow-new-addon/references/test-loop.md`: ask for a screenshot when the look has
+changed, and compare it with the sketch. Ask the user to `/reload` and try:
+- what is new or fixed
+- the rest of the test list in `AGENTS.md`, so that nothing else has broken
+- with the saved settings from the previous version, if saved data is affected (see
   `references/saved-data.md`)
-- i strid, för allt som är ⚠️
+- in combat, for everything that is ⚠️
 
-Vänta på återkoppling innan du drar slutsatser.
+Wait for feedback before drawing conclusions.
 
-## 6. Släpp en ny version
+## 6. Release a new version
 
-Om addonet är publicerat, följ steg 9 i skillen `wow-release`. Välj versionsnummer så
-här:
+If the addon is published, follow step 9 in the skill `wow-release`. Choose the version
+number like this:
 
-| Ändringen | Exempel |
+| The change | Example |
 |---|---|
-| Bara rättningar | `1.2.0` → `1.2.1` |
-| Nya funktioner, inget försvinner | `1.2.1` → `1.3.0` |
-| Något försvinner eller beter sig helt annorlunda | `1.3.0` → `2.0.0` – förklara tydligt i ändringsloggen |
+| Only fixes | `1.2.0` → `1.2.1` |
+| New features, nothing disappears | `1.2.1` → `1.3.0` |
+| Something disappears or behaves completely differently | `1.3.0` → `2.0.0` – explain clearly in the changelog |
 
-Samla gärna flera små ändringar i en version. CurseForge tillåter inte uppdateringar
-som knappt ändrar något.
+Feel free to gather several small changes into one version. CurseForge does not allow
+updates that barely change anything.

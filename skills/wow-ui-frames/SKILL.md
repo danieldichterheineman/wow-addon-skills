@@ -1,98 +1,100 @@
 ---
 name: wow-ui-frames
 description: >-
-  Bygger gränssnitt i World of Warcraft-addons med spelets egna mallar, så att addonet
-  ser inbyggt ut och fungerar med spelets skalning och handkontroll: flikar (som i
-  trollboken, med notisprick), menyer och högerklicksmenyer, knappar med meny, egna
-  frågerutor i stället för StaticPopup, ikonväljaren, rullande listor, egna sidor i
-  inställningarna, tangentbindningar och tooltips, samt hur ett gränssnitt utvärderas och
-  görs renare (bakgrund, tomma lägen, synliga åtgärder). Använd den här skillen när ett
-  addon ska visa ett fönster, en flik, en knapp, en meny, en dialog, en lista eller en
-  inställningssida, när användaren beskriver hur något ska se ut eller klickas på, när
-  något "ser konstigt ut", "rörigt" eller "ofärdigt" i spelet, när användaren vill ha ett
-  renare eller mer professionellt utseende, eller när du undrar om spelet redan har en
-  mall för något – även för små ändringar i utseendet.
+  Builds interfaces in World of Warcraft addons with the game's own templates, so that the
+  addon looks built-in and works with the game's scaling and controller: tabs (as in the
+  spellbook, with a notification dot), menus and right-click menus, buttons with a menu,
+  own dialogs instead of StaticPopup, the icon picker, scrolling lists, own pages in the
+  options, key bindings and tooltips, and how an interface is evaluated and made cleaner
+  (background, empty states, visible actions). Use this skill when an addon is to show a
+  window, a tab, a button, a menu, a dialog, a list or an options page, when the user
+  describes how something should look or be clicked, when something "looks odd", "messy"
+  or "unfinished" in the game, when the user wants a cleaner or more professional look, or
+  when you wonder whether the game already has a template for something – even for small
+  changes in the look.
 ---
 
-# Gränssnitt med spelets egna mallar
+# Interfaces with the game's own templates
 
-Användaren programmerar inte och bedömer addonet efter hur det ser ut och känns i spelet.
-Bygg därför med Blizzards egna mallar i stället för egna ramar och bilder när det går:
+Players judge an addon by how it looks and feels in the game. So build with Blizzard's own
+templates instead of own frames and images when possible:
 
-- Addonet ser ut som resten av spelet, även efter en patch som ändrar utseendet.
-- Spelets skalning, typsnitt, ljud och tooltips följer med.
-- Med handkontroll (WoW Forever) når spelets markör spelets egna knappar.
+- The addon looks like the rest of the game, even after a patch that changes the look.
+- The game's scaling, fonts, sounds and tooltips come along.
+- With a controller (WoW Forever) the game's cursor reaches the game's own buttons.
 
-Mallarna nedan är kontrollerade i Blizzards kod (`Gethe/wow-ui-source`) för retail 12.1.5
-(gren `live`) och WoW Forever 1.60.1 (gren `forever`) i november 2026, och användes i
-addonet Tidy Pack. Verifiera ändå med skillen `wow-api-lookup` innan du använder dem i en
-annan spelversion.
+The templates below are checked in Blizzard's code (`Gethe/wow-ui-source`) for retail
+12.1.5 (branch `live`) and WoW Forever 1.60.1 (branch `forever`) in November 2026, and
+were used in the addon Tidy Pack. Still verify with the skill `wow-api-lookup` before you
+use them in another game version.
 
-## Vad vill användaren ha?
+## What does the user want?
 
-| Användaren vill | Mall eller API | Läs |
+| The user wants | Template or API | Read |
 |---|---|---|
-| Flikar som byter innehåll, som i trollboken | `TabSystemTemplate` + `TabSystemTopButtonTemplate` | `references/tabs.md` |
-| En prick på en flik när något väntar | `TabSystemMixin:SetTabNotification` | `references/tabs.md` |
-| En knapp som öppnar en meny (t.ex. ett kugghjul) | `CreateFrame("DropdownButton")` + `SetupMenu` | `references/menus.md` |
-| Högerklicksmeny på en rad eller ruta | `MenuUtil.CreateContextMenu` | `references/menus.md` |
-| Bockrutor och undermenyer i en meny | `rootDescription:CreateCheckbox`, `CreateButton` som förälder | `references/menus.md` |
-| En fråga ("Ta bort?") eller en ruta för att skriva ett namn | Egen ram med `DefaultPanelFlatTemplate` – **inte** `StaticPopup` | `references/dialogs.md` |
-| Tips som pekar på något (en guide första gången) | Egna ramar av `HelpTipTemplate` – **inte** `HelpTip:Show` | `references/dialogs.md` |
-| Välja namn och ikon (som utrustningsset) | `IconSelectorPopupFrameTemplate` + `IconDataProviderMixin` | `references/dialogs.md` |
-| En lista som går att rulla | `WowScrollBoxList` + `MinimalScrollBar` + `ScrollUtil` | `references/lists-and-settings.md` |
-| En egen sida i inställningarna (t.ex. en lista) | `Settings.RegisterCanvasLayoutSubcategory` | `references/lists-and-settings.md` |
-| Tangentbindningar | `Bindings.xml` och en namngiven ram | `references/lists-and-settings.md` |
-| Renare utseende: bakgrund, tomt läge, synlig meny på varje rad, luft | `InsetFrameTemplate`, `DropdownButton`, spelets typsnitt | `references/polish.md` |
-| Flikar och D-pad med handkontroll (WoW Forever) | `SmartNavigation_AddJumpNavigationOverride`, flikar utan `SetEnabled` under markören | `references/tabs.md` |
-| En inställningssida som ser ut som spelets egna | Titel, linje, rubriker och kolumner som spelets; `AddShownPredicate` | `references/lists-and-settings.md` |
-| Ett eget flyttbart fönster | `Window.lua.template` i `wow-new-addon` | `../wow-new-addon/SKILL.md` |
-| Flytta ett av spelets fönster (t.ex. väskorna) | Handtag över titelraden, platsen sätts tillbaka efter `UpdateContainerFrameAnchors` | `references/polish.md` |
-| Ändra ett av spelets fönster | `hooksecurefunc` | `../wow-new-addon/references/building-blocks.md` |
+| Tabs that switch content, as in the spellbook | `TabSystemTemplate` + `TabSystemTopButtonTemplate` | `references/tabs.md` |
+| A dot on a tab when something is waiting | `TabSystemMixin:SetTabNotification` | `references/tabs.md` |
+| A button that opens a menu (e.g. a gear) | `CreateFrame("DropdownButton")` + `SetupMenu` | `references/menus.md` |
+| A right-click menu on a row or slot | `MenuUtil.CreateContextMenu` | `references/menus.md` |
+| Checkboxes and submenus in a menu | `rootDescription:CreateCheckbox`, `CreateButton` as parent | `references/menus.md` |
+| A question ("Delete?") or a box for typing a name | Own frame with `DefaultPanelFlatTemplate` – **not** `StaticPopup` | `references/dialogs.md` |
+| Tips that point at something (a first-time guide) | Own frames from `HelpTipTemplate` – **not** `HelpTip:Show` | `references/dialogs.md` |
+| Choose a name and an icon (as for equipment sets) | `IconSelectorPopupFrameTemplate` + `IconDataProviderMixin` | `references/dialogs.md` |
+| A list that can be scrolled | `WowScrollBoxList` + `MinimalScrollBar` + `ScrollUtil` | `references/lists-and-settings.md` |
+| An own page in the options (e.g. a list) | `Settings.RegisterCanvasLayoutSubcategory` | `references/lists-and-settings.md` |
+| Key bindings | `Bindings.xml` and a named frame | `references/lists-and-settings.md` |
+| Cleaner look: background, empty state, visible menu on every row, space | `InsetFrameTemplate`, `DropdownButton`, the game's fonts | `references/polish.md` |
+| Tabs and D-pad with a controller (WoW Forever) | `SmartNavigation_AddJumpNavigationOverride`, tabs without `SetEnabled` under the cursor | `references/tabs.md` |
+| An options page that looks like the game's own | Title, line, headings and columns like the game's; `AddShownPredicate` | `references/lists-and-settings.md` |
+| An own movable window | `Window.lua.template` in `wow-new-addon` | `../wow-new-addon/SKILL.md` |
+| Move one of the game's windows (e.g. the bags) | A handle over the title bar, the position put back after `UpdateContainerFrameAnchors` | `references/polish.md` |
+| Change one of the game's windows | `hooksecurefunc` | `../wow-new-addon/references/building-blocks.md` |
 
-Finns önskemålet inte i tabellen: leta i Blizzards kod efter ett fönster i spelet som gör
-något liknande, och använd samma mall. Be gärna användaren om en skärmbild av förebilden
-(t.ex. "flikarna i trollboken"), och hitta fönstrets kod med sökning på texten som syns.
+If the wish is not in the table: look in Blizzard's code for a window in the game that
+does something similar, and use the same template. Feel free to ask the user for a
+screenshot of the model (e.g. "the tabs in the spellbook"), and find the window's code by
+searching for the text that shows.
 
-## Regler som gäller alla mallar
+## Rules for all templates
 
-1. **Mallar som skapas i Lua.** Spelets XML-mallar sätter ibland värden (`KeyValues`)
-   innan mallens `OnLoad` körs. Skapas ramen med `CreateFrame(..., "Mall")` från Lua går
-   det inte att sätta dem i förväg. Läs mallens `OnLoad` och sätt det som saknas direkt
-   efter `CreateFrame` (se flikarna i `references/tabs.md`).
-2. **Skriv aldrig över spelets funktioner.** Ändra en mall genom att sätta funktioner på
-   den egna ramen (`function frame:OnShow() ... end`) och anropa mallens version från
-   mixin-tabellen, t.ex. `IconSelectorPopupFrameTemplateMixin.OnShow(self)`.
-3. **Använd inte spelets delade rutor.** `StaticPopup_Show`, `HelpTip:Show` och
-   `RegisterGameMenuEscHandler` delas av hela spelet. Ett addon som lägger sin text eller
-   sin funktion där kan smitta spelets egen kod (taint), så att spelet blockerar t.ex.
-   frågan när man raderar en sak eller sin egen meny. Bygg egna ramar av spelets mallar,
-   och stäng fönster med Esc via `UISpecialFrames`. Skälen står i skillen
-   `wow-combat-and-taint`.
-4. **Namngivna ramar** får bara heta något som börjar med addonets namn
-   (t.ex. `TidyPackSetDialog`). Ge en ram ett namn bara när det behövs: för
-   `Bindings.xml`, för `UISpecialFrames` (stäng med Esc) eller för att spelet ska kunna
-   spara dess position.
-5. **Strid.** Skyddade ramar (säkra knappar) kan inte skapas, flyttas, visas eller döljas i
-   strid. Vanliga ramar kan det, men handlingar som att ta på utrustning kan vara spärrade
-   – se `wow-midnight-restrictions`. En vanlig ram med en säker knapp i sig räknas också
-   som skyddad i strid. Lägg därför aldrig en säker knapp på en sida i spelets
-   inställningar eller i ett annat fönster som spelet visar åt addonet – se
+1. **Templates created in Lua.** The game's XML templates sometimes set values
+   (`KeyValues`) before the template's `OnLoad` runs. If the frame is created with
+   `CreateFrame(..., "Template")` from Lua, they cannot be set beforehand. Read the
+   template's `OnLoad` and set what is missing right after `CreateFrame` (see the tabs in
+   `references/tabs.md`).
+2. **Never overwrite the game's functions.** Change a template by setting functions on
+   the own frame (`function frame:OnShow() ... end`) and calling the template's version
+   from the mixin table, e.g. `IconSelectorPopupFrameTemplateMixin.OnShow(self)`.
+3. **Do not use the game's shared boxes.** `StaticPopup_Show`, `HelpTip:Show` and
+   `RegisterGameMenuEscHandler` are shared by the whole game. An addon that puts its text
+   or its function there can infect the game's own code (taint), so that the game blocks
+   e.g. the question when you delete an item, or its own menu. Build own frames from the
+   game's templates, and close windows with Esc through `UISpecialFrames`. The reasons are
+   in the skill `wow-combat-and-taint`.
+4. **Named frames** may only have names starting with the addon's name (e.g.
+   `TidyPackSetDialog`). Give a frame a name only when needed: for `Bindings.xml`, for
+   `UISpecialFrames` (close with Esc) or for the game to save its position.
+5. **Combat.** Protected frames (secure buttons) cannot be created, moved, shown or hidden
+   in combat. Ordinary frames can, but actions such as putting on equipment may be blocked
+   – see `wow-midnight-restrictions`. An ordinary frame with a secure button in it also
+   counts as protected in combat. So never put a secure button on a page in the game's
+   options or in another window that the game shows for the addon – see
    `../wow-combat-and-taint/references/secure-buttons.md`.
-6. **Text** går via `ns.L`. Spelets egna strängar (t.ex. `BACKPACK_TOOLTIP`, `OKAY`,
-   `CANCEL`, `ICON_SELECTION_CLICK`) är redan översatta och kan användas direkt.
-7. **Prova i spelet** med en skärmbild efter varje ändring av utseendet
-   (`../wow-new-addon/references/test-loop.md`). Mallar beter sig ibland annorlunda än koden
-   ser ut, t.ex. den valda flikens text (se `references/tabs.md`).
+6. **Text** goes through `ns.L`. The game's own strings (e.g. `BACKPACK_TOOLTIP`, `OKAY`,
+   `CANCEL`, `ICON_SELECTION_CLICK`) are already translated and can be used directly.
+7. **Try it in the game** with a screenshot after every change of the look
+   (`../wow-new-addon/references/test-loop.md`). Templates sometimes behave differently
+   than the code looks, e.g. the selected tab's text (see `references/tabs.md`).
 
-## Skillnader mellan retail och WoW Forever
+## Differences between retail and WoW Forever
 
-Forever har samma mallar som retail, plus några tillägg:
+Forever has the same templates as retail, plus some additions:
 
-- Flikar med fyrkantiga ikoner (`squareMode` i `TabSystemTemplates`) – bara i Forever.
-- `MenuUtil.CreateRedHighlightButton` och `MenuUtil.CreateSearchEntry` – bara i Forever.
-- Spelets tips (`HelpTip`), hjälpskyltar och nybörjarguide är avstängda med handkontroll i
-  Forever. En introduktion byggs alltid med egna ramar av mallen `HelpTipTemplate`
-  (`references/dialogs.md`), och de visas då också med handkontroll om addonet vill.
+- Tabs with square icons (`squareMode` in `TabSystemTemplates`) – only in Forever.
+- `MenuUtil.CreateRedHighlightButton` and `MenuUtil.CreateSearchEntry` – only in Forever.
+- The game's tips (`HelpTip`), help plates and new-player guide are turned off with a
+  controller in Forever. An introduction is always built with own frames from the template
+  `HelpTipTemplate` (`references/dialogs.md`), and they then also show with a controller
+  if the addon wants.
 
-Ska addonet fungera i båda, kontrollera att en Forever-funktion finns innan den anropas.
+If the addon is to work in both, check that a Forever function exists before it is called.

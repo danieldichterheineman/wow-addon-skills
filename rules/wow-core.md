@@ -1,48 +1,48 @@
 ---
 trigger: glob
 globs: "**/*.lua, **/*.toc"
-description: Kärnregler för att bygga World of Warcraft-addons (Lua, TOC, strid och taint, Midnight, Blizzards policy)
+description: Core rules for building World of Warcraft addons (Lua, TOC, combat and taint, Midnight, Blizzard's policy)
 ---
 
-# wow-addon-skills – kärnregler
+# wow-addon-skills – core rules
 
-Gäller allt arbete med World of Warcraft-addons i det här projektet.
+These apply to all work on World of Warcraft addons in this project.
 
-## Korrekthet
-- Verifiera varje API-funktion, event, eventargument och widgetmetod innan du använder den, enligt skillen `wow-api-lookup`. WoW:s API ändras varje patch och ditt minne är ofta inaktuellt. Gissa aldrig – säg hellre att du inte kunde verifiera.
-- Skriv Lua 5.1: ingen `goto`, inga 5.3-operatorer (`//`, `&`, `|`, `~`, `<<`, `>>`). Använd WoW:s `bit`-bibliotek för bitoperationer och `unpack` i stället för `table.unpack`.
-- Addonmappen och `.toc`-filen ska ha samma namn (`MyAddon/MyAddon.toc`, eller klientvarianter som `MyAddon_Mainline.toc`).
+## Correctness
+- Verify every API function, event, event argument and widget method before you use it, with the skill `wow-api-lookup`. WoW's API changes every patch and your memory is often out of date. Never guess – say that you could not verify instead.
+- Write Lua 5.1: no `goto`, no 5.3 operators (`//`, `&`, `|`, `~`, `<<`, `>>`). Use WoW's `bit` library for bit operations and `unpack` instead of `table.unpack`.
+- The addon folder and the `.toc` file have the same name (`MyAddon/MyAddon.toc`, or client variants such as `MyAddon_Mainline.toc`).
 
-## Struktur
-- Inga nya globala variabler utom SavedVariables, `SLASH_*`, poster i `SlashCmdList`, `BINDING_*`, funktioner som TOC-filen pekar på (t.ex. `## AddonCompartmentFunc`) och namngivna ramar som börjar med addonets namn (t.ex. `MyAddonWindow`). Allt annat ligger i addonets namnrymd: `local addonName, ns = ...`.
-- Skriv aldrig över Blizzards funktioner. Använd `hooksecurefunc` för att reagera på dem.
-- Allt addonet visar ska ha en plats även när det inte känns igen: en okänd typ, grupp eller ett okänt värde hamnar i en reservgrupp och får aldrig bli osynligt. Fråga spelet efter listor (typer, klasser, flikar) i stället för att skriva av dem, och ha en reserv när frågan inte ger svar.
-- SavedVariables finns först när `ADDON_LOADED` kommer för det egna addonet. Fyll på standardvärden där, utan att skriva över sparad data.
-- Varje ny fil ska in i `.toc`-filen, i rätt ordning.
+## Structure
+- No new global variables except SavedVariables, `SLASH_*`, entries in `SlashCmdList`, `BINDING_*`, functions the TOC file points to (e.g. `## AddonCompartmentFunc`) and named frames that start with the addon's name (e.g. `MyAddonWindow`). Everything else lives in the addon's namespace: `local addonName, ns = ...`.
+- Never overwrite Blizzard's functions. Use `hooksecurefunc` to react to them.
+- Everything the addon shows has a place even when it is not recognized: an unknown type, group or value goes to a fallback group and must never become invisible. Ask the game for lists (types, classes, tabs) instead of copying them, and have a fallback when the question gives no answer.
+- SavedVariables exist only once `ADDON_LOADED` arrives for the addon itself. Fill in defaults there, without overwriting saved data.
+- Every new file goes into the `.toc` file, in the right order.
 
-## Strid, taint och Midnight
-- Anropa inte skyddade funktioner och ändra inte säkra ramar (visa, dölj, flytta, ändra storlek, sätta attribut) medan `InCombatLockdown()` är sant. Skjut upp ändringen till `PLAYER_REGEN_ENABLED`.
-- Gör inte spelets egna delar till addonets (taint): öppna aldrig spelets väskor eller andra fönster med skyddade knappar från addonets kod, använd inte spelets delade rutor (`StaticPopup`, `HelpTip:Show`, `RegisterGameMenuEscHandler`), och skriv inga fält eller värden i spelets ramar och tabeller. Läs skillen `wow-combat-and-taint` innan addonet rör ett av spelets fönster, använder en säker knapp eller visar saker ur väskor och bank.
-- Räkna, jämför eller testa aldrig secret values – visa dem bara. Stridsloggen (`COMBAT_LOG_EVENT_UNFILTERED`) är spärrad, och chatt och addonmeddelanden begränsas i instanser och strid. Detaljer i skillen `wow-midnight-restrictions`.
-- Försök aldrig kringgå Blizzards addon-restriktioner. Föreslå ett tillåtet alternativ, eller säg att det inte går.
+## Combat, taint and Midnight
+- Do not call protected functions or change secure frames (show, hide, move, resize, set attributes) while `InCombatLockdown()` is true. Defer the change to `PLAYER_REGEN_ENABLED`.
+- Do not make the game's own parts the addon's (taint): never open the game's bags or other windows with protected buttons from the addon's code, do not use the game's shared boxes (`StaticPopup`, `HelpTip:Show`, `RegisterGameMenuEscHandler`), and write no fields or values into the game's frames and tables. Read the skill `wow-combat-and-taint` before the addon touches one of the game's windows, uses a secure button or shows items from bags and bank.
+- Never calculate with, compare or test secret values – only display them. The combat log (`COMBAT_LOG_EVENT_UNFILTERED`) is blocked, and chat and addon messages are restricted in instances and combat. Details in the skill `wow-midnight-restrictions`.
+- Never try to get around Blizzard's addon restrictions. Suggest an allowed alternative, or say that it cannot be done.
 
-## Blizzards policy
-- Addons ska vara gratis och ha läsbar kod: inga betalfunktioner, ingen dold eller obfuskerad kod.
-- Ingen reklam och inga donationsförfrågningar i spelet. Inga automatiska meddelanden till andra spelare och inget som belastar servrarna.
-- Inget som spelar åt spelaren. Detaljer i `wow-new-addon/references/blizzard-policy.md`.
+## Blizzard's policy
+- Addons are free and have readable code: no paid features, no hidden or obfuscated code.
+- No advertising and no requests for donations in the game. No automatic messages to other players and nothing that puts load on the servers.
+- Nothing that plays for the player. Details in `wow-new-addon/references/blizzard-policy.md`.
 
-## Klient
-- Målklient är retail om inget annat står i projektets AGENTS.md.
-- Interface-numret hämtas från klienten (`/dump select(4, GetBuildInfo())` i spelet), från installationens `.build.info` eller från sidan "TOC format" på warcraft.wiki.gg. Skriv i AGENTS.md var det kom ifrån. Hitta aldrig på det.
+## Client
+- The target client is retail unless the project's AGENTS.md says otherwise.
+- The Interface number comes from the client (`/dump select(4, GetBuildInfo())` in the game), from the installation's `.build.info` or from the page "TOC format" on warcraft.wiki.gg. Write in AGENTS.md where it came from. Never make it up.
 
-## Stil
-- Engelska identifierare. Kommentarer, commit-meddelanden och dokument i ett repo som är eller ska bli publikt (GitHub, CurseForge) skrivs på engelska; i ett privat projekt på svenska. Blanda inte språk i samma fil. Förklaringar till användaren ges alltid på svenska. Text som visas i spelet går via `ns.L`.
-- Små, tydliga filer med ett ansvar var.
+## Style
+- English identifiers. Comments, commit messages and documents in a repository that is or will become public (GitHub, CurseForge) are written in English; in a private project they may be in the user's language. Do not mix languages in one file. Explanations to the user are given in the user's language. Text shown in the game goes through `ns.L`.
+- Small, clear files with one responsibility each.
 
-## Arbetssätt
-- Ett nytt addon: följ skillen `wow-new-addon` – intervju och godkänt designförslag före kod.
-- Ändringar, fel och nya patchar i ett befintligt addon: följ skillen `wow-maintain`. Spelarnas sparade inställningar får aldrig gå förlorade – migrera när sparad data ändrar form.
-- Efter en uppdatering av spelet: kör `check-game.mjs --fetch` (skillen `wow-check`). Den jämför spelets källkod med addonets sparade läge i `.wow-check/` och visar bara det som ändrats. Bygger addonet på hur en av spelets funktioner beter sig, lägg funktionen i `.wow-check/watch.txt` med en rad om varför.
-- Efter en större ändring: kör skillen `wow-check`, be sedan användaren köra `/reload` i spelet och vänta på bekräftelse innan du drar slutsatser om resultatet.
-- Publicering: följ skillen `wow-release`. Skapa aldrig konton och hantera aldrig nycklar åt användaren, och fråga alltid innan något laddas upp eller en versionstagg pushas.
-- Förklara varje ändring kort och pedagogiskt: vad du gjorde, varför, och vilket WoW-koncept det bygger på. Användaren programmerar inte själv och vill förstå.
+## Way of working
+- A new addon: follow the skill `wow-new-addon` – interview and an approved design proposal before code.
+- Changes, bugs and new patches in an existing addon: follow the skill `wow-maintain`. The players' saved settings must never be lost – migrate when saved data changes shape.
+- After a game update: run `check-game.mjs --fetch` (skill `wow-check`). It compares the game's source code with the addon's saved state in `.wow-check/` and shows only what changed. If the addon relies on how one of the game's functions behaves, add the function to `.wow-check/watch.txt` with a line about why.
+- After a larger change: run the skill `wow-check`, then ask the user to `/reload` in the game and wait for confirmation before drawing conclusions about the result.
+- Publishing: follow the skill `wow-release`. Never create accounts or handle keys for the user, and always ask before anything is uploaded or a version tag is pushed.
+- If the user does not seem to program, explain each change briefly and plainly: what you did, why, and which WoW concept it builds on.

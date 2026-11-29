@@ -1,105 +1,105 @@
 ---
 name: wow-addon-anatomy
 description: >-
-  Grundkunskap om hur ett World of Warcraft-addon är uppbyggt och laddas: mapp och
-  TOC-fil, laddordning, events som ADDON_LOADED och PLAYER_LOGIN, SavedVariables,
-  addonets namnrymd, Lua 5.1-miljön, taint och strid samt Midnight-restriktionerna
-  i korthet. Använd den här skillen när du skapar, ändrar, förklarar eller felsöker
-  ett WoW-addon, när någon frågar hur addons fungerar, eller när en .toc- eller
-  .lua-fil för WoW ska skrivas – även vid små ändringar.
+  Basic knowledge of how a World of Warcraft addon is put together and loaded: folder and
+  TOC file, load order, events such as ADDON_LOADED and PLAYER_LOGIN, SavedVariables, the
+  addon's namespace, the Lua 5.1 environment, taint and combat, and the Midnight
+  restrictions in brief. Use this skill when you create, change, explain or debug a WoW
+  addon, when someone asks how addons work, or when a .toc or .lua file for WoW is to be
+  written – even for small changes.
 ---
 
-# Så fungerar ett WoW-addon
+# How a WoW addon works
 
-## Byggstenarna
+## The building blocks
 
-Ett addon är en mapp i `World of Warcraft/_retail_/Interface/AddOns/`:
+An addon is a folder in `World of Warcraft/_retail_/Interface/AddOns/`:
 
 ```
 MyAddon/
-├── MyAddon.toc   # manifest: metadata och vilka filer som laddas, i ordning
-├── Core.lua      # logik
-└── UI.xml        # valfritt: gränssnitt i XML (kan också byggas i Lua)
+├── MyAddon.toc   # manifest: metadata and which files are loaded, in order
+├── Core.lua      # logic
+└── UI.xml        # optional: interface in XML (can also be built in Lua)
 ```
 
-Mappens och `.toc`-filens namn måste vara identiska. Inget kompileras – spelet läser
-filerna vid inloggning eller `/reload`. Läs `references/toc.md` när du skriver eller
-ändrar en `.toc`-fil.
+The folder's and the `.toc` file's names must be identical. Nothing is compiled – the
+game reads the files at login or `/reload`. Read `references/toc.md` when you write or
+change a `.toc` file.
 
-## Livscykeln
+## The life cycle
 
-1. Spelet läser `.toc`-filen och kör filerna uppifrån och ned, i listad ordning.
-   Kod på filnivå körs direkt, men SavedVariables och spelardata är inte redo än.
-2. `ADDON_LOADED` (argument: addonets namn). När namnet är ditt eget addons är
-   SavedVariables inlästa. Initiera databasen här.
-3. `PLAYER_LOGIN`. Alla addons är laddade och spelaren är inloggad. Bra ställe för
-   uppstart som behöver spelardata.
-4. `PLAYER_ENTERING_WORLD`. Kommer efter varje laddningsskärm: inloggning,
-   `/reload` och instanser.
-5. Vid utloggning, `/reload` eller frånkoppling skriver spelet SavedVariables till
-   disk. Inget sparas däremellan, så en krasch tappar ändringar sedan förra gången.
+1. The game reads the `.toc` file and runs the files top to bottom, in the listed order.
+   File-level code runs at once, but SavedVariables and player data are not ready yet.
+2. `ADDON_LOADED` (argument: the addon's name). When the name is your own addon's, the
+   SavedVariables are loaded. Initialize the database here.
+3. `PLAYER_LOGIN`. All addons are loaded and the player is logged in. A good place for
+   start-up that needs player data.
+4. `PLAYER_ENTERING_WORLD`. Comes after every loading screen: login, `/reload` and
+   instances.
+5. On logout, `/reload` or disconnect the game writes the SavedVariables to disk. Nothing
+   is saved in between, so a crash loses changes since the last time.
 
-## Namnrymd och globaler
+## Namespace and globals
 
-Varje fil får `local addonName, ns = ...` av spelet. `ns` är en privat tabell som alla
-addonets filer delar – använd den för att dela funktioner och data mellan filer.
+Every file gets `local addonName, ns = ...` from the game. `ns` is a private table that
+all of the addon's files share – use it to share functions and data between files.
 
-Globala variabler delas med alla andra addons och med Blizzards egen kod. En krock kan
-förstöra andra addons eller sprida taint (se nedan). Det som måste vara globalt är
-SavedVariables, `SLASH_*` och posterna i `SlashCmdList`.
+Global variables are shared with all other addons and with Blizzard's own code. A clash
+can break other addons or spread taint (see below). What must be global is SavedVariables,
+`SLASH_*` and the entries in `SlashCmdList`.
 
 ## Events
 
-Ett addon reagerar på events via en ram:
+An addon reacts to events through a frame:
 
 ```lua
 local eventFrame = CreateFrame("Frame")
 eventFrame:RegisterEvent("PLAYER_LOGIN")
 eventFrame:SetScript("OnEvent", function(self, event, ...)
-    -- ... är eventets argument, i den ordning spelet skickar dem
+    -- ... are the event's arguments, in the order the game sends them
 end)
 ```
 
-Verifiera alltid eventets namn och argument med skillen `wow-api-lookup` innan du
-skriver en handler.
+Always verify the event's name and arguments with the skill `wow-api-lookup` before you
+write a handler.
 
-## Lua-miljön
+## The Lua environment
 
-- Lua 5.1 i en sandlåda: ingen filåtkomst, inga nätverksanrop och inga externa
-  bibliotek utöver dem addonet själv tar med.
-- WoW-hjälpfunktioner finns globalt, t.ex. `wipe`, `strsplit`, `strtrim`, `tinsert`
-  och `tremove`.
-- Data kan i praktiken bara lämna spelet via SavedVariables.
+- Lua 5.1 in a sandbox: no file access, no network calls and no external libraries
+  besides those the addon brings itself.
+- WoW helper functions are global, e.g. `wipe`, `strsplit`, `strtrim`, `tinsert` and
+  `tremove`.
+- In practice data can only leave the game through SavedVariables.
 
-## Säker kod, taint och strid
+## Secure code, taint and combat
 
-Blizzards egen kod är "säker". Addonkod är "osäker", och det som addonkod har rört blir
-"tainted". Vissa funktioner (skyddade) och vissa ramar (säkra, t.ex. aktionsknappar och
-enhetsramar) får osäker kod inte röra i strid. Bryter koden mot det blockeras handlingen,
-och spelet visar ett fel om att ett addon försökte göra något otillåtet.
+Blizzard's own code is "secure". Addon code is "insecure", and whatever addon code has
+touched becomes "tainted". Some functions (protected) and some frames (secure, e.g. action
+buttons and unit frames) may not be touched by insecure code in combat. If the code breaks
+that, the action is blocked, and the game shows an error that an addon tried to do
+something it may not.
 
-- Kontrollera `InCombatLockdown()` innan du visar, döljer, flyttar eller ändrar storlek
-  på säkra ramar. Lägg ändringen i kö och utför den vid `PLAYER_REGEN_ENABLED`.
-- Reagera på Blizzards funktioner med `hooksecurefunc` i stället för att skriva över dem.
+- Check `InCombatLockdown()` before you show, hide, move or resize secure frames. Queue the
+  change and carry it out at `PLAYER_REGEN_ENABLED`.
+- React to Blizzard's functions with `hooksecurefunc` instead of overwriting them.
 
-## Midnight i korthet
+## Midnight in brief
 
-Sedan Midnight (12.0) begränsar Blizzard medvetet vad addons kan göra i strid. Vissa
-API:er returnerar "secret values": värden som kan visas med vissa widgetmetoder men inte
-räknas på, jämföras eller användas för beslut. Stridsloggen är spärrad, och chatt och
-addonmeddelanden begränsas i instanser. Gränssnitt, väskor, samlingar och bekvämlighet
-utanför strid fungerar fortfarande bra. Det som automatiserar beslut i strid stoppas
-avsiktligt.
+Since Midnight (12.0) Blizzard deliberately limits what addons can do in combat. Some APIs
+return "secret values": values that can be shown with certain widget methods but not
+calculated with, compared or used for decisions. The combat log is blocked, and chat and
+addon messages are restricted in instances. Interface, bags, collections and convenience
+outside combat still work well. What automates decisions in combat is stopped on purpose.
 
-Läs skillen `wow-midnight-restrictions` så fort en funktion rör strid, instanser, chatt
-eller kommunikation mellan spelare. Restriktionerna ändras i varje patch, så kontrollera
-dem också per API med `wow-api-lookup`.
+Read the skill `wow-midnight-restrictions` as soon as a feature touches combat,
+instances, chat or communication between players. The restrictions change every patch, so
+also check them per API with `wow-api-lookup`.
 
-## Vanliga fallgropar
+## Common pitfalls
 
-- SavedVariables används innan `ADDON_LOADED` för det egna addonet → värdet är `nil`.
-- En ny fil läggs inte till i `.toc`-filen → den laddas aldrig, utan felmeddelande.
-- Fel Interface-nummer → addonet markeras som inaktuellt och laddas inte, om inte
-  "Load out of date AddOns" är ikryssat.
-- `local` glöms bort → en oavsiktlig global variabel.
-- Mappen byter namn men inte `.toc`-filen → addonet syns inte i listan.
+- SavedVariables are used before `ADDON_LOADED` for the addon itself → the value is `nil`.
+- A new file is not added to the `.toc` file → it is never loaded, with no error message.
+- Wrong Interface number → the addon is marked out of date and is not loaded, unless
+  "Load out of date AddOns" is ticked.
+- `local` is forgotten → an accidental global variable.
+- The folder is renamed but not the `.toc` file → the addon does not show in the list.

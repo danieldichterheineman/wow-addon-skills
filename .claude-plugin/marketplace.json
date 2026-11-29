@@ -1,6 +1,6 @@
 {
   "name": "wow-addon-skills",
-  "description": "Regler och skills för AI-agenter som bygger World of Warcraft-addons.",
+  "description": "Rules and skills for building World of Warcraft addons with AI agents.",
   "owner": {
     "name": "Daniel Dichter Heineman"
   },
@@ -8,7 +8,7 @@
     {
       "name": "wow-addon-skills",
       "source": "./",
-      "description": "Regler och skills för att bygga World of Warcraft-addons med AI-agenter."
+      "description": "Rules and skills for building World of Warcraft addons with AI agents."
     }
   ]
 }
