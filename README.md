@@ -38,7 +38,7 @@ in my bags"*. The skill `wow-new-addon` takes over:
 More than addons: the skill `wow-web-api` builds things outside the game with Blizzard's
 Web API, e.g. a Discord bot that shows characters, Mythic+ ratings or the WoW Token price.
 
-## Contents (v0.18.1)
+## Contents (v0.18.2)
 
 | Part | Path | What it does |
 |---|---|---|

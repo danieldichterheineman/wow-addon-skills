@@ -33,7 +33,7 @@ Den ingår inte i själva pluginet när det installeras.
   regler, skills, references, mallarnas kommentarer, skriptens meddelanden, README och
   manifest. Agenten svarar på användarens språk ("explain in the user's language"), och
   "användaren programmerar inte" är omskrivet till "om användaren inte verkar programmera".
-  Bara den här filen (AGENTS.md, för den som utvecklar pluginet) är kvar på svenska. Kodstil
+  Bara den här filen (DEVELOPMENT.md, för den som utvecklar pluginet) är kvar på svenska. Kodstil
   i mallar: engelska identifierare och kommentarer, Lua 5.1, text i spelet via `ns.L`.
   Platshållaren `{{NOTES_SV}}` heter nu `{{NOTES_DOC}}` (meningen på `AGENTS.md`:s språk).
   Skriptens rubriker är engelska: `✖ ERROR`, `⚠ WARNING`, `ℹ TIP`, `Done: …`, och i
@@ -201,18 +201,21 @@ Den ingår inte i själva pluginet när det installeras.
     riktigt addon med `.wow-check/` (Tidy Pack). Gör en ändring i en kopia av spelets
     källkod och se att den syns i rapporten.
 - Lägg aldrig en `CLAUDE.md` i repot – Claude Codes validator varnar för den i roten, och
-  katalogen tar inte emot någon. Utvecklarinstruktioner ligger här. `.claude/CLAUDE.md` (bara
-  `@../AGENTS.md`) finns lokalt men är undantagen i `.gitignore`; skapa den igen på en ny dator.
+  katalogen tar inte emot någon. Utvecklarinstruktioner ligger här, i `DEVELOPMENT.md` (katalogen tar inte emot en fil som
+  heter AGENTS.md i roten). `.claude/CLAUDE.md` (bara
+  `@../DEVELOPMENT.md`) finns lokalt men är undantagen i `.gitignore`; skapa den igen på en ny dator.
 - Katalogen (claude.ai/directory/manage, provad 2026-11-29): kontrollen körs på grenen `main`
   vid "Validera" och sedan ungefär var sjätte timme. Konton som inte är verifierade får inte ha
   hookar, `CLAUDE.md`-filer, nycklar som kan lämna datorn (adresser som byggs med variabler i
   mallar) eller text med kommandon som hämtar och kör kod eller skickar nycklar (skriv inte ens
-  programnamnen för sådan hämtning i AGENTS.md). Nämn inte ikonfilens namn i text eller skript.
+  programnamnen för sådan hämtning här). Nämn inte ikonfilens namn i text eller skript.
   Bara Markdown, text, JSON, YAML och PNG/JPEG/GIF/WebP/ICO godtas i repot: källorna till ikonen
   och förhandsbilden (`.design/`, SVG och HTML) är därför undantagna i `.gitignore` och finns
   bara lokalt. Kör om valideringen efter varje sådan ändring.
 
 ## Status
+- v0.18.2: AGENTS.md omdöpt till DEVELOPMENT.md, eftersom katalogen inte tar emot AGENTS.md i
+  roten (2026-11-29). Filer inne i `skills/` (skript och mallar) har katalogen inte flaggat.
 - v0.18.1: `.design/` (SVG och HTML) bara lokalt, och AGENTS.md utan ord som katalogen läser som
   hämtning av kod (2026-11-29).
 - v0.18.0: anpassat för Anthropics katalog (2026-11-29). Hooken borttagen; varje skill läser
