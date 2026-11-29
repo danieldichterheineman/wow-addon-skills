@@ -310,7 +310,11 @@ Den ingår inte i själva pluginet när det installeras.
   Validerat med `claude plugin validate --strict` (bara varning om saknad ikon).
 - Pushat till `danieldichterheineman/wow-addon-skills` (privat, gren `main`).
   Beskrivningen och README:s installationsrader är rättade.
-- Installerat via Claude-appen (Inställningar → Plugin → Lägg till), scope user.
+- Installerat för alla projekt (scope user). Appen hämtar inte nya versioner själv: kör
+  `claude plugin marketplace update wow-addon-skills` (med appens nya CLI) och installera om, eller
+  använd Uppdatera på pluginets sida. 2026-11-29 stod appen kvar på 0.13.1 från 15 nov. tills
+  marknadsplatsens kopia uppdaterades; sedan installerades 0.16.0 med
+  `claude plugin install wow-addon-skills@wow-addon-skills --scope user`.
   Hooken skickar reglerna bara när projektet har en `.toc`-fil. Lägg inte till
   marknadsplatsen med `claude plugin` i terminalen samtidigt – namnen krockar.
 
