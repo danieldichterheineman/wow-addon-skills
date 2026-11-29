@@ -1,12 +1,12 @@
-# Tredjepartskod
+# Third-party code
 
-| Fil | Källa | Version | Licens |
+| File | Source | Version | License |
 |---|---|---|---|
-| `luaparse.cjs` | npm-paketet [luaparse](https://github.com/fstirlitz/luaparse) (`luaparse.js`, omdöpt till `.cjs` så att Node alltid läser den som CommonJS) | 0.3.1 | MIT – se `luaparse-LICENSE.txt` |
+| `luaparse.cjs` | the npm package [luaparse](https://github.com/fstirlitz/luaparse) (`luaparse.js`, renamed to `.cjs` so that Node always reads it as CommonJS) | 0.3.1 | MIT – see `luaparse-LICENSE.txt` |
 
-Filen är oförändrad. npm-paketet `luaparse-0.3.1.tgz` hade kontrollsumman
+The file is unchanged. The npm package `luaparse-0.3.1.tgz` had the checksum
 `sha512-b21h2bFEbtGXmVqguHogbyrMAA0wOHyp9u/rx+w6Yc9pW1t9YjhGUsp87lYcp7pFRqSWN/PhFkrdIqKEUzRjjQ==`
-(samma som npm-registret anger) när den hämtades 2026-11-07.
+(the same as the npm registry states) when it was fetched 2026-11-07.
 
-`check-addon.mjs` använder den för att läsa Lua 5.1-kod utan att köra den: för
-syntaxkontrollen och för att hitta globala variabler exakt.
+`check-addon.mjs`, `check-game.mjs`, `check-locales.mjs` and `find-unused.mjs` use it to read
+Lua 5.1 code without running it: for the syntax check and to find global variables exactly.

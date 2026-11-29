@@ -28,12 +28,18 @@ Den ingår inte i själva pluginet när det installeras.
   - Håll reglerna korta (ungefär en sida). Detaljer hör hemma i skills.
 - Skills: kort SKILL.md, fördjupning i `references/`, mallar i `assets/`.
   Beskrivningar skrivs så att de hellre aktiveras för ofta än för sällan.
-- Kodstil i mallar: engelska identifierare, svenska kommentarer, Lua 5.1. Text i spelet
-  går via `ns.L` (engelska som standard – WoW finns inte på svenska). I ett addon som är
-  eller ska bli publikt skrivs kommentarer, dokument och commit-meddelanden på engelska
-  (regeln i `rules/wow-core.md`, beslut 2026-11-14); `wow-new-addon` översätter mallarnas
-  kommentarer då. Pluginets egna texter är på svenska, eftersom repot är privat och
-  användaren läser dem.
+- Språk (beslut 2026-11-29, inför Anthropics katalog): allt i pluginet är på engelska –
+  regler, skills, references, mallarnas kommentarer, skriptens meddelanden, README och
+  manifest. Agenten svarar på användarens språk ("explain in the user's language"), och
+  "användaren programmerar inte" är omskrivet till "om användaren inte verkar programmera".
+  Bara den här filen (AGENTS.md, för den som utvecklar pluginet) är kvar på svenska. Kodstil
+  i mallar: engelska identifierare och kommentarer, Lua 5.1, text i spelet via `ns.L`.
+  Platshållaren `{{NOTES_SV}}` heter nu `{{NOTES_DOC}}` (meningen på `AGENTS.md`:s språk).
+  Skriptens rubriker är engelska: `✖ ERROR`, `⚠ WARNING`, `ℹ TIP`, `Done: …`, och i
+  `check-game.mjs` `✖ MISSING IN THE GAME'S CODE`, `⚠ CHANGED IN THE GAME`, `ℹ ONLY IN THE
+  GAME'S OWN CALLS` m.fl. Markeringarna i `wow-combat-and-taint` heter `[game]` och `[source]`.
+  `check-game.mjs` byter det gamla delnamnet "(utanför funktionerna)" i sparade lägen mot
+  "(outside the functions)" när filen läses, så att äldre `.wow-check/` fungerar.
 - `wow-new-addon` arbetar i ordningen: läs reglerna → intervju (högst tre rundor, alltid
   ett rekommenderat svar) → klassa funktioner ✅/⚠️/⛔ → godkänt designförslag → bygge
   → `wow-check` → överlämning och test. Skillen läser `rules/wow-core.md` själv, eftersom
@@ -198,6 +204,13 @@ Den ingår inte i själva pluginet när det installeras.
   Utvecklarinstruktioner ligger här, och `.claude/CLAUDE.md` importerar den här filen.
 
 ## Status
+- v0.17.0: hela pluginet översatt till engelska inför Anthropics katalog (2026-11-29). Provat:
+  `claude plugin validate --strict`, testaddon från mallarna (`check-addon` med och utan
+  `--release`: 0 fel, 0 varningar; `package-addon`, `find-unused`, `check-game` mot retail och
+  Forever), Tidy Pack (`check-addon --release`, `check-locales`, `check-game` med det sparade
+  läget: samma resultat som före översättningen) och hooken (`inject-rules.mjs`). Inte gjort:
+  en konstgjord ändring i en kopia av spelets källkod (skriptets logik är oförändrad, bara
+  texterna och läsningen av det gamla delnamnet).
 - v0.16.1: förberett för Anthropics katalog (claude.ai/directory/manage, 2026-11-29): ikonen
   gjord till 512 × 512 (181 kB; katalogen håller filer över 256 KiB) och `icon` i
   `.claude-plugin/plugin.json`. Kraven enligt Claudes dokumentation: betalt konto, GitHub kopplat,
@@ -313,7 +326,8 @@ Den ingår inte i själva pluginet när det installeras.
   och `wow-check`, uppdaterade regler och TOC-referens. Fakta gäller 12.1.5.
 - v0.1.1: kärnregler + `wow-addon-anatomy`, `wow-api-lookup`, `wow-new-addon`.
   Validerat med `claude plugin validate --strict` (bara varning om saknad ikon).
-- Pushat till `danieldichterheineman/wow-addon-skills` (privat, gren `main`).
+- Pushat till `danieldichterheineman/wow-addon-skills` (privat, gren `main`). Inför
+  katalogen: repot ska bli publikt, och användaren skickar in på claude.ai/directory/manage.
   Beskrivningen och README:s installationsrader är rättade.
 - Installerat för alla projekt (scope user). Appen hämtar inte nya versioner själv: kör
   `claude plugin marketplace update wow-addon-skills` (med appens nya CLI) och installera om, eller

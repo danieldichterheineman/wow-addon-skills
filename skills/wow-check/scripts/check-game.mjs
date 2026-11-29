@@ -1,31 +1,33 @@
 #!/usr/bin/env node
-// Kontrollerar ett addon mot spelets egen gränssnittskod (GitHub-repot Gethe/wow-ui-source),
-// och berättar efter en patch vad som har ändrats i just det som addonet bygger på.
+// Checks an addon against the game's own interface code (the GitHub repository
+// Gethe/wow-ui-source), and after a patch tells what has changed in exactly what the addon
+// relies on.
 //
-// Skriptet gör tre saker:
-//   1. Finns allt? Varje funktion, event, mall, ram, enum och typsnitt som addonet använder
-//      letas upp i de filer som spelversionen faktiskt laddar (TOC-filernas villkor följs).
-//      En metod som Blizzards dokumentation inte tar upp räknas som befintlig om spelets egen
-//      kod anropar den (x:Namn(...)), och visas då på en egen rad.
-//   2. Vad har ändrats? Varje sak får ett fingeravtryck (en kontrollsumma av dess kod eller
-//      dokumentation). Fingeravtrycken sparas i addonets mapp, i .wow-check/game-baseline.json.
-//      Nästa gång jämförs de, och skriptet visar bara det som är nytt, borta eller ändrat.
-//   3. Bevakning. .wow-check/watch.txt listar funktioner, filer och mappar i spelets kod som
-//      addonet bygger på utan att anropa dem (t.ex. en funktion vars beteende en egen knapp
-//      förlitar sig på). De får också fingeravtryck, och ändringar visas rad för rad.
+// The script does three things:
+//   1. Does everything exist? Every function, event, template, frame, enum and font the addon
+//      uses is looked up in the files the game version actually loads (the TOC files'
+//      conditions are followed). A method Blizzard's documentation does not cover counts as
+//      existing if the game's own code calls it (x:Name(...)), and is then shown on its own line.
+//   2. What has changed? Every item gets a fingerprint (a checksum of its code or
+//      documentation). The fingerprints are saved in the addon's folder, in
+//      .wow-check/game-baseline.json. Next time they are compared, and the script shows only
+//      what is new, gone or changed.
+//   3. Watching. .wow-check/watch.txt lists functions, files and folders in the game's code
+//      that the addon relies on without calling them (e.g. a function whose behaviour an own
+//      button relies on). They get fingerprints too, and changes are shown line by line.
 //
-// Användning:
-//   node check-game.mjs <addonmapp> [--fetch] [--source <mapp>] [--save] [--list] [--full]
-//                                   [--game forever|retail]
-//   --fetch    hämtar (eller uppdaterar) spelets källkod med git. Kräver nätverk.
-//   --source   mappen med wow-ui-source. Utan flaggan används en mapp i hemmappens .cache.
-//   --save     sparar fingeravtrycken som nytt läge, när ändringarna är genomgångna.
-//   --list     skriver ut allt addonet använder och var i spelets kod det finns.
-//   --full     visar hela skillnaden för varje ändrad sak (annars högst 40 rader).
-// Slutkod 0 = allt finns, 1 = något saknas, 2 = kontrollen gick inte att göra.
+// Usage:
+//   node check-game.mjs <addon folder> [--fetch] [--source <folder>] [--save] [--list] [--full]
+//                                      [--game forever|retail]
+//   --fetch    fetches (or updates) the game's source code with git. Needs a network.
+//   --source   the folder with wow-ui-source. Without the flag a folder in the home folder's .cache is used.
+//   --save     saves the fingerprints as the new state, once the changes have been gone through.
+//   --list     prints everything the addon uses and where in the game's code it is.
+//   --full     shows the whole difference for every changed item (otherwise at most 40 lines).
+// Exit code 0 = everything exists, 1 = something is missing, 2 = the check could not be done.
 //
-// Skriptet läser kod utan att köra den. Det ser att något finns och om det har ändrats, men
-// inte om addonet fungerar: det avgörs i spelet.
+// The script reads code without running it. It sees that something exists and whether it has
+// changed, but not whether the addon works: that is decided in the game.
 
 import { readFileSync, readdirSync, statSync, existsSync, writeFileSync, mkdirSync } from "node:fs";
 import { join, basename, dirname, relative, resolve, sep, normalize } from "node:path";
@@ -42,9 +44,9 @@ const WATCH_FILE = join(".wow-check", "watch.txt");
 const DOCS_FOLDER = "Blizzard_APIDocumentationGenerated";
 const MAX_DIFF_LINES = 40;
 
-// Spelversionerna skriptet kan. "types" är namnen i TOC-filernas villkor
-// ([AllowLoadGameType ...]): spelets eget namn och familjens. "suffixes" är de TOC-filer
-// (Namn_<Suffix>.toc) som spelversionen läser, den mest specifika först.
+// The game versions the script knows. "types" are the names in the TOC files' conditions
+// ([AllowLoadGameType ...]): the game's own name and the family's. "suffixes" are the TOC files
+// (Name_<Suffix>.toc) the game version reads, the most specific first.
 const GAMES = {
   forever: {
     label: "WoW Forever", branch: "forever", types: ["camelot", "mainline"],
@@ -57,7 +59,7 @@ const GAMES = {
 };
 
 // ---------------------------------------------------------------------------
-// Små hjälpfunktioner
+// Small helper functions
 // ---------------------------------------------------------------------------
 
 const args = process.argv.slice(2);
@@ -77,7 +79,7 @@ function fail(message) {
 const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const toSlash = (path) => path.split(sep).join("/");
 
-// Kontrollsumma av en text. Radslut och blanksteg i slutet av rader räknas inte.
+// A checksum of a text. Line endings and spaces at the end of lines do not count.
 function hashText(text) {
   const normalized = text.replace(/\r\n?/g, "\n").replace(/[ \t]+$/gm, "");
   return createHash("sha1").update(normalized).digest("hex").slice(0, 12);
@@ -108,9 +110,9 @@ function tryGit(folder, ...gitArgs) {
   }
 }
 
-// Läser Lua med tolkaren. Blizzards kod skriver ofta "break;", som tolkaren inte godtar
-// trots att spelet gör det. Semikolonet byts mot ett blanksteg, så att alla lägen i texten
-// står kvar.
+// Reads Lua with the parser. Blizzard's code often writes "break;", which the parser does not
+// accept although the game does. The semicolon is replaced with a space, so that all positions
+// in the text stay.
 function parseLua(text) {
   const source = text.charCodeAt(0) === 0xfeff ? " " + text.slice(1) : text;
   return luaparse.parse(source.replace(/\bbreak;/g, "break "), {
@@ -118,7 +120,7 @@ function parseLua(text) {
   });
 }
 
-// Går igenom alla noder i tolkarens träd.
+// Walks all nodes in the parser's tree.
 function walk(node, visit, parent = null) {
   if (Array.isArray(node)) {
     for (const child of node) walk(child, visit, parent);
@@ -133,7 +135,7 @@ function walk(node, visit, parent = null) {
   }
 }
 
-// Namnet på en kedja som A.B:C, eller null. "isLocal" säger om kedjan börjar i en lokal variabel.
+// The name of a chain such as A.B:C, or null. "isLocal" says whether the chain starts in a local variable.
 function chainOf(node) {
   if (!node) return null;
   if (node.type === "Identifier") return { parts: [node.name], isLocal: node.isLocal !== false };
@@ -159,13 +161,13 @@ function stringValue(node) {
 }
 
 // ---------------------------------------------------------------------------
-// 1. Addonet: spelversion, egna namn och allt det använder av spelet
+// 1. The addon: game version, own names and everything it uses of the game
 // ---------------------------------------------------------------------------
 
 const LUA_GLOBALS = new Set(("_G _VERSION assert collectgarbage date error getfenv getmetatable ipairs load loadstring " +
   "next pairs pcall print rawequal rawget rawset select setfenv setmetatable tonumber tostring type unpack xpcall " +
   "string table math coroutine bit os debug time difftime " +
-  // WoW:s kortnamn för Lua-bibliotekens funktioner.
+  // WoW's short names for the Lua libraries' functions.
   "strsplit strsplittable strjoin strtrim strmatch strfind strsub strlen strlower strupper strrep strbyte strchar " +
   "strrev strconcat strlenutf8 strcmputf8i format gsub gmatch tinsert tremove tContains wipe sort floor ceil min max " +
   "abs random mod sqrt tostringall debugstack debugprofilestop geterrorhandler seterrorhandler securecall " +
@@ -192,7 +194,7 @@ function readAddon(addonFolder) {
   const addon = {
     name: addonName,
     folder: addonFolder,
-    interfaces: new Map(), // spelversion → Set(Interface-nummer)
+    interfaces: new Map(), // game version → Set(Interface number)
     ownGlobals: new Set(["SlashCmdList"]),
     ownMethods: new Set(),
     refs: {
@@ -206,7 +208,7 @@ function readAddon(addonFolder) {
     map.get(key).uses.push(where);
   };
 
-  // TOC-filerna: spelversion, sparade variabler och funktioner som TOC-filen pekar på.
+  // The TOC files: game version, saved variables and functions the TOC file points to.
   for (const tocPath of files.filter((file) => dirname(file) === addonFolder && /\.toc$/i.test(file))) {
     const suffix = basename(tocPath).slice(addonName.length + 1).replace(/\.toc$/i, "").toLowerCase();
     for (const line of readFileSync(tocPath, "utf8").split(/\r?\n/)) {
@@ -227,7 +229,7 @@ function readAddon(addonFolder) {
     }
   }
 
-  // Namngivna ramar och bindningar i addonets XML.
+  // Named frames and bindings in the addon's XML.
   for (const xmlPath of files.filter((file) => /\.xml$/i.test(file) && !isLibrary(file))) {
     for (const match of readFileSync(xmlPath, "utf8").matchAll(/\sname\s*=\s*"([^"$]+)"/g)) addon.ownGlobals.add(match[1]);
   }
@@ -240,10 +242,10 @@ function readAddon(addonFolder) {
     try {
       tree = parseLua(readFileSync(luaPath, "utf8"));
     } catch (error) {
-      fail(`${rel} går inte att läsa (${error.message}). Kör check-addon.mjs först och rätta syntaxfelet.`);
+      fail(`${rel} cannot be read (${error.message}). Run check-addon.mjs first and fix the syntax error.`);
     }
     trees.push({ rel, tree });
-    // Första varvet: addonets egna globala namn och metoder.
+    // The first pass: the addon's own global names and methods.
     walk(tree.body, (node) => {
       if (node.type === "AssignmentStatement") {
         node.variables.forEach((variable, index) => {
@@ -269,12 +271,12 @@ function readAddon(addonFolder) {
     });
   }
 
-  // Andra varvet: allt addonet använder av spelet.
+  // The second pass: everything the addon uses of the game.
   for (const { rel, tree } of trees) {
     const here = (node) => `${rel}:${node.loc.start.line}`;
     walk(tree.body, (node, parent) => {
       if (node.type === "Identifier" && node.isLocal === false) {
-        // Namnet till vänster i en tilldelning skrivs, det läses inte.
+        // The name on the left of an assignment is written, not read.
         const written = parent && parent.type === "AssignmentStatement" && parent.variables.includes(node);
         if (!written) use(addon.refs.globals, node.name, here(node));
       }
@@ -289,7 +291,7 @@ function readAddon(addonFolder) {
         if (typeof value !== "string") return;
         if (/^[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$/.test(value)) use(addon.refs.eventLike, value, here(node));
         for (const match of value.matchAll(/\|A:([^:|]+):/g)) use(addon.refs.atlases, match[1], here(node));
-        // En text som ser ut som en mall, t.ex. i en tabell med inställningar.
+        // A text that looks like a template, e.g. in a table with settings.
         if (/^[A-Za-z0-9_]+Template(\s*,\s*[A-Za-z0-9_]+)*$/.test(value) &&
             !(parent && /CallExpression$/.test(parent.type))) {
           value.split(/\s*,\s*/).forEach((template) => use(addon.refs.templates, template, here(node), { soft: true }));
@@ -341,11 +343,11 @@ function readAddon(addonFolder) {
 }
 
 // ---------------------------------------------------------------------------
-// 2. Spelets källkod: vilka filer laddas, och ett register över allt som definieras
+// 2. The game's source code: which files are loaded, and an index of everything defined
 // ---------------------------------------------------------------------------
 
-// Räknar ut vilka filer spelversionen laddar, i laddordning, utifrån Blizzards TOC-filer
-// och XML-filernas <Script> och <Include>.
+// Works out which files the game version loads, in load order, from Blizzard's TOC files
+// and the XML files' <Script> and <Include>.
 function loadedFiles(addonsFolder, game) {
   const byLowerPath = new Map();
   for (const file of listFiles(addonsFolder)) byLowerPath.set(file.toLowerCase(), file);
@@ -380,7 +382,7 @@ function loadedFiles(addonsFolder, game) {
   for (const addon of readdirSync(addonsFolder).sort()) {
     const folder = join(addonsFolder, addon);
     if (!statSync(folder).isDirectory()) continue;
-    // Den mest specifika TOC-filen som spelversionen läser.
+    // The most specific TOC file the game version reads.
     const tocs = readdirSync(folder).filter((name) => /\.toc$/i.test(name));
     let tocName = null;
     for (const suffix of game.suffixes) {
@@ -411,10 +413,10 @@ function loadedFiles(addonsFolder, game) {
   return { files: loaded, addonCount };
 }
 
-// Alla namngivna definitioner i en Lua-fil: funktioner (function A.B:C) och tilldelningar
-// (A.B = ...). "top" är sant för satser direkt i filen, som bevakningen av hela filer delar
-// upp filen efter. "methodCalls" är filens anrop med kolon (x:Namn(...)), som visar vilka
-// metoder spelets egen kod använder – även widgetmetoder som dokumentationen inte tar upp.
+// All named definitions in a Lua file: functions (function A.B:C) and assignments
+// (A.B = ...). "top" is true for statements directly in the file, which the watching of whole
+// files splits the file by. "methodCalls" are the file's calls with a colon (x:Name(...)), which
+// show which methods the game's own code uses – also widget methods the documentation does not cover.
 function luaDefinitions(text) {
   const tree = parseLua(text);
   const definitions = [];
@@ -451,7 +453,7 @@ function luaDefinitions(text) {
   return { definitions, methodCalls };
 }
 
-// Alla element med name="..." i en XML-fil, med var de börjar och slutar.
+// All elements with name="..." in an XML file, with where they start and end.
 function xmlElements(text) {
   const elements = [];
   const stack = [];
@@ -472,11 +474,11 @@ function xmlElements(text) {
     });
   };
   for (const match of text.matchAll(pattern)) {
-    if (!match[2]) continue; // kommentar eller CDATA
+    if (!match[2]) continue; // a comment or CDATA
     const [whole, closing, tag, attributes, selfClosing] = match;
     if (closing) {
-      // Stänger närmaste öppna element med samma namn. Skräp emellan (t.ex. "a<b" i ett
-      // skript) kastas.
+      // Closes the nearest open element with the same name. Junk in between (e.g. "a<b" in a
+      // script) is thrown away.
       for (let index = stack.length - 1; index >= 0; index -= 1) {
         if (stack[index].tag === tag) {
           record(stack[index], match.index + whole.length);
@@ -493,8 +495,8 @@ function xmlElements(text) {
   return elements;
 }
 
-// Blocken i en fil ur spelets API-dokumentation: funktioner, events och tabeller (enum,
-// konstanter, strukturer). Varje block börjar med "\t\t{" och slutar med "\t\t},".
+// The blocks in a file from the game's API documentation: functions, events and tables (enums,
+// constants, structures). Every block starts with "\t\t{" and ends with "\t\t},".
 function docBlocks(text) {
   const namespace = (text.match(/^\tNamespace = "([^"]+)"/m) || [])[1] || null;
   const isScriptObject = /^\tType = "ScriptObject"/m.test(text);
@@ -519,23 +521,23 @@ function docBlocks(text) {
   return { namespace, isScriptObject, blocks };
 }
 
-// Bygger ett register av en uppsättning filer: nya källkoden (alla laddade filer) eller de
-// få filer som behövs ur ett äldre läge.
+// Builds an index from a set of files: the new source code (all loaded files) or the
+// few files needed from an older state.
 function buildIndex(files, { includeFile = () => true } = {}) {
   const index = {
-    texts: new Map(), // relativ sökväg → text
+    texts: new Map(), // relative path → text
     lua: new Map(), // "A.B.C" → [{ file, line, text, isFunction }]
-    luaLocal: new Map(), // samma sak för filernas lokala tabeller och funktioner (bara för bevakning)
-    methodNames: new Map(), // "C" → antal definitioner av något:C
-    calledMethods: new Map(), // "C" → { file, line, count }: spelets egna anrop x:C(...)
-    xml: new Map(), // namn → [{ file, line, text, tag, inherits, mixins, virtual, intrinsic }]
+    luaLocal: new Map(), // the same for the files' local tables and functions (only for watching)
+    methodNames: new Map(), // "C" → the number of definitions of something:C
+    calledMethods: new Map(), // "C" → { file, line, count }: the game's own calls x:C(...)
+    xml: new Map(), // name → [{ file, line, text, tag, inherits, mixins, virtual, intrinsic }]
     parentKeys: new Set(),
-    mixinParents: new Map(), // mixin → [mixins den bygger på]
-    apis: new Map(), // "C_Item.GetItemInfo" eller "GetTime" → [{ file, line, text }]
+    mixinParents: new Map(), // mixin → [mixins it builds on]
+    apis: new Map(), // "C_Item.GetItemInfo" or "GetTime" → [{ file, line, text }]
     widgetMethods: new Set(),
     events: new Map(), // "BAG_UPDATE" → [{ file, line, text }]
     tables: new Map(), // "ItemClass" → [{ file, line, text, type }]
-    luaParts: new Map(), // fil → definitionerna i filen (för bevakning av hela filer)
+    luaParts: new Map(), // file → the definitions in the file (for watching whole files)
     xmlParts: new Map(),
     unparsed: [],
     allText: "",
@@ -604,7 +606,7 @@ function buildIndex(files, { includeFile = () => true } = {}) {
         });
       }
       for (const match of text.matchAll(/\sparent(?:Key|Array)\s*=\s*"([^"]+)"/g)) index.parentKeys.add(match[1]);
-      // Skripten i XML (<OnLoad> m.fl.) läses inte av tolkaren, så anropen letas upp i texten.
+      // The scripts in XML (<OnLoad> and others) are not read by the parser, so the calls are found in the text.
       for (const match of text.matchAll(/:([A-Za-z_]\w*)\s*\(/g)) {
         const known = index.calledMethods.has(match[1]);
         called(match[1], rel, known ? 0 : text.slice(0, match.index).split("\n").length);
@@ -616,10 +618,10 @@ function buildIndex(files, { includeFile = () => true } = {}) {
 }
 
 // ---------------------------------------------------------------------------
-// 3. Slå upp varje sak i registret
+// 3. Look up every item in the index
 // ---------------------------------------------------------------------------
 
-// Mixin-tabellerna för en namngiven ram eller mall: dess egna och de ärvda mallarnas.
+// The mixin tables for a named frame or template: its own and the inherited templates'.
 function mixinsOf(index, name, seen = new Set()) {
   if (seen.has(name)) return [];
   seen.add(name);
@@ -644,7 +646,7 @@ function mixinAncestors(index, mixin, seen = new Set()) {
   return result;
 }
 
-// En mall och mallarna den ärver, i ordning.
+// A template and the templates it inherits, in order.
 function templateChain(index, name, seen = new Set()) {
   if (seen.has(name)) return [];
   seen.add(name);
@@ -656,7 +658,7 @@ function templateChain(index, name, seen = new Set()) {
   return result;
 }
 
-// Funktionens dokumentation plus strukturerna den tar emot och lämnar tillbaka.
+// The function's documentation plus the structures it receives and returns.
 function apiDefinitions(index, name) {
   const blocks = index.apis.get(name);
   if (!blocks) return null;
@@ -679,10 +681,10 @@ function apiDefinitions(index, name) {
 }
 
 const FLAG_LABELS = [
-  [/IsProtectedFunction = true/, "skyddad (får inte anropas av addons i strid, eller alls)"],
-  [/HasRestrictions = true/, "begränsad (kräver t.ex. ett klick från spelaren)"],
-  [/SecretArguments = "NotAllowed"/, "tar inte emot secret values"],
-  [/SecretReturns = true|SecretWhen\w+ = true/, "kan lämna tillbaka secret values"],
+  [/IsProtectedFunction = true/, "protected (may not be called by addons in combat, or at all)"],
+  [/HasRestrictions = true/, "restricted (needs e.g. a click from the player)"],
+  [/SecretArguments = "NotAllowed"/, "does not accept secret values"],
+  [/SecretReturns = true|SecretWhen\w+ = true/, "can return secret values"],
 ];
 
 function resolver(index) {
@@ -697,28 +699,28 @@ function resolver(index) {
   const found = (kind, level, definitions, extra = {}) => ({ status: "ok", kind, level, definitions, ...extra });
   const exists = (kind) => ({ status: "ok", kind, level: "none", definitions: [] });
   const missing = (kind, note) => ({ status: "missing", kind, level: "none", definitions: [], note });
-  // En metod som dokumentationen inte tar upp men som spelets egen kod anropar (x:Namn(...)).
-  // Den räknas som befintlig, och rapporten visar var spelet anropar den.
+  // A method the documentation does not cover but the game's own code calls (x:Name(...)).
+  // It counts as existing, and the report shows where the game calls it.
   const calledOnly = (kind, name) => {
     const call = index.calledMethods.get(name);
     return call ? { status: "ok", kind, level: "none", definitions: [], calledOnly: call } : null;
   };
 
-  // Metoden M på det globala objektet owner: egen definition, mixin, widget-API eller fält.
+  // The method M on the global object owner: own definition, mixin, widget API or field.
   function member(owner, name, level) {
     const direct = lua(`${owner}.${name}`);
-    if (direct) return found("funktion", level, direct);
+    if (direct) return found("function", level, direct);
     const viaMixin = mixinsOf(index, owner).flatMap((mixin) => lua(`${mixin}.${name}`) || []);
-    if (viaMixin.length > 0) return found("metod", level, viaMixin);
+    if (viaMixin.length > 0) return found("method", level, viaMixin);
     const viaLuaMixin = mixinAncestors(index, owner).flatMap((mixin) => lua(`${mixin}.${name}`) || []);
-    if (viaLuaMixin.length > 0) return found("metod", level, viaLuaMixin);
-    if (index.widgetMethods.has(name)) return exists("widgetmetod");
-    if (index.parentKeys.has(name)) return exists("fält");
-    if (index.methodNames.has(name)) return exists("metod");
+    if (viaLuaMixin.length > 0) return found("method", level, viaLuaMixin);
+    if (index.widgetMethods.has(name)) return exists("widget method");
+    if (index.parentKeys.has(name)) return exists("field");
+    if (index.methodNames.has(name)) return exists("method");
     const used = new RegExp(`(?<![\\w])${escapeRegExp(owner)}[.:]${escapeRegExp(name)}(?![\\w])`).test(index.allText) ||
       new RegExp(`\\bself[.:]${escapeRegExp(name)}(?![\\w])`).test(index.allText);
-    if (used) return exists("fält");
-    return calledOnly("metod", name) || missing("medlem", `${owner} har ingen medlem ${name} i spelets kod`);
+    if (used) return exists("field");
+    return calledOnly("method", name) || missing("member", `${owner} has no member ${name} in the game's code`);
   }
 
   return {
@@ -727,11 +729,11 @@ function resolver(index) {
       if (api) return found("API", "high", api);
       const definitions = lua(name);
       if (definitions) {
-        return found(definitions.some((definition) => definition.isFunction) ? "funktion" : "värde", "low", definitions);
+        return found(definitions.some((definition) => definition.isFunction) ? "function" : "value", "low", definitions);
       }
       const elements = index.xml.get(name);
-      if (elements) return found(elements[0].virtual ? "mall" : "ram", "low", elements);
-      return mentioned(name) ? exists("globalt namn") : missing("globalt namn");
+      if (elements) return found(elements[0].virtual ? "template" : "frame", "low", elements);
+      return mentioned(name) ? exists("global name") : missing("global name");
     },
     chain(name) {
       const parts = name.split(".");
@@ -741,7 +743,7 @@ function resolver(index) {
         const api = apiDefinitions(index, key);
         if (api) return found("API", "high", api);
         return new RegExp(`${escapeRegExp(key)}(?![\\w])`).test(index.allText)
-          ? exists("API utan dokumentation") : missing("API");
+          ? exists("API without documentation") : missing("API");
       }
       if (root === "Enum" || root === "Constants") {
         const tables = index.tables.get(parts[1]);
@@ -754,16 +756,16 @@ function resolver(index) {
           .filter((line) => new RegExp(`Name = "${escapeRegExp(parts[2])}"`).test(line))
           .map((line) => ({ file: table.file, line: table.line, text: line.trim() })));
         return lines.length > 0 ? found(root, "high", lines)
-          : missing(root, `${parts.slice(0, 2).join(".")} har inget värde ${parts[2]}`);
+          : missing(root, `${parts.slice(0, 2).join(".")} has no value ${parts[2]}`);
       }
       const whole = lua(name);
-      if (whole) return found("funktion", "low", whole);
+      if (whole) return found("function", "low", whole);
       return member(root, parts[1], "low");
     },
     method(name) {
-      if (index.widgetMethods.has(name) || index.methodNames.has(name)) return exists("metod");
-      return calledOnly("metod", name) ||
-        missing("metod", "finns varken som widgetmetod, i någon av spelets tabeller eller i spelets egna anrop");
+      if (index.widgetMethods.has(name) || index.methodNames.has(name)) return exists("method");
+      return calledOnly("method", name) ||
+        missing("method", "exists neither as a widget method, in any of the game's tables nor in the game's own calls");
     },
     event(name) {
       const blocks = index.events.get(name);
@@ -771,65 +773,65 @@ function resolver(index) {
     },
     template(name) {
       const chain = templateChain(index, name);
-      return chain.length > 0 ? found("mall", "high", chain) : missing("mall");
+      return chain.length > 0 ? found("template", "high", chain) : missing("template");
     },
     frameType(name) {
-      // Spelet bryr sig inte om stora och små bokstäver i ramtyper ("BUTTON" går bra).
+      // The game does not care about upper and lower case in frame types ("BUTTON" is fine).
       const lower = name.toLowerCase();
-      if ([...FRAME_TYPES].some((type) => type.toLowerCase() === lower)) return exists("ramtyp");
+      if ([...FRAME_TYPES].some((type) => type.toLowerCase() === lower)) return exists("frame type");
       const intrinsicName = [...index.xml.keys()].find((key) => key.toLowerCase() === lower) || name;
       const elements = (index.xml.get(intrinsicName) || []).filter((element) => element.intrinsic);
-      return elements.length > 0 ? found("ramtyp", "high", elements) : missing("ramtyp");
+      return elements.length > 0 ? found("frame type", "high", elements) : missing("frame type");
     },
     atlas(name) {
-      return index.allText.toLowerCase().includes(name.toLowerCase()) ? exists("atlasbild")
-        : { status: "unknown", kind: "atlasbild", level: "none", definitions: [],
-          note: "nämns inte i spelets kod – bilderna ligger i spelets data, så kontrollera i spelet" };
+      return index.allText.toLowerCase().includes(name.toLowerCase()) ? exists("atlas image")
+        : { status: "unknown", kind: "atlas image", level: "none", definitions: [],
+          note: "not mentioned in the game's code – the images are in the game's data, so check in the game" };
     },
     font(name) {
       const elements = index.xml.get(name);
-      if (elements) return found("typsnitt", "low", elements);
-      return mentioned(name) ? exists("typsnitt") : missing("typsnitt");
+      if (elements) return found("font", "low", elements);
+      return mentioned(name) ? exists("font") : missing("font");
     },
     cvar(name) {
       return index.allText.includes(`"${name}"`) ? exists("CVar")
         : { status: "unknown", kind: "CVar", level: "none", definitions: [],
-          note: "nämns inte i spelets kod – kontrollera i spelet med /dump GetCVar(\"" + name + "\")" };
+          note: "not mentioned in the game's code – check in the game with /dump GetCVar(\"" + name + "\")" };
     },
     hook(name) {
       const [owner, method] = name.includes(":") ? name.split(":") : [null, name];
       if (owner === null) {
         const definitions = lua(method);
         return definitions ? found("hook", "high", definitions)
-          : missing("hook", "funktionen definieras inte i spelets kod, så hooken gör ingenting eller ger fel");
+          : missing("hook", "the function is not defined in the game's code, so the hook does nothing or gives an error");
       }
       if (owner !== "") {
         const result = member(owner, method, "high");
         return result.status === "ok" ? { ...result, kind: "hook" } : result;
       }
-      // Hook på en lokal variabel: metoden slås upp på namnet. Finns den på få ställen
-      // bevakas alla, annars räcker det att den finns.
+      // A hook on a local variable: the method is looked up by its name. If it exists in a few
+      // places all are watched, otherwise it is enough that it exists.
       const candidates = [...index.lua].filter(([key]) => key.endsWith(`.${method}`)).flatMap(([, list]) => list);
       if (candidates.length > 0 && candidates.length <= 3) return found("hook", "high", candidates);
       if (candidates.length > 3 || index.widgetMethods.has(method) || index.methodNames.has(method)) {
-        return { ...exists("hook"), note: "metoden finns i flera tabeller – lägg rätt i watch.txt för att bevaka den" };
+        return { ...exists("hook"), note: "the method exists in several tables – add the right one to watch.txt to watch it" };
       }
-      return calledOnly("hook", method) || missing("hook", "ingen metod med det namnet i spelets kod");
+      return calledOnly("hook", method) || missing("hook", "no method with that name in the game's code");
     },
-    // En rad i watch.txt som är ett namn: funktion, metod, mall, ram, event eller API.
+    // A line in watch.txt that is a name: function, method, template, frame, event or API.
     watched(name) {
       const key = name.replace(/:/g, ".");
       const definitions = lua(key) || apiDefinitions(index, key) || index.events.get(name) ||
         index.luaLocal.get(key) || null;
-      if (definitions) return found("bevakad", "high", definitions);
+      if (definitions) return found("watched", "high", definitions);
       const chain = templateChain(index, name);
-      if (chain.length > 0) return found("bevakad", "high", chain);
+      if (chain.length > 0) return found("watched", "high", chain);
       if (key.includes(".")) {
         const [owner, method] = [key.slice(0, key.lastIndexOf(".")), key.slice(key.lastIndexOf(".") + 1)];
         const result = member(owner, method, "high");
-        if (result.status === "ok" && result.definitions.length > 0) return { ...result, kind: "bevakad" };
+        if (result.status === "ok" && result.definitions.length > 0) return { ...result, kind: "watched" };
       }
-      return missing("bevakad", "hittas inte i spelets kod");
+      return missing("watched", "not found in the game's code");
     },
     flags(definitions) {
       const text = definitions.length > 0 ? definitions[0].text.split(/\n\t\t\t(?:Arguments|Returns) =/)[0] : "";
@@ -839,7 +841,7 @@ function resolver(index) {
 }
 
 // ---------------------------------------------------------------------------
-// 4. Bevakningslistan
+// 4. The watch list
 // ---------------------------------------------------------------------------
 
 function readWatchList(addonFolder) {
@@ -860,8 +862,8 @@ function readWatchList(addonFolder) {
   return list;
 }
 
-// Delar en bevakad fil i namngivna bitar (funktioner i Lua, namngivna element i XML) och
-// en rest, så att rapporten kan säga vilken funktion som ändrats.
+// Splits a watched file into named pieces (functions in Lua, named elements in XML) and
+// a rest, so that the report can say which function changed.
 function fileParts(index, rel) {
   const text = index.texts.get(rel);
   const parts = new Map();
@@ -884,7 +886,7 @@ function fileParts(index, rel) {
       if (element.depth === 1) add(`<${element.tag} ${element.name}>`, element.start, element.end);
     }
   }
-  // Resten: filen utan bitarna, så att ändringar utanför funktionerna också syns.
+  // The rest: the file without the pieces, so that changes outside the functions also show.
   let rest = "";
   let position = 0;
   for (const [start, end] of spans.sort((a, b) => a[0] - b[0])) {
@@ -893,12 +895,12 @@ function fileParts(index, rel) {
     position = end;
   }
   rest += text.slice(position);
-  parts.set("(utanför funktionerna)", rest.replace(/\n{3,}/g, "\n\n"));
+  parts.set("(outside the functions)", rest.replace(/\n{3,}/g, "\n\n"));
   return parts;
 }
 
 // ---------------------------------------------------------------------------
-// 5. Skillnader rad för rad
+// 5. Differences line by line
 // ---------------------------------------------------------------------------
 
 function lineDiff(oldText, newText, context = 2) {
@@ -911,7 +913,7 @@ function lineDiff(oldText, newText, context = 2) {
   const midA = a.slice(head, a.length - tail);
   const midB = b.slice(head, b.length - tail);
   if (midA.length * midB.length > 6_000_000) return null;
-  // Längsta gemensamma delföljd.
+  // The longest common subsequence.
   const width = midB.length + 1;
   const table = new Uint32Array((midA.length + 1) * width);
   for (let i = midA.length - 1; i >= 0; i -= 1) {
@@ -931,7 +933,7 @@ function lineDiff(oldText, newText, context = 2) {
       i += 1;
       j += 1;
     } else if (i < midA.length && (j === midB.length || table[(i + 1) * width + j] >= table[i * width + j + 1])) {
-      operations.push(["-", midA[i]]); // borttagna rader först, sedan de nya
+      operations.push(["-", midA[i]]); // removed lines first, then the new ones
       i += 1;
     } else {
       operations.push(["+", midB[j]]);
@@ -939,7 +941,7 @@ function lineDiff(oldText, newText, context = 2) {
     }
   }
   for (let k = a.length - tail; k < a.length; k += 1) operations.push([" ", a[k]]);
-  // Bara ändrade rader och några rader runt dem.
+  // Only changed lines and a few lines around them.
   const keep = new Array(operations.length).fill(false);
   operations.forEach(([sign], position) => {
     if (sign === " ") return;
@@ -960,25 +962,25 @@ function lineDiff(oldText, newText, context = 2) {
 }
 
 // ---------------------------------------------------------------------------
-// 6. Huvudprogram
+// 6. Main program
 // ---------------------------------------------------------------------------
 
 if (!target) {
-  fail("Användning: node check-game.mjs <addonmapp> [--fetch] [--source <mapp>] [--save] [--list] [--full] [--game forever|retail]");
+  fail("Usage: node check-game.mjs <addon folder> [--fetch] [--source <folder>] [--save] [--list] [--full] [--game forever|retail]");
 }
 const addonFolder = resolve(target);
-if (!existsSync(addonFolder) || !statSync(addonFolder).isDirectory()) fail(`Hittar ingen mapp: ${addonFolder}`);
+if (!existsSync(addonFolder) || !statSync(addonFolder).isDirectory()) fail(`Cannot find a folder: ${addonFolder}`);
 
 const addon = readAddon(addonFolder);
 const wantedGame = optionValue("--game");
-if (wantedGame && !GAMES[wantedGame]) fail(`Okänd spelversion "${wantedGame}". Välj forever eller retail.`);
+if (wantedGame && !GAMES[wantedGame]) fail(`Unknown game version "${wantedGame}". Choose forever or retail.`);
 const gameKeys = wantedGame ? [wantedGame] : [...addon.interfaces.keys()].filter((key) => GAMES[key]);
 if (gameKeys.length === 0) {
-  const found = [...addon.interfaces.keys()].join(", ") || "inget ## Interface: i TOC-filen";
-  fail(`Skriptet kan retail och WoW Forever, men addonet är byggt för: ${found}. Välj med --game om det är fel.`);
+  const found = [...addon.interfaces.keys()].join(", ") || "no ## Interface: in the TOC file";
+  fail(`The script knows retail and WoW Forever, but the addon is built for: ${found}. Choose with --game if that is wrong.`);
 }
 if (hasFlag("--source") && gameKeys.length > 1) {
-  fail("Addonet är byggt för flera spelversioner. Välj en med --game när du anger --source.");
+  fail("The addon is built for several game versions. Choose one with --game when you give --source.");
 }
 
 const baselinePath = join(addonFolder, BASELINE_FILE);
@@ -986,8 +988,17 @@ let baseline = { format: 1, games: {} };
 if (existsSync(baselinePath)) {
   try {
     baseline = JSON.parse(readFileSync(baselinePath, "utf8"));
+    // Older states (before v0.17.0) used a Swedish name for the rest of a watched file.
+    for (const game of Object.values(baseline.games || {})) {
+      for (const symbol of Object.values(game.symbols || {})) {
+        if (symbol.p && "(utanför funktionerna)" in symbol.p) {
+          symbol.p["(outside the functions)"] = symbol.p["(utanför funktionerna)"];
+          delete symbol.p["(utanför funktionerna)"];
+        }
+      }
+    }
   } catch (error) {
-    fail(`${BASELINE_FILE} går inte att läsa (${error.message}). Rätta filen eller ta bort den.`);
+    fail(`${BASELINE_FILE} cannot be read (${error.message}). Fix the file or delete it.`);
   }
 }
 
@@ -998,11 +1009,11 @@ for (const gameKey of gameKeys) {
 if (hasFlag("--save")) {
   mkdirSync(dirname(baselinePath), { recursive: true });
   writeFileSync(baselinePath, formatBaseline(baseline));
-  console.log(`\nSparat: ${BASELINE_FILE}. Checka in filen tillsammans med rättelserna.`);
+  console.log(`\nSaved: ${BASELINE_FILE}. Commit the file together with the fixes.`);
 }
 process.exit(exitCode);
 
-// Skriver läget med en sak per rad, så att git visar tydligt vad som ändrats.
+// Writes the state with one item per line, so that git clearly shows what changed.
 function formatBaseline(data) {
   const lines = ["{", '  "format": 1,',
     '  "note": "Written by check-game.mjs (wow-addon-skills). Fingerprints of the game code this addon relies on. Do not edit by hand.",',
@@ -1029,40 +1040,40 @@ function checkGame(gameKey) {
     join(homedir(), ".cache", "wow-addon-skills", `wow-ui-source-${game.branch}`));
   const saved = baseline.games[gameKey] || null;
 
-  // Hämta eller uppdatera källkoden.
+  // Fetch or update the source code.
   if (hasFlag("--fetch")) {
     try {
       if (!existsSync(join(sourceFolder, ".git"))) {
         mkdirSync(dirname(sourceFolder), { recursive: true });
-        console.log(`Hämtar spelets källkod (gren ${game.branch}) till ${sourceFolder} ...`);
+        console.log(`Fetching the game's source code (branch ${game.branch}) to ${sourceFolder} ...`);
         execFileSync("git", ["clone", "--quiet", "--depth", "1", "--branch", game.branch, REPO_URL, sourceFolder], { stdio: "inherit" });
       } else {
         git(sourceFolder, "fetch", "--quiet", "--depth", "1", "origin", game.branch);
         git(sourceFolder, "checkout", "--quiet", "--detach", "FETCH_HEAD");
       }
     } catch (error) {
-      fail(`Kunde inte hämta spelets källkod: ${String(error.message).split("\n")[0]}\nKontrollera nätverket, eller ange en mapp med --source.`);
+      fail(`Could not fetch the game's source code: ${String(error.message).split("\n")[0]}\nCheck the network, or give a folder with --source.`);
     }
   }
   const addonsFolder = join(sourceFolder, "Interface", "AddOns");
   if (!existsSync(addonsFolder)) {
-    fail(`Hittar inte spelets källkod i ${sourceFolder}.\nHämta den med --fetch, eller ange mappen med --source <mapp> ` +
-      `(en kopia av ${REPO_URL}, gren ${game.branch}).`);
+    fail(`Cannot find the game's source code in ${sourceFolder}.\nFetch it with --fetch, or give the folder with --source <folder> ` +
+      `(a copy of ${REPO_URL}, branch ${game.branch}).`);
   }
   const commit = tryGit(sourceFolder, "rev-parse", "HEAD");
-  const build = tryGit(sourceFolder, "log", "-1", "--format=%s") || "okänt bygge";
+  const build = tryGit(sourceFolder, "log", "-1", "--format=%s") || "unknown build";
   const hasCamelot = readdirSync(addonsFolder).some((name) => existsSync(join(addonsFolder, name, "Camelot")));
   if (hasCamelot !== (gameKey === "forever")) {
-    fail(`Källkoden i ${sourceFolder} ser inte ut att vara grenen ${game.branch} (${game.label}). ` +
-      "Byt gren, hämta med --fetch eller välj spelversion med --game.");
+    fail(`The source code in ${sourceFolder} does not look like the branch ${game.branch} (${game.label}). ` +
+      "Switch branch, fetch with --fetch or choose the game version with --game.");
   }
-  // Det gamla läget behövs för att visa skillnader. Hämtas om det går.
+  // The old state is needed to show differences. Fetched if possible.
   const canShowOld = () => Boolean(saved && saved.commit && commit && tryGit(sourceFolder, "cat-file", "-e", `${saved.commit}^{commit}`) !== null);
   if (saved && saved.commit && commit && saved.commit !== commit && !canShowOld() && hasFlag("--fetch")) {
     tryGit(sourceFolder, "fetch", "--quiet", "--depth", "1", "origin", saved.commit);
   }
 
-  // Registret över spelets kod.
+  // The index of the game's code.
   const { files: loaded, addonCount } = loadedFiles(addonsFolder, game);
   const docsFolder = join(addonsFolder, DOCS_FOLDER);
   const docFiles = existsSync(docsFolder) ? listFiles(docsFolder).filter((file) => /\.lua$/i.test(file)) : [];
@@ -1073,8 +1084,8 @@ function checkGame(gameKey) {
   const lookup = resolver(index);
   const watch = readWatchList(addonFolder);
 
-  // Slå upp allt addonet använder.
-  const entries = new Map(); // nyckel → { key, label, uses, result, reason }
+  // Look up everything the addon uses.
+  const entries = new Map(); // key → { key, label, uses, result, reason }
   const addEntry = (key, label, uses, result, reason) => {
     entries.set(key, { key, label, uses, result, reason });
   };
@@ -1088,10 +1099,10 @@ function checkGame(gameKey) {
   for (const [name, { uses }] of addon.refs.chains) {
     const parts = name.split(".");
     if (own(parts[0]) || watch.ignored.has(name)) continue;
-    // Finns inte roten räcker det att säga det en gång, på roten.
+    // If the root does not exist, it is enough to say so once, on the root.
     const root = entries.get(`global ${parts[0]}`);
     if (root && root.result.status === "missing") continue;
-    // Bara så långt som spelet kan svara på: C_X.Y, Enum.X.Y och Objekt.Medlem.
+    // Only as far as the game can answer: C_X.Y, Enum.X.Y and Object.Member.
     const depth = parts[0] === "Enum" || parts[0] === "Constants" ? 3 : 2;
     const short = parts.slice(0, Math.max(depth, index.lua.has(name) ? parts.length : 0)).join(".");
     const key = `use ${short}`;
@@ -1111,7 +1122,7 @@ function checkGame(gameKey) {
   for (const [name, { uses, soft }] of addon.refs.templates) {
     if (watch.ignored.has(name)) continue;
     const result = lookup.template(name);
-    if (soft && result.status !== "ok") continue; // en text som bara liknar ett mallnamn
+    if (soft && result.status !== "ok") continue; // a text that only looks like a template name
     addEntry(`template ${name}`, name, uses, result);
   }
   for (const [name, { uses }] of addon.refs.frameTypes) {
@@ -1131,11 +1142,11 @@ function checkGame(gameKey) {
     if (!watch.ignored.has(name)) addEntry(`hook ${name}`, label, uses, lookup.hook(name));
   }
 
-  // Bevakningen.
+  // The watching.
   for (const { name, reason } of watch.symbols) {
     addEntry(`watch ${name}`, name, [WATCH_FILE], lookup.watched(name), reason);
   }
-  const fileEntries = new Map(); // nyckel → Map(bit → text)
+  const fileEntries = new Map(); // key → Map(piece → text)
   for (const { path, reason } of watch.paths) {
     const prefix = path.replace(/\/+$/, "");
     const isFolder = path.endsWith("/") || !/\.(lua|xml)$/i.test(path);
@@ -1144,14 +1155,14 @@ function checkGame(gameKey) {
       !rel.startsWith(DOCS_FOLDER + "/"));
     if (matches.length === 0) {
       addEntry(`watch ${path}`, path, [WATCH_FILE], {
-        status: "missing", kind: "bevakad fil", level: "none", definitions: [],
-        note: "filen eller mappen finns inte, eller laddas inte av spelversionen",
+        status: "missing", kind: "watched file", level: "none", definitions: [],
+        note: "the file or folder does not exist, or is not loaded by the game version",
       }, reason);
       continue;
     }
     if (isFolder) {
-      addEntry(`watchdir ${prefix}`, `${prefix}/ (vilka filer som finns)`, [WATCH_FILE], {
-        status: "ok", kind: "bevakad mapp", level: "high",
+      addEntry(`watchdir ${prefix}`, `${prefix}/ (which files exist)`, [WATCH_FILE], {
+        status: "ok", kind: "watched folder", level: "high",
         definitions: [{ file: prefix, line: 0, text: matches.sort().join("\n") }],
       }, reason);
     }
@@ -1159,13 +1170,13 @@ function checkGame(gameKey) {
       const parts = fileParts(index, rel);
       fileEntries.set(`watchfile ${rel}`, parts);
       addEntry(`watchfile ${rel}`, rel, [WATCH_FILE], {
-        status: "ok", kind: "bevakad fil", level: "high",
+        status: "ok", kind: "watched file", level: "high",
         definitions: [{ file: rel, line: 1, text: index.texts.get(rel) }],
       }, reason);
     }
   }
 
-  // Fingeravtryck.
+  // Fingerprints.
   const current = {};
   for (const entry of entries.values()) {
     const { result } = entry;
@@ -1181,21 +1192,21 @@ function checkGame(gameKey) {
     entry.fingerprint = fingerprint;
   }
 
-  // --- Rapport ---
+  // --- Report ---
   const interfaces = [...(addon.interfaces.get(gameKey) || [])];
-  console.log(`Kontrollerar ${addon.name} mot spelets källkod: ${game.label}, gren ${game.branch}`);
-  console.log(`Källkod: ${build}${commit ? `, commit ${commit.slice(0, 7)}` : ""} – ${addonCount} av Blizzards addons laddas, ${sourceFiles.length} filer.`);
-  if (saved) console.log(`Sparat läge: ${saved.build}${saved.commit ? `, commit ${saved.commit.slice(0, 7)}` : ""}, sparat ${saved.saved}.`);
-  else console.log(`Inget sparat läge än (${BASELINE_FILE}) – det här är första kontrollen.`);
-  if (!watch.exists) console.log(`Ingen bevakningslista (${WATCH_FILE}) – bara det addonet anropar kontrolleras.`);
-  if (index.unparsed.length > 0) console.log(`Obs: ${index.unparsed.length} av spelets Lua-filer gick inte att läsa och är inte med.`);
+  console.log(`Checking ${addon.name} against the game's source code: ${game.label}, branch ${game.branch}`);
+  console.log(`Source code: ${build}${commit ? `, commit ${commit.slice(0, 7)}` : ""} – ${addonCount} of Blizzard's addons are loaded, ${sourceFiles.length} files.`);
+  if (saved) console.log(`Saved state: ${saved.build}${saved.commit ? `, commit ${saved.commit.slice(0, 7)}` : ""}, saved ${saved.saved}.`);
+  else console.log(`No saved state yet (${BASELINE_FILE}) – this is the first check.`);
+  if (!watch.exists) console.log(`No watch list (${WATCH_FILE}) – only what the addon calls is checked.`);
+  if (index.unparsed.length > 0) console.log(`Note: ${index.unparsed.length} of the game's Lua files could not be read and are not included.`);
 
   const version = (build.match(/^(\d+)\.(\d+)\.(\d+)/) || []).slice(1).map(Number);
   if (version.length === 3 && interfaces.length > 0) {
     const expected = String(version[0] * 10000 + version[1] * 100 + version[2]);
     if (!interfaces.includes(expected)) {
-      console.log(`\n⚠ Spelet är version ${version.join(".")} (Interface ${expected}), men TOC-filen har ${interfaces.join(", ")}. ` +
-        "Byt numret när addonet är provat, annars visas det som inaktuellt.");
+      console.log(`\n⚠ The game is version ${version.join(".")} (Interface ${expected}), but the TOC file has ${interfaces.join(", ")}. ` +
+        "Change the number once the addon has been tried, otherwise it shows as out of date.");
     }
   }
 
@@ -1204,60 +1215,60 @@ function checkGame(gameKey) {
   const all = [...entries.values()].sort((a, b) => a.key.localeCompare(b.key));
 
   if (hasFlag("--list")) {
-    console.log("\nAllt addonet använder av spelet:");
+    console.log("\nEverything the addon uses of the game:");
     for (const entry of all) {
       const { result } = entry;
       const status = result.status === "ok" ? "✔" : result.status === "missing" ? "✖" : "?";
       const at = result.definitions.length > 0 ? `  → ${place(result.definitions[0])}` +
         (result.definitions.length > 1 ? ` (+${result.definitions.length - 1})` : "")
-        : result.calledOnly ? `  → anropas i ${place(result.calledOnly)} (inte i dokumentationen)` : "";
+        : result.calledOnly ? `  → called in ${place(result.calledOnly)} (not in the documentation)` : "";
       console.log(`  ${status} ${result.kind}  ${entry.label}${at}  [${where(entry.uses)}]`);
     }
   }
 
-  // Finns allt?
+  // Does everything exist?
   const missing = all.filter((entry) => entry.result.status === "missing");
   const unknown = all.filter((entry) => entry.result.status === "unknown");
   if (missing.length > 0) {
-    console.log(`\n✖ SAKNAS I SPELETS KOD (${missing.length}) – rätta, eller lägg en rad "ignore <namn> -- varför" i ${WATCH_FILE}:`);
+    console.log(`\n✖ MISSING IN THE GAME'S CODE (${missing.length}) – fix it, or add a line "ignore <name> -- why" in ${WATCH_FILE}:`);
     for (const entry of missing) {
-      const before = saved && saved.symbols[entry.key] ? "  FANNS i det sparade läget – borttaget eller omdöpt i spelet." : "";
+      const before = saved && saved.symbols[entry.key] ? "  EXISTED in the saved state – removed or renamed in the game." : "";
       console.log(`  ${entry.result.kind}  ${entry.label}  [${where(entry.uses)}]${entry.result.note ? `\n      ${entry.result.note}` : ""}${before ? `\n    ${before}` : ""}`);
-      if (entry.reason) console.log(`      bevakas därför att: ${entry.reason}`);
+      if (entry.reason) console.log(`      watched because: ${entry.reason}`);
     }
   }
   if (unknown.length > 0) {
-    console.log(`\n? GÅR INTE ATT KONTROLLERA HÄR (${unknown.length}):`);
+    console.log(`\n? CANNOT BE CHECKED HERE (${unknown.length}):`);
     for (const entry of unknown) console.log(`  ${entry.result.kind}  ${entry.label}  [${where(entry.uses)}]\n      ${entry.result.note}`);
   }
-  // Metoder som bara syns i spelets egna anrop: de finns, men inte i dokumentationen.
+  // Methods that only show in the game's own calls: they exist, but not in the documentation.
   const calledOnly = all.filter((entry) => entry.result.calledOnly);
   if (calledOnly.length > 0) {
-    console.log(`\nℹ BARA I SPELETS EGNA ANROP (${calledOnly.length}) – finns inte i spelets dokumentation, men spelets kod anropar dem, så de räknas som befintliga:`);
+    console.log(`\nℹ ONLY IN THE GAME'S OWN CALLS (${calledOnly.length}) – not in the game's documentation, but the game's code calls them, so they count as existing:`);
     for (const entry of calledOnly) {
       const { count } = entry.result.calledOnly;
-      console.log(`  ${entry.label}  → ${place(entry.result.calledOnly)}${count > 1 ? ` (+${count - 1} anrop)` : ""}  [${where(entry.uses)}]`);
+      console.log(`  ${entry.label}  → ${place(entry.result.calledOnly)}${count > 1 ? ` (+${count - 1} calls)` : ""}  [${where(entry.uses)}]`);
     }
   }
 
-  // Anrop som spelet begränsar – bra att känna till vid fel om blockerade handlingar.
+  // Calls the game restricts – good to know for errors about blocked actions.
   const flagged = all.map((entry) => ({ entry, flags: entry.result.kind === "API" ? lookup.flags(entry.result.definitions) : [] }))
     .filter(({ flags }) => flags.length > 0);
   if (flagged.length > 0 && (hasFlag("--list") || !saved)) {
-    console.log(`\nℹ ANROP SOM SPELET BEGRÄNSAR (${flagged.length}) – se skillen wow-combat-and-taint:`);
+    console.log(`\nℹ CALLS THE GAME RESTRICTS (${flagged.length}) – see the skill wow-combat-and-taint:`);
     for (const { entry, flags } of flagged) console.log(`  ${entry.label}: ${flags.join("; ")}  [${where(entry.uses)}]`);
   }
 
-  // Vad har ändrats sedan det sparade läget?
+  // What has changed since the saved state?
   let changedHigh = [];
   let changedLow = [];
   let added = [];
   if (saved) {
     const sameBuild = saved.commit && commit && saved.commit === commit;
-    // Fanns med kod eller dokumentation i det sparade läget, men nu nämns namnet bara.
+    // Existed with code or documentation in the saved state, but now the name is only mentioned.
     const undefinedNow = all.filter((entry) => entry.result.status !== "missing" && !entry.fingerprint && saved.symbols[entry.key]);
     if (undefinedNow.length > 0) {
-      console.log(`\n⚠ DEFINITIONEN ÄR BORTA (${undefinedNow.length}) – namnet nämns fortfarande i spelets kod, men koden eller dokumentationen som fanns i det sparade läget hittas inte:`);
+      console.log(`\n⚠ THE DEFINITION IS GONE (${undefinedNow.length}) – the name is still mentioned in the game's code, but the code or documentation that existed in the saved state is not found:`);
       for (const entry of undefinedNow) {
         console.log(`  ${entry.label}  fanns i ${saved.symbols[entry.key].f.join(", ")}  [${where(entry.uses)}]`);
       }
@@ -1271,7 +1282,7 @@ function checkGame(gameKey) {
     const dropped = Object.keys(saved.symbols).filter((key) => !entries.has(key));
     const oldIndexes = new Map();
     const showOld = canShowOld();
-    // De gamla versionerna av filerna en sak fanns i, som ett litet register.
+    // The old versions of the files an item was in, as a small index.
     const oldIndexFor = (files) => {
       const key = files.join("|");
       if (!oldIndexes.has(key)) {
@@ -1287,12 +1298,12 @@ function checkGame(gameKey) {
     const printDiff = (oldText, newText, indent) => {
       const lines = lineDiff(oldText, newText);
       if (lines === null) {
-        console.log(`${indent}(för stor skillnad för att visa här)`);
+        console.log(`${indent}(too big a difference to show here)`);
         return;
       }
       const limit = hasFlag("--full") ? lines.length : MAX_DIFF_LINES;
       lines.slice(0, limit).forEach((line) => console.log(`${indent}${line}`));
-      if (lines.length > limit) console.log(`${indent}… ${lines.length - limit} rader till – visa allt med --full`);
+      if (lines.length > limit) console.log(`${indent}… ${lines.length - limit} more lines – show everything with --full`);
     };
     const oldTextOf = (entry, old) => {
       if (!showOld) return null;
@@ -1311,14 +1322,14 @@ function checkGame(gameKey) {
     };
 
     if (changedHigh.length > 0) {
-      console.log(`\n⚠ ÄNDRAT I SPELET – läs och bedöm (${changedHigh.length}):`);
+      console.log(`\n⚠ CHANGED IN THE GAME – read and judge (${changedHigh.length}):`);
       for (const { entry, old } of changedHigh) {
         const places = [...new Set(entry.result.definitions.map(place))];
         const at = entry.key.startsWith("watchfile ") || entry.key.startsWith("watchdir ") ? ""
           : `  → ${places.slice(0, 3).join(", ")}${places.length > 3 ? ` (+${places.length - 3})` : ""}`;
         console.log(`\n  ${entry.result.kind}  ${entry.label}${at}`);
-        if (entry.reason) console.log(`    bevakas därför att: ${entry.reason}`);
-        if (entry.uses[0] !== WATCH_FILE) console.log(`    används i: ${where(entry.uses)}`);
+        if (entry.reason) console.log(`    watched because: ${entry.reason}`);
+        if (entry.uses[0] !== WATCH_FILE) console.log(`    used in: ${where(entry.uses)}`);
         if (entry.key.startsWith("watchfile ")) {
           const rel = entry.key.slice("watchfile ".length);
           const newParts = fileEntries.get(entry.key);
@@ -1328,25 +1339,25 @@ function checkGame(gameKey) {
             return text === null ? null : fileParts(buildIndex([{ rel, text }]), rel);
           })() : null;
           for (const [name, text] of newParts) {
-            if (!(name in oldHashes)) console.log(`    + ny: ${name}`);
+            if (!(name in oldHashes)) console.log(`    + new: ${name}`);
             else if (oldHashes[name] !== hashText(text)) {
-              console.log(`    ~ ändrad: ${name}`);
+              console.log(`    ~ changed: ${name}`);
               if (oldParts && oldParts.has(name)) printDiff(oldParts.get(name), text, "        ");
             }
           }
           for (const name of Object.keys(oldHashes)) {
-            if (!newParts.has(name)) console.log(`    - borta: ${name}`);
+            if (!newParts.has(name)) console.log(`    - gone: ${name}`);
           }
         } else {
           const oldText = oldTextOf(entry, old);
           const newText = entry.result.definitions.map((item) => item.text).join("\n");
           if (oldText !== null) printDiff(oldText, newText, "      ");
-          else if (!showOld) console.log("      (det gamla läget finns inte i källkodsmappen – kör med --fetch för att se skillnaden)");
+          else if (!showOld) console.log("      (the old state is not in the source code folder – run with --fetch to see the difference)");
         }
       }
     }
     if (changedLow.length > 0) {
-      console.log(`\nℹ ÄNDRAD KOD I FUNKTIONER SOM ADDONET BARA ANROPAR (${changedLow.length}) – oftast ofarligt, visa skillnaden med --full:`);
+      console.log(`\nℹ Changed code in functions the addon only calls (${changedLow.length}) – usually harmless, show the difference with --full:`);
       for (const { entry, old } of changedLow) {
         console.log(`  ${entry.result.kind}  ${entry.label}  → ${place(entry.result.definitions[0])}  [${where(entry.uses)}]`);
         if (hasFlag("--full")) {
@@ -1356,30 +1367,30 @@ function checkGame(gameKey) {
       }
     }
     if (added.length > 0) {
-      console.log(`\nℹ NYTT I ADDONET sedan läget sparades (${added.length}) – finns i spelet: ` +
+      console.log(`\nℹ NEW IN THE ADDON since the state was saved (${added.length}) – exist in the game: ` +
         added.slice(0, 12).map((entry) => entry.label).join(", ") + (added.length > 12 ? ` (+${added.length - 12})` : ""));
     }
     if (sameBuild && changedHigh.length + changedLow.length > 0) {
-      console.log("\nObs: källkoden är samma bygge som det sparade läget. Skillnaderna beror på att skriptet eller bevakningslistan har ändrats.");
+      console.log("\nNote: the source code is the same build as the saved state. The differences come from the script or the watch list having changed.");
     }
     if (saved.commit && commit && saved.commit !== commit) {
-      console.log(`\nAllt som ändrats i spelet mellan lägena: https://github.com/Gethe/wow-ui-source/compare/${saved.commit.slice(0, 10)}...${commit.slice(0, 10)}`);
+      console.log(`\nEverything that changed in the game between the states: https://github.com/Gethe/wow-ui-source/compare/${saved.commit.slice(0, 10)}...${commit.slice(0, 10)}`);
     }
     changedHigh = [...undefinedNow.map((entry) => ({ entry })), ...changedHigh];
     const unchanged = all.filter((entry) => entry.fingerprint).length - (changedHigh.length - undefinedNow.length) - changedLow.length - added.length;
-    console.log(`\nKlart: ${missing.length} saknas, ${changedHigh.length} ändrade att bedöma, ${changedLow.length} mindre ändringar, ` +
-      `${unchanged} oförändrade${dropped.length > 0 ? `, ${dropped.length} används inte längre av addonet` : ""}.`);
+    console.log(`\nDone: ${missing.length} missing, ${changedHigh.length} changed to judge, ${changedLow.length} smaller changes, ` +
+      `${unchanged} unchanged${dropped.length > 0 ? `, ${dropped.length} no longer used by the addon` : ""}.`);
     if (missing.length + changedHigh.length + changedLow.length === 0) {
-      console.log(sameBuild ? "Inget nytt i spelet sedan läget sparades." : "Spelet har uppdaterats, men inget av det addonet bygger på har ändrats.");
+      console.log(sameBuild ? "Nothing new in the game since the state was saved." : "The game has been updated, but nothing the addon relies on has changed.");
     }
     if (!hasFlag("--save") && (changedHigh.length + changedLow.length + added.length + dropped.length > 0 || !sameBuild)) {
-      console.log("När ändringarna är genomgångna och addonet provat i spelet: kör igen med --save.");
+      console.log("When the changes have been gone through and the addon tried in the game: run again with --save.");
     }
   } else {
     const counted = all.filter((entry) => entry.fingerprint).length;
-    console.log(`\nKlart: ${all.length} saker kontrollerade, ${missing.length} saknas, ${unknown.length} går inte att kontrollera här. ` +
-      `${counted} har fingeravtryck.`);
-    if (!hasFlag("--save")) console.log("Spara läget med --save, så visar nästa körning bara det som ändrats.");
+    console.log(`\nDone: ${all.length} items checked, ${missing.length} missing, ${unknown.length} cannot be checked here. ` +
+      `${counted} have fingerprints.`);
+    if (!hasFlag("--save")) console.log("Save the state with --save, and the next run shows only what changed.");
   }
 
   if (hasFlag("--save")) {
@@ -1390,7 +1401,7 @@ function checkGame(gameKey) {
   return missing.length;
 }
 
-// Som tryGit, men utan att putsa bort blanksteg (för filinnehåll).
+// Like tryGit, but without trimming spaces (for file content).
 function tryGitRaw(folder, ...gitArgs) {
   try {
     return git(folder, ...gitArgs);
