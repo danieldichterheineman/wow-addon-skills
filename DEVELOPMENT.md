@@ -204,6 +204,10 @@ Den ingår inte i själva pluginet när det installeras.
   katalogen tar inte emot någon. Utvecklarinstruktioner ligger här, i `DEVELOPMENT.md` (katalogen tar inte emot en fil som
   heter AGENTS.md i roten). `.claude/CLAUDE.md` (bara
   `@../DEVELOPMENT.md`) finns lokalt men är undantagen i `.gitignore`; skapa den igen på en ny dator.
+- Beslut 2026-11-29: pluginet finns bara på GitHub, inte i Anthropics katalog. Katalogen tar inte
+  emot skript (`.mjs`, `.cjs`, `.js`) från konton som inte är verifierade, och skripten i `wow-check`
+  och `wow-release` är en stor del av pluginet. En katalogversion utan skript valdes bort. Kan bli
+  aktuellt igen med en verifierad organisation.
 - Katalogen (claude.ai/directory/manage, provad 2026-11-29): kontrollen körs på grenen `main`
   vid "Validera" och sedan ungefär var sjätte timme. Konton som inte är verifierade får inte ha
   hookar, `CLAUDE.md`-filer, nycklar som kan lämna datorn (adresser som byggs med variabler i
@@ -215,7 +219,7 @@ Den ingår inte i själva pluginet när det installeras.
 
 ## Status
 - v0.18.2: AGENTS.md omdöpt till DEVELOPMENT.md, eftersom katalogen inte tar emot AGENTS.md i
-  roten (2026-11-29). Filer inne i `skills/` (skript och mallar) har katalogen inte flaggat.
+  roten (2026-11-29). Därefter stoppade katalogen skripten i `skills/` – se beslutet om katalogen.
 - v0.18.1: `.design/` (SVG och HTML) bara lokalt, och AGENTS.md utan ord som katalogen läser som
   hämtning av kod (2026-11-29).
 - v0.18.0: anpassat för Anthropics katalog (2026-11-29). Hooken borttagen; varje skill läser
@@ -346,8 +350,8 @@ Den ingår inte i själva pluginet när det installeras.
   och `wow-check`, uppdaterade regler och TOC-referens. Fakta gäller 12.1.5.
 - v0.1.1: kärnregler + `wow-addon-anatomy`, `wow-api-lookup`, `wow-new-addon`.
   Validerat med `claude plugin validate --strict` (bara varning om saknad ikon).
-- Pushat till `danieldichterheineman/wow-addon-skills` (privat, gren `main`). Inför
-  katalogen: repot ska bli publikt, och användaren skickar in på claude.ai/directory/manage.
+- Pushat till `danieldichterheineman/wow-addon-skills` (publikt sedan 2026-11-29, gren `main`), med
+  topics, beskrivning, förhandsbild och releasen v0.17.1. Inte i Anthropics katalog (se beslutet).
   Beskrivningen och README:s installationsrader är rättade.
 - Installerat för alla projekt (scope user). Appen hämtar inte nya versioner själv: kör
   `claude plugin marketplace update wow-addon-skills` (med appens nya CLI) och installera om, eller
