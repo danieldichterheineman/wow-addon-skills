@@ -1,161 +1,166 @@
-# CurseForge för WoW-addons
+# CurseForge for WoW addons
 
-Uppgifterna är hämtade i november 2026 från CurseForges supportsidor, villkor och blogg
-samt från källkoden till BigWigs packager. CurseForge ändrar ibland sina regler – läs
-"Moderation Policies" på support.curseforge.com om något verkar ha ändrats.
+The facts were fetched in November 2026 from CurseForge's support pages, terms and blog and
+from the source code of the BigWigs packager. CurseForge changes its rules sometimes – read
+"Moderation Policies" on support.curseforge.com if something seems to have changed.
 
-## Villkor
+## Terms
 
-- Författaren måste vara myndig och godkänna CurseForges **Mod Authors Terms**.
-  Författaren behåller äganderätten till addonet men ger CurseForge (Overwolf) rätt att
-  lagra, sprida och visa det.
-- Förbjudet enligt villkoren: skadlig kod, intrång i andras upphovsrätt eller varumärken,
-  och att kopiera kod, text eller design från andra CurseForge-projekt. Krav på
-  attribution i öppen källkod ska följas.
-- **Premium Mods, early access och CurseForge Pro** finns, men för WoW-addons strider
-  betalfunktioner mot Blizzards policy. Använd dem aldrig.
-- **Rewards Program**: CurseForge delar ut poäng till författare (18 år eller äldre) som
-  kan lösas in mot pengar eller presentkort. Spelarna betalar ingenting, och det är
-  vanligt bland WoW-författare. Användaren väljer själv om de vill gå med, under
-  inställningarna för Rewards Program i Authors Console.
-- CurseForge ordnar ibland tävlingar för WoW-addons, t.ex. Midnight-tävlingen 2026
-  (avslutad).
+- The author must be of age and accept CurseForge's **Mod Authors Terms**. The author keeps
+  the ownership of the addon but gives CurseForge (Overwolf) the right to store, spread and
+  show it.
+- Forbidden by the terms: malicious code, infringing other people's copyright or
+  trademarks, and copying code, text or design from other CurseForge projects. Attribution
+  requirements in open source must be followed.
+- **Premium Mods, early access and CurseForge Pro** exist, but for WoW addons paid features
+  go against Blizzard's policy. Never use them.
+- **Rewards Program**: CurseForge hands out points to authors (18 or older) that can be
+  redeemed for money or gift cards. The players pay nothing, and it is common among WoW
+  authors. The user chooses whether to join, under the settings for the Rewards Program in
+  the Authors Console.
+- CurseForge sometimes holds contests for WoW addons, e.g. the Midnight contest 2026
+  (finished).
 
-## Modereringsregler
+## Moderation rules
 
-Varje nytt projekt och varje ny fil granskas, med både automatiska och manuella
-kontroller. CurseForge granskar omkring 2 000 nya projekt i veckan, så det kan dröja
-några dagar. Det finns inga särskilda regler för WoW – de allmänna gäller:
+Every new project and every new file is reviewed, with both automatic and manual checks.
+CurseForge reviews around 2,000 new projects a week, so it can take a few days. There are
+no special rules for WoW – the general ones apply:
 
-| Del | Regel |
+| Part | Rule |
 |---|---|
-| Namn | Unikt och på engelska. Inget spelnamn ("WoW", "Warcraft"), ingen kategori eller klass ("Addon", "Mod") och inga versionsnummer. Inte för långt. |
-| Logga (avatar) | Egen kvadratisk PNG, minst 400×400 pixlar. Inte enfärgad eller en enkel gradient, inte en befintlig logga eller spelgrafik, inget upphovsrättsskyddat. Undvik WebP. |
-| Sammanfattning | En mening om vad addonet gör, inte vem som gjort det. Inte kopierad från beskrivningen. Visas i sökresultaten. |
-| Beskrivning | Konkret: vad addonet gör, hur det används, vad som skiljer det från liknande addons. Engelska först om det finns översättningar. Inga textväggar och inga versaler i onödan. Det här är den vanligaste orsaken till att projekt skickas tillbaka. |
-| Länkar | Inga nedladdningslänkar till andra sidor. Donationslänkar och egna webbplatser bara längst ned, efter beskrivningen, i rimlig storlek. Gör inte reklam för funktioner som kräver donation. |
-| Upphovsrätt | Andras bilder, kod eller musik kräver licens eller uttryckligt tillstånd, och ska krediteras. |
-| Forks | Kontrollera att originalets licens tillåter det, kreditera och länka originalet, och beskriv vad som är ändrat. Utan licens gäller "All Rights Reserved". |
-| Uppdateringar | Varje fil ska ha en ändringslogg. Inga uppdateringar som knappt ändrar något, inga likadana projekt och inga omladdningar utan ändringar. |
-| Avslag | Ta aldrig bort och ladda upp projektet igen. Rätta det som efterfrågas, eller överklaga via ett supportärende – vänligt. |
-| AI-bilder | Skärmbilder som är ändrade med AI och kan ge fel bild av addonet ska ha en tydlig märkning. |
-| Återkoppling | En kanal för felrapporter och idéer rekommenderas starkt, t.ex. kommentarerna eller GitHub Issues. |
+| Name | Unique and in English. No game name ("WoW", "Warcraft"), no category or class ("Addon", "Mod") and no version numbers. Not too long. |
+| Logo (avatar) | An own square PNG, at least 400×400 pixels. Not one color or a simple gradient, not an existing logo or game art, nothing copyrighted. Avoid WebP. |
+| Summary | One sentence about what the addon does, not who made it. Not copied from the description. Shown in search results. |
+| Description | Concrete: what the addon does, how it is used, what sets it apart from similar addons. English first if there are translations. No walls of text and no needless capitals. This is the most common reason projects are sent back. |
+| Links | No download links to other sites. Donation links and own websites only at the bottom, after the description, in a reasonable size. Do not advertise features that require a donation. |
+| Copyright | Other people's images, code or music need a license or explicit permission, and must be credited. |
+| Forks | Check that the original's license allows it, credit and link the original, and describe what is changed. Without a license "All Rights Reserved" applies. |
+| Updates | Every file must have a changelog. No updates that barely change anything, no identical projects and no re-uploads without changes. |
+| Rejection | Never delete the project and upload it again. Fix what is asked, or appeal through a support ticket – politely. |
+| AI images | Screenshots changed with AI that can give a wrong picture of the addon must be clearly marked. |
+| Feedback | A channel for bug reports and ideas is strongly recommended, e.g. the comments or GitHub Issues. |
 
-Användaren måste dessutom följa Blizzards policy och användarvillkor – CurseForge
-kräver att projekt följer spelutvecklarens regler.
+The user must also follow Blizzard's policy and terms of use – CurseForge requires projects
+to follow the game developer's rules.
 
-## Fälten när projektet skapas
+## The fields when the project is created
 
-| Fält | Värde |
+| Field | Value |
 |---|---|
 | Game | World of Warcraft |
-| Name | Se namnreglerna ovan |
-| Summary | En mening |
+| Name | See the naming rules above |
+| Summary | One sentence |
 | Class | Addons |
-| Main category | En kategori ur listan nedan |
-| Additional categories | Högst fyra. Orelaterade kategorier kan göra att projektet skickas tillbaka. |
-| Logo | Se reglerna för logga ovan |
-| Allow Comments | På (rekommenderas). Stängs de av ska beskrivningen länka till en annan kanal. |
-| Unlisted project | Av – ett dolt projekt syns inte i sökningen eller på profilen, bara via direktlänk |
-| Social Links | Valfritt. Länka inte till ett privat repo. |
-| Text editor | WYSIWYG, eller Markdown om beskrivningen klistras in från `README.md` |
-| Description | Innehållet i `README.md` |
-| License | MIT License, eller det användaren valt |
+| Main category | A category from the list below |
+| Additional categories | At most four. Unrelated categories can get the project sent back. |
+| Logo | See the rules for the logo above |
+| Allow Comments | On (recommended). If they are turned off the description must link to another channel. |
+| Unlisted project | Off – a hidden project does not show in search or on the profile, only through a direct link |
+| Social Links | Optional. Do not link to a private repository. |
+| Text editor | WYSIWYG, or Markdown if the description is pasted from `README.md` |
+| Description | The content of `README.md` |
+| License | MIT License, or what the user chose |
 
-Formuläret (november 2026) har stegen Choose Game → General → Description → License.
-Rutan "Experimental", som äldre guider nämner, finns inte längre i formuläret.
+The form (November 2026) has the steps Choose Game → General → Description → License. The
+box "Experimental", which older guides mention, no longer exists in the form.
 
-Efter att projektet skapats finns flikarna Description, General, License, Files, Source
-(källkodslänk, t.ex. GitHub), Media (skärmbilder), Default Relations (beroenden för alla
-filer), Members och Issues (felrapportering).
+After the project has been created there are the tabs Description, General, License, Files,
+Source (a source code link, e.g. GitHub), Media (screenshots), Default Relations
+(dependencies for all files), Members and Issues (bug reporting).
 
-## Logga
+## Logo
 
-Kraven från formuläret: ingen enfärgad bild eller färgövergång, ingen spellogga, inget
-varumärke och inget olämpligt innehåll. Kvadratisk PNG, minst 400×400.
+The requirements from the form: no single-color image or gradient, no game logo, no
+trademark and no unsuitable content. A square PNG, at least 400×400.
 
-Har användaren ingen logga kan du rita ett förslag:
+If the user has no logo you can draw a proposal:
 
-1. Skriv en SVG-bild, 1024 × 1024, i addonets `.design/logo.svg`. Ett enkelt motiv som
-   visar vad addonet gör (t.ex. en ryggsäck med sorterade rutor för ett väskaddon), en
-   tydlig ram och stora former som syns även när bilden är liten. Inga WoW-ikoner, inga
-   typsnitt eller bilder från spelet och ingen text utom möjligen addonets namn.
-2. Gör om den till PNG med en webbläsare utan fönster, t.ex. på en Mac:
-   `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --default-background-color=00000000 --window-size=1024,1024 --screenshot="<mapp>/logo.png" "file://<mapp>/logo.svg"`.
-   Kontrollera storleken med `sips -g pixelWidth -g pixelHeight logo.png`.
-3. Titta på resultatet (läs bilden) innan du visar det, och skicka bilden till
-   användaren. Ändra tills användaren är nöjd.
+1. Write an SVG image, 1024 × 1024, in the addon's `.design/logo.svg`. A simple motif that
+   shows what the addon does (e.g. a backpack with sorted slots for a bag addon), a clear
+   border and big shapes that show even when the image is small. No WoW icons, no fonts or
+   images from the game and no text except possibly the addon's name.
+2. Turn it into a PNG with a browser without a window, e.g. on a Mac:
+   `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --default-background-color=00000000 --window-size=1024,1024 --screenshot="<folder>/logo.png" "file://<folder>/logo.svg"`.
+   Check the size with `sips -g pixelWidth -g pixelHeight logo.png`. For a smaller file,
+   render at the SVG's own size and scale down afterwards (`sips -Z 512 logo.png`) – a
+   smaller window only shows a corner of the image.
+3. Look at the result (read the image) before you show it, and send the image to the user.
+   Change it until the user is happy.
 
-## Skärmbilder
+## Screenshots
 
-Inte ett krav för vanliga addons (bara för visuella projekt som texturer), men de hjälper
-både spelare och granskare. Föreslå tre eller fyra bilder som visar addonets viktigaste
-funktioner, en per bild, och en kort rubrik på engelska till varje.
+Not a requirement for ordinary addons (only for visual projects such as textures), but
+they help both players and reviewers. Suggest three or four images that show the addon's
+most important features, one per image, and a short heading in English for each.
 
-- I spelet: tangenten Print Screen (på en Mac utan den tangenten: välj en tangent för
-  "Screen Shot" under Esc → Options → Keybindings). Bilderna hamnar i spelmappens
-  `Screenshots`, t.ex. `/Applications/World of Warcraft/_retail_/Screenshots` eller
+- In the game: the Print Screen key (on a Mac without that key: choose a key for "Screen
+  Shot" under Esc → Options → Keybindings). The images land in the game folder's
+  `Screenshots`, e.g. `/Applications/World of Warcraft/_retail_/Screenshots` or
   `_forever_/Screenshots`.
-- **På en Mac** (Tidy Pack 1.3.0, 2026-11-28):
-  - Använd inte spelets `Screenshot()` via `/run`. Spelet frågar då "Allow custom scripts?"
-    – be användaren svara **No** och ta bilden på sättet nedan.
-  - Cmd+Skift+3 tar hela skärmen och fungerar alltid. Beskär sedan med `sips`, som finns på
-    varje Mac: `sips -c <höjd> <bredd> --cropOffset <y> <x> bild.png --out <Addon>-1-bags.png`
-    (först höjd, sedan bredd). Titta på den beskurna bilden innan den visas.
-  - I fönsterläge begränsar fönstrets upplösning hur stor bilden blir (Tidy Packs bilder blev
-    ca 930 × 600). Vill användaren ha större bilder: helskärm, eller ett större fönster under
-    Esc → Options → Graphics.
-  - **När Claude tar bilden** (computer use med full kontroll): medan Claude styr datorn
-    lyser en orange ram längs skärmens kanter, och Cmd+Skift+3 får med den. I Tidy Packs
-    bilder 2026-11-28 syntes den vid högerkanten, eftersom spelfönstret gick ända ut till
-    skärmens kant. Så undviks den:
-    1. Helst: Claude ställer i ordning det som ska synas och släpper kontrollen
-       (`release_full_control`). Användaren trycker Cmd+Skift+3 själv, och Claude beskär
-       bilden från Skrivbordet. Då finns ingen ram.
-    2. Tar Claude bilden: flytta spelfönstret så att ingen kant ligger mot skärmens kant,
-       eller beskär minst 20 pixlar innanför varje skärmkant som bilden når.
-    3. Förstora alltid alla fyra kanterna på den beskurna bilden (läs en smal remsa av
-       varje kant) och se att inget orange finns kvar, innan bilden visas.
-  - Spara bilderna i addonets `.design/curseforge/`, som aldrig följer med i paketet, med
-    nummer i namnet i den ordning de ska visas.
-- Beskära går bra. Bilder som ändrats med AI och kan ge fel bild av addonet ska märkas.
-- Be gärna att få se bilderna innan de laddas upp.
+- **On a Mac** (Tidy Pack 1.3.0, 2026-11-28):
+  - Do not use the game's `Screenshot()` through `/run`. The game then asks "Allow custom
+    scripts?" – ask the user to answer **No** and take the picture the way below.
+  - Cmd+Shift+3 takes the whole screen and always works. Then crop with `sips`, which
+    exists on every Mac:
+    `sips -c <height> <width> --cropOffset <y> <x> image.png --out <Addon>-1-bags.png`
+    (height first, then width). Look at the cropped image before it is shown.
+  - In windowed mode the window's resolution limits how big the image gets (Tidy Pack's
+    images were about 930 × 600). If the user wants bigger images: full screen, or a
+    bigger window under Esc → Options → Graphics.
+  - **When Claude takes the picture** (computer use with full control): while Claude
+    controls the computer an orange frame glows along the screen's edges, and Cmd+Shift+3
+    captures it. In Tidy Pack's images 2026-11-28 it showed at the right edge, since the
+    game window went all the way to the screen's edge. This is how to avoid it:
+    1. Preferably: Claude sets up what should show and releases control
+       (`release_full_control`). The user presses Cmd+Shift+3 themselves, and Claude crops
+       the image from the Desktop. Then there is no frame.
+    2. If Claude takes the picture: move the game window so that no edge lies against the
+       screen's edge, or crop at least 20 pixels inside every screen edge the image
+       reaches.
+    3. Always enlarge all four edges of the cropped image (read a narrow strip of each
+       edge) and check that no orange remains, before the image is shown.
+  - Save the images in the addon's `.design/curseforge/`, which never goes into the
+    package, with numbers in the name in the order they are to be shown.
+- Cropping is fine. Images changed with AI that can give a wrong picture of the addon must
+  be marked.
+- Ask to see the images before they are uploaded.
 
-### Bilder i beskrivningen
+### Images in the description
 
-Bilderna under fliken Media visas i ett galleri bredvid beskrivningen, inte i texten. Så här
-kommer en bild in i själva beskrivningen (Tidy Pack 1.3.0, 2026-11-29 – användaren gjorde det
-själv):
+The images under the tab Media are shown in a gallery next to the description, not in the
+text. This is how an image gets into the description itself (Tidy Pack 1.3.0, 2026-11-29 –
+the user did it themselves):
 
-1. Ladda upp bilden under **Media** först, så att den ligger på CurseForges egen server.
-   Länka inte till bilder på andra sidor – de kan försvinna, och granskarna vill ha bilderna
-   på CurseForge.
-2. Öppna bilden på projektsidan, högerklicka och välj "Kopiera bildadress" (Copy image
-   address).
-3. Under fliken **Description**:
-   - Markdown: skriv `![Sorted bags](<bildadressen>)` där bilden ska stå. Texten inom
-     hakparenteserna är bildens beskrivning för den som inte ser den.
-   - WYSIWYG: använd bildknappen i verktygsraden och klistra in adressen.
-4. Spara och titta på projektsidan att bilden syns.
+1. Upload the image under **Media** first, so that it lies on CurseForge's own server. Do
+   not link to images on other sites – they can disappear, and the reviewers want the
+   images on CurseForge.
+2. Open the image on the project page, right-click and choose "Copy image address".
+3. Under the tab **Description**:
+   - Markdown: write `![Sorted bags](<the image address>)` where the image should be. The
+     text in the square brackets is the image's description for those who cannot see it.
+   - WYSIWYG: use the image button in the toolbar and paste the address.
+4. Save and check on the project page that the image shows.
 
-Förbered gärna beskrivningen med en rad per bild på rätt ställe (efter avsnittet som bilden
-visar), så att användaren bara behöver byta in adresserna.
+Feel free to prepare the description with one line per image in the right place (after the
+section the image shows), so that the user only has to paste in the addresses.
 
-## Kategorier för WoW-addons på CurseForge
+## Categories for WoW addons on CurseForge
 
-CurseForges kategorier är inte samma som TOC-filens `## Category:`. Listan kommer från
-filtret på curseforge.com/wow (november 2026) och kan ha fler kategorier än dessa.
+CurseForge's categories are not the same as the TOC file's `## Category:`. The list comes
+from the filter on curseforge.com/wow (November 2026) and may have more categories than
+these.
 
 Achievements · Action Bars · Artwork · Auction & Economy · Audio & Video ·
 Bags & Inventory · Boss Encounters · Buffs & Debuffs · Camping · Chat & Communication ·
-Class (med en underkategori per klass) · Combat (Caster, Damage Dealer, Healer, Tank) ·
+Class (with one subcategory per class) · Combat (Caster, Damage Dealer, Healer, Tank) ·
 Companions (Battle Pets) · Data Export · Development Tools · Garrison · Guild · Housing ·
 Libraries · Mail · Map & Minimap · Minigames · Miscellaneous ·
-Plugins (Data Broker, FuBar, Titan Panel) · Professions (en underkategori per yrke) ·
+Plugins (Data Broker, FuBar, Titan Panel) · Professions (one subcategory per profession) ·
 PvP (Arena, Battleground) · Quests & Leveling · Roleplay (Transmogrification) · Tooltip ·
 Twitch Integration · Unit Frames (HUDs, Raid Frames)
 
-Förslag utifrån TOC-kategorin:
+Suggestions based on the TOC category:
 
 | `## Category:` | CurseForge |
 |---|---|
@@ -163,7 +168,7 @@ Förslag utifrån TOC-kategorin:
 | Auctions | Auction & Economy |
 | Buffs & Debuffs | Buffs & Debuffs |
 | Chat | Chat & Communication |
-| Collections | Achievements, Companions eller Transmogrification |
+| Collections | Achievements, Companions or Transmogrification |
 | Combat | Combat |
 | Data Broker | Plugins → Data Broker |
 | Development Tools | Development Tools |
@@ -172,7 +177,7 @@ Förslag utifrån TOC-kategorin:
 | Inventory, Loot, Equipment | Bags & Inventory |
 | Libraries | Libraries |
 | Map | Map & Minimap |
-| Media | Artwork eller Audio & Video |
+| Media | Artwork or Audio & Video |
 | Minigames | Minigames |
 | Pet Battles | Companions → Battle Pets |
 | Professions | Professions |
@@ -180,68 +185,69 @@ Förslag utifrån TOC-kategorin:
 | Quests | Quests & Leveling |
 | Roleplay | Roleplay |
 | Unit Frames | Unit Frames |
-| Övriga | Miscellaneous, eller Tooltip om addonet främst ändrar tooltips |
+| Others | Miscellaneous, or Tooltip if the addon mainly changes tooltips |
 
-## Filen
+## The file
 
-- En äkta `.zip`-fil (inte en omdöpt `.rar` eller `.7z`), mindre än 2 GB.
-- Addonmappen ska ligga direkt i zip-filen: `BagCounter-1.0.0.zip` → `BagCounter/…`. En
-  extra mapp runt om gör att addonet inte laddas efter installation.
-- Display name är valfritt, men ge varje fil ett eget namn, t.ex. `BagCounter 1.0.0`.
+- A real `.zip` file (not a renamed `.rar` or `.7z`), smaller than 2 GB.
+- The addon folder must lie directly in the zip file: `BagCounter-1.0.0.zip` →
+  `BagCounter/…`. An extra folder around it means the addon is not loaded after
+  installation.
+- The display name is optional, but give every file its own name, e.g. `BagCounter 1.0.0`.
 - Release type:
-  - **Release** – det vanliga. Laddas ner av alla i CurseForge-appen.
-  - **Beta** – bara för den som valt att få betaversioner.
-  - **Alpha** – bara för den som valt att få alfaversioner.
-  - Projektet syns i CurseForge-appen först när det har minst en Release-fil.
-- Game version: en eller flera, t.ex. `12.1.5` för Interface `120105` och `1.60.1` för
-  WoW Forever (Interface `16001`).
-- Related projects: Required Dependency (laddas ner automatiskt), Optional Dependency,
-  Embedded Library, Incompatible och Tool.
-- Filen kan släppas direkt efter godkännandet, eller av användaren själv: rutan "I would
-  like to publish this file manually once approved". Bra när filen laddas upp innan
-  testet i spelet är klart.
-- Related projects väljs i rutan "Add related project": sök på namn eller id, välj typ
-  under "Choose Dependency" och klicka "Add to relations". Optional Dependency när
-  addonet bara använder det andra om det finns; Required Dependency installerar det åt
-  alla.
+  - **Release** – the usual. Downloaded by everyone in the CurseForge app.
+  - **Beta** – only for those who chose to get beta versions.
+  - **Alpha** – only for those who chose to get alpha versions.
+  - The project shows in the CurseForge app only once it has at least one Release file.
+- Game version: one or more, e.g. `12.1.5` for Interface `120105` and `1.60.1` for WoW
+  Forever (Interface `16001`).
+- Related projects: Required Dependency (downloaded automatically), Optional Dependency,
+  Embedded Library, Incompatible and Tool.
+- The file can be released right after approval, or by the user themselves: the box "I
+  would like to publish this file manually once approved". Good when the file is uploaded
+  before the test in the game is done.
+- Related projects are chosen in the box "Add related project": search by name or id,
+  choose the type under "Choose Dependency" and click "Add to relations". Optional
+  Dependency when the addon only uses the other one if it is there; Required Dependency
+  installs it for everyone.
 
-## Upload API:t
+## The Upload API
 
-API:t för författare används av BigWigs packager och kan användas direkt. Dokumentationen
-heter "CurseForge API" på support.curseforge.com.
+The API for authors is used by the BigWigs packager and can be used directly. The
+documentation is called "CurseForge API" on support.curseforge.com.
 
-- **Adress för WoW**: `https://wow.curseforge.com`
-- **Nyckel**: skapas av användaren på `https://authors.curseforge.com/#/settings/api-tokens`.
-  Skickas i headern `X-Api-Token` (eller som parametern `token`). Utan nyckel svarar
-  API:t med 401.
-- **Spelversioner**: `GET /api/game/versions` enligt dokumentationen. Packagern använder
-  `GET /api/game/wow/versions`. Svaret är en lista med `id`, `gameVersionTypeID`, `name`
-  (t.ex. `12.1.5`) och `slug`. Versionstyperna (`gameVersionTypeID`) enligt packagern:
-  retail `517`, Classic Era `67408`, TBC `73246`, Wrath `73713`, Cata `77522`,
-  Mists `79434`, Titan `81212`, Forever `88568`.
-- **Ladda upp**: `POST /api/projects/{projectId}/upload-file`, multipart med fälten
-  `metadata` (JSON) och `file`. Svar: `{ "id": <filens id> }`.
+- **Address for WoW**: `https://wow.curseforge.com`
+- **Key**: created by the user at `https://authors.curseforge.com/#/settings/api-tokens`.
+  Sent in the header `X-Api-Token` (or as the parameter `token`). Without a key the API
+  answers 401.
+- **Game versions**: `GET /api/game/versions` according to the documentation. The packager
+  uses `GET /api/game/wow/versions`. The answer is a list with `id`, `gameVersionTypeID`,
+  `name` (e.g. `12.1.5`) and `slug`. The version types (`gameVersionTypeID`) according to
+  the packager: retail `517`, Classic Era `67408`, TBC `73246`, Wrath `73713`, Cata
+  `77522`, Mists `79434`, Titan `81212`, Forever `88568`.
+- **Upload**: `POST /api/projects/{projectId}/upload-file`, multipart with the fields
+  `metadata` (JSON) and `file`. Answer: `{ "id": <the file's id> }`.
 
-  | Fält i `metadata` | Värde |
+  | Field in `metadata` | Value |
   |---|---|
   | `changelog` | Text |
-  | `changelogType` | `text`, `html` eller `markdown` (standard `text`) |
-  | `displayName` | Valfritt namn på filen |
-  | `gameVersions` | Lista med versionernas `id` från versionslistan |
-  | `releaseType` | `alpha`, `beta` eller `release` |
-  | `isMarkedForManualRelease` | `true` om filen ska släppas för hand efter godkännandet |
-  | `relations.projects` | Lista med `{ "slug": ..., "type": ... }`, där `type` är `embeddedLibrary`, `incompatible`, `optionalDependency`, `requiredDependency` eller `tool` |
+  | `changelogType` | `text`, `html` or `markdown` (default `text`) |
+  | `displayName` | An optional name for the file |
+  | `gameVersions` | A list of the versions' `id` from the version list |
+  | `releaseType` | `alpha`, `beta` or `release` |
+  | `isMarkedForManualRelease` | `true` if the file is to be released by hand after approval |
+  | `relations.projects` | A list of `{ "slug": ..., "type": ... }`, where `type` is `embeddedLibrary`, `incompatible`, `optionalDependency`, `requiredDependency` or `tool` |
 
-- **Ändra en fil**: `POST /api/projects/{projectId}/update-file` med `fileID` och de fält
-  som ska ändras.
-- **Översättningar** (bara WoW): `GET /api/projects/{projectId}/localization/export` och
-  `POST /api/projects/{projectId}/localization/import`. Packagerns nyckelord
-  `@localization(...)@` hämtar översättningarna när zip-filen byggs. Bara aktuellt om
-  användaren vill låta andra översätta addonet på CurseForge.
+- **Change a file**: `POST /api/projects/{projectId}/update-file` with `fileID` and the
+  fields to change.
+- **Translations** (WoW only): `GET /api/projects/{projectId}/localization/export` and
+  `POST /api/projects/{projectId}/localization/import`. The packager's keyword
+  `@localization(...)@` fetches the translations when the zip file is built. Only relevant
+  if the user wants to let others translate the addon on CurseForge.
 
-## Core API:t – behövs inte för att publicera
+## The Core API – not needed for publishing
 
-`https://api.curseforge.com` (headern `x-api-key`) är till för appar som läser
-CurseForges katalog: spel, kategorier, sökning, projekt, filer och nedladdningslänkar.
-Nyckeln kräver en ansökan som CurseForge granskar, och villkoren ("3rd Party API Terms")
-tillåter bara appar som tillför något eget. Använd det inte för att publicera.
+`https://api.curseforge.com` (the header `x-api-key`) is for apps that read CurseForge's
+catalog: games, categories, search, projects, files and download links. The key requires an
+application that CurseForge reviews, and the terms ("3rd Party API Terms") only allow apps
+that add something of their own. Do not use it for publishing.
