@@ -198,6 +198,11 @@ Den ingår inte i själva pluginet när det installeras.
   Utvecklarinstruktioner ligger här, och `.claude/CLAUDE.md` importerar den här filen.
 
 ## Status
+- v0.16.1: förberett för Anthropics katalog (claude.ai/directory/manage, 2026-11-29): ikonen
+  gjord till 512 × 512 (181 kB; katalogen håller filer över 256 KiB) och `icon` i
+  `.claude-plugin/plugin.json`. Kraven enligt Claudes dokumentation: betalt konto, GitHub kopplat,
+  licens, README på minst 40 ord, läsbar kod, högst 512 filer, publikt repo innan listningen
+  visas. Användaren skickar in själv. Öppna frågor: svenska texter och "WoW" i namnet.
 - v0.16.0: granskning av hela pluginet (2026-11-29). `wow-release` steg 9 sparar
   `check-game.mjs --save` före ett släpp, märkningar för det som nu är provat i spelet (flikarnas
   färg, D-pad i rader, LB/RB-blinkningen), README och Nästa steg uppdaterade, `.gitignore` för
